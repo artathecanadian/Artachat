@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>940771867676-nubnco10gaibqffp9mqkdud8r5tvhlkt.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.940771867676-nubnco10gaibqffp9mqkdud8r5tvhlkt</string>
+	<key>API_KEY</key>
+	<string>AIzaSyAYTX8gGpmRaCXqfdaIdRuL9zhizvEkoDE</string>
+	<key>GCM_SENDER_ID</key>
+	<string>940771867676</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>ArtaCorp.Artachat</string>
+	<key>PROJECT_ID</key>
+	<string>artachat-57618</string>
+	<key>STORAGE_BUCKET</key>
+	<string>artachat-57618.appspot.com</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:940771867676:ios:8f5dbd2dd5cbce0bbbb3d9</string>
+	<key>DATABASE_URL</key>
+	<string>https://artachat-57618.firebaseio.com</string>
+</dict>
+</plist>

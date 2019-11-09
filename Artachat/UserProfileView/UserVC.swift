@@ -1,0 +1,361 @@
+//
+//  UserVC.swift
+//  Artachat
+//
+//  Created by Artak on 2019-10-23.
+//  Copyright © 2019 ArtaCorp. All rights reserved.
+//
+
+import UIKit
+import FirebaseFirestore
+import FirebaseStorage
+import SwiftKeychainWrapper
+import FirebaseUI
+import AudioToolbox
+import AVFoundation
+
+let userInfo = UserInfo()
+
+class UserVC: UITableViewController {
+    
+    var loadedchats = [GroupChat]()
+    var isLoading = Bool()
+    let uid = KeychainWrapper.standard.string(forKey: "USER")
+    var downloader: SDWebImageDownloader? = SDWebImageDownloader.init(config: SDWebImageDownloaderConfig.default)
+
+    var tokens = [String]()
+        
+
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        //IF THE chat IS AN IMAGE-STYLE chat
+        let user = self.loadedchats[indexPath.row]
+        if user.isPic{
+            let cell = tableView.setPictureCell(indexPath: indexPath, user: user, chatLocation: self)
+            return cell
+        }
+            // THE chat IS A TEXT STYLE chat
+        else{
+            let cell = tableView.setTextCell(indexPath: indexPath, user: user, chatLocation: self)
+            return cell
+        }
+    }
+    
+    
+    @objc func newchat(_ sender: UIBarButtonItem){
+        
+        self.performSegue(withIdentifier: "newchat", sender: nil)
+    }
+    
+    var downloadingProfiles = [String]()
+    
+    func setUpInfo(username: String?, fullname: String?, bio: String?, notifID: String?, dpUID: String?, data: Data){
+        
+        if let header = self.tableView.tableHeaderView as? ProfileHeaderView{
+            header.usernameLbl.text = "@" + (username ?? "null")
+            header.fullnameLbl.text = fullname ?? "null"
+            header.bioView.text = bio
+            header.actionBtn.setTitle("Edit Profile", for: .normal)
+            let image = UIImage(data: data)
+            header.profileImgView.image = image
+            self.setUserInfo(username: username, fullname: fullname, data: data, bio: bio, notifID: notifID, dpUID: dpUID)
+        }
+    }
+    
+    @objc func refresh(_ sender: BouncingTitleRefreshControl){
+        
+        if !isLoading{
+            
+            isLoading = true
+            if sender.isRefreshing{
+                sender.animateRefresh()
+            }
+            if downloader == nil{
+                downloader = SDWebImageDownloader.init(config: SDWebImageDownloaderConfig.default)
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                self.downloader?.cancelAllDownloads()
+                self.tableView.downloadUserInfo(uid: "vK39Da3RIGVGsgBgpdkj0CWdtdW2", downloadingPersonalDP: true, downloader: self.downloader, userInfo: userInfo, completed: { fullName, username, dpID, notifID, bio, didChange, data in
+                    
+                    if didChange ?? false{
+                        userInfo.username.removeAll()
+                        userInfo.fullName.removeAll()
+                        userInfo.bio.removeAll()
+                        userInfo.notifID.removeAll()
+                        if dpID != userInfo.dpID{
+                            userInfo.dpID.removeAll()
+                        }
+                        self.setUpInfo(username: username, fullname: fullName, bio: bio, notifID: notifID, dpUID: dpID, data: data)
+                    }
+                   
+                    self.downloadChats(){
+                        self.isLoading = false
+                        if sender.isRefreshing{
+                            sender.endRefreshing()
+                        }
+                    }
+                })
+            }
+        }
+    }
+    
+    func downloadChats(completed: @escaping DownloadComplete){
+        self.getChats(fromInterval: "") { hasDiffchats, snapDocs in
+            completed()
+            if hasDiffchats ?? false{
+                self.currentchatsJSON = snapDocs
+                self.loadedchats.removeAll()
+                self.cellHeights.removeAll()
+                self.tableView.reloadData()
+            }
+            else{
+                for i in 0..<self.loadedchats.count{
+                    self.loadedchats[i].activeTimeDiff = nil
+                    self.loadedchats[i].fromCache = false
+                    self.tableView.performBatchUpdates({
+                        self.tableView.reloadRows(at: [IndexPath(row: i, section: 0)], with: .none)
+                    }, completion: { completed in
+                        if completed{
+                            if i == self.loadedchats.count - 1{}
+                        }
+                    })
+                }
+            }
+        }
+    }
+    
+    
+    @IBAction func unwindToFeed(segue:  UIStoryboardSegue) {
+        
+    }
+    
+    override func viewDidLayoutSubviews() {
+        
+        
+    }
+    
+    
+ 
+    
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        
+        //tableView.allowsSelection = false
+
+        self.navigationController?.navigationBar.layer.shadowColor = nil
+        
+        let refresher = BouncingTitleRefreshControl(title: "artachat")
+        refresher.addTarget(self, action: #selector(self.refresh(_:)), for: UIControl.Event.valueChanged)
+        
+        tableView.register(UINib(nibName: "ChatWithPictureCell", bundle: nil), forCellReuseIdentifier: "PictureGroupChat")
+        tableView.register(UINib(nibName: "ChatWithTextCell", bundle: nil), forCellReuseIdentifier: "TextGroupChat")
+
+        self.tableView.loadUserHeaderFromNib()
+        self.tableView.addSubview(refresher)
+        self.navigationController?.navigationBar.setBackgroundImage(UIImage(), for: UIBarMetrics.default)
+        self.navigationController?.navigationBar.shadowImage = UIImage()
+
+        
+        if let imageData = (userInfo.dp)?.jpegData(compressionQuality: 1.0){
+            self.setUpInfo(username: userInfo.username, fullname: userInfo.fullName, bio: userInfo.bio, notifID: userInfo.notifID, dpUID: nil, data: imageData)
+        }
+     
+        self.loadedchats.checkAndLoadChats(vc: self, type: "Chats") { _ in
+            DispatchQueue.main.async {
+                if self.loadedchats.isEmpty{
+                    self.refresh(refresher)
+                }
+            }
+        }
+    }
+    
+    override func viewDidDisappear(_ animated: Bool) {
+        downloader?.invalidateSessionAndCancel(true)
+        downloader = nil
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        
+    }
+    
+   
+    
+    
+    
+    
+    override func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
+        
+        if tableView.contentOffset.y >= (tableView.contentSize.height - tableView.frame.size.height){
+            print("fromScroll")
+            if let last = self.loadedchats.last{
+                if let interval = last.timestamp{
+                    if self.isLoading{
+                        self.isLoading = true
+                        self.getChats(fromInterval: interval){_,_ in
+                             self.isLoading = false
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    var currentchatsJSON: [DocumentSnapshot]? = [DocumentSnapshot]()
+
+    
+    func getChats(fromInterval: String, completed: @escaping (Bool?, [DocumentSnapshot]?) -> ()){
+        
+        
+        /*
+         QUERY COMMENTS:
+         - ORDERING THE "Timestamp" VALUE BY THE EARLIEST TIME
+         - STARTING FROM THE LOCAL \(fromInterval) VAR
+         - RETRIEVING DOCUMENT SNAPSHOTS IN THE \(snapDocuments) VAR
+         - IF THERE IS AN ERROR, IT WILL BE IN THE \(err) VAR
+         - A COMMENT WILL EITHER BE A PICTURE OR TEXT, NOT BOTH
+         */
+        guard let searchDate = currentDate(asString: true, dateToUse: Date(), toFirestoreFormat: true).0 else{return}
+        var query: Query! = nil
+        //REMOVE LATER
+        //
+        if fromInterval == ""{
+            query = Firestore.firestore().collection("Users").document(userInfo.uid).collection("Chats").whereField("Timestamp", isLessThanOrEqualTo: searchDate).limit(to: 8).order(by: "Timestamp", descending: true)
+        }
+        else{
+            query = Firestore.firestore().collection("Users").document(userInfo.uid).collection("Chats").whereField("Timestamp", isLessThan: fromInterval).limit(to: 8).order(by: "Timestamp", descending: true)
+        }
+        query.getDocuments(completion: { (snapDocuments, err) in
+            if let err = err {
+                print("Error getting documents: \(err)")
+                
+                completed(false, nil)
+                return
+            }
+            else if snapDocuments?.isEmpty ?? true{
+                if fromInterval == ""{
+                    completed(false, nil)
+                }
+            }
+            else {
+                
+                switch fromInterval{
+                case "":
+                    if self.currentchatsJSON == snapDocuments?.documents{
+                        completed(false, nil)
+                        return
+                    }
+                    else{
+                        completed(true, snapDocuments?.documents)
+                        fallthrough
+                    }
+                default:
+                    guard let snaps = snapDocuments?.documents else {return}
+                    for (index, snap) in snaps.enumerated(){ // LOADED DOCUMENTS FROM \(snapDocuments)
+                        if !self.loadedchats.contains(where: {$0.chatID == snap.documentID}){
+                            let timestamp = snap["Timestamp"] as? String
+                            let isPic = snap["Picture"] as? Bool
+                            let activeTime = snap["Active"] as? String
+                            let uid = snap["UID"] as! String
+                            let caption = snap["Caption"] as? String
+                            
+                            switch caption{
+                                
+                            case .some:
+                                if isPic == false{
+                                    self.loadedchats.append(GroupChat(uid: uid, isPic: false, picID: nil, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil, timestampDiff: nil, fromCache: false))
+                                }
+                                else{
+                                   fallthrough
+                                }
+                            case .none:
+                                self.loadedchats.append(GroupChat(uid: userInfo.uid, isPic: true, picID: snap.documentID, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil,  timestampDiff: nil, fromCache: false))
+                            }
+
+                                
+                            
+                            self.tableView.performBatchUpdates({
+                                self.tableView.insertRows(at: [IndexPath(row: self.loadedchats.count - 1, section: 0)], with: .fade)
+                            }, completion: { finished in
+                                if finished{
+                                 
+                                }
+                            })
+                        }
+                    }
+                }
+            }
+        })
+        
+    }
+    
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        return self.loadedchats.count
+    }
+    
+    
+    var cellHeights: [IndexPath: CGFloat] = [:]
+    
+    ///* Dynamic Cell Sizing *///
+    override func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath) {
+        ///For every cell, retrieve the height value and store it in the dictionary
+        cellHeights[indexPath] = cell.frame.size.height
+    }
+    
+    override func tableView(_ tableView: UITableView, estimatedHeightForRowAt indexPath: IndexPath) -> CGFloat {
+        return cellHeights[indexPath] ?? 70.0
+    }
+    
+
+    override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        
+        chatToOpen = self.loadedchats[indexPath.row]
+        
+        self.performSegue(withIdentifier: "ToChat", sender: nil)
+        
+    }
+    
+    var chatToOpen = GroupChat()
+    
+    // MARK: - Navigation
+    
+    // In a storyboard-based application, you will often want to do a little preparation before navigation
+    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+        
+        /*
+        if let full = segue.destination as? FullchatViewController{
+            full.chat = chatClass
+            chatClass = nil
+            full.fromProfile = false
+            full.hidesBottomBarWhenPushed = true
+        }
+ */
+    }
+}
+
+extension UIViewController{
+    
+    func setUserInfo(username: String?, fullname: String?, data: Data, bio: String?, notifID: String?, dpUID: String?){
+        if let usernameToSet = username{
+            KeychainWrapper.standard.set(usernameToSet, forKey: "USERNAME")
+            userInfo.username = usernameToSet
+        }
+        if let fullnameToSet = fullname{
+            KeychainWrapper.standard.set(fullnameToSet, forKey: "FULLNAME")
+            userInfo.fullName = fullnameToSet
+        }
+        if let bioToSet = bio{
+            KeychainWrapper.standard.set(bioToSet, forKey: "BIO")
+            userInfo.bio = bioToSet
+        }
+        if let dpIDToSet = dpUID{
+            KeychainWrapper.standard.set(dpIDToSet, forKey: "DP_ID")
+            userInfo.dpID = dpIDToSet
+        }
+        if let notifIDToSet = notifID{
+            KeychainWrapper.standard.set(notifIDToSet, forKey: "NOTIF_ID")
+            userInfo.notifID = notifIDToSet
+        }
+        data.checkDirectory("PROFILE_PICTURE", type: "UserDP"){
+            userInfo.dp = UIImage(data: data)!
+        }
+    }
+}

@@ -1,0 +1,1051 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 51;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		042952680AEA3E6742CCBB67 /* Pods_Artachat_ArtachatUITests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CACB9C7056B872496D668E30 /* Pods_Artachat_ArtachatUITests.framework */; };
+		8727874336A18F258678030E /* Pods_Artachat.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AF5B4AC14288DBF7D0201FC2 /* Pods_Artachat.framework */; };
+		CE01A66E2360DF0B004438D8 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE01A66D2360DF0B004438D8 /* AppDelegate.swift */; };
+		CE01A6702360DF0B004438D8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE01A66F2360DF0B004438D8 /* SceneDelegate.swift */; };
+		CE01A6722360DF0B004438D8 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE01A6712360DF0B004438D8 /* ViewController.swift */; };
+		CE01A6752360DF0B004438D8 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = CE01A6732360DF0B004438D8 /* Main.storyboard */; };
+		CE01A67A2360DF0D004438D8 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = CE01A6782360DF0D004438D8 /* LaunchScreen.storyboard */; };
+		CE01A6852360DF0E004438D8 /* ArtachatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE01A6842360DF0E004438D8 /* ArtachatTests.swift */; };
+		CE01A6902360DF0E004438D8 /* ArtachatUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE01A68F2360DF0E004438D8 /* ArtachatUITests.swift */; };
+		CE01A69E2360DF7E004438D8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CE01A69D2360DF7E004438D8 /* Assets.xcassets */; };
+		CE01A6A02360E19D004438D8 /* MainPageViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE01A69F2360E19D004438D8 /* MainPageViewController.swift */; };
+		CE01A6A22360E1C8004438D8 /* FeedVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE01A6A12360E1C8004438D8 /* FeedVC.swift */; };
+		CE01A6A52360E6BD004438D8 /* ChatWithPictureCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE01A6A32360E6BD004438D8 /* ChatWithPictureCell.swift */; };
+		CE01A6A62360E6BD004438D8 /* ChatWithTextCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE01A6A42360E6BD004438D8 /* ChatWithTextCell.swift */; };
+		CE01A6A82360E724004438D8 /* CircularProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE01A6A72360E724004438D8 /* CircularProgress.swift */; };
+		CE01A6AA2360E7E2004438D8 /* UIViewControllerExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE01A6A92360E7E2004438D8 /* UIViewControllerExtensions.swift */; };
+		CE01A6AC2360E80B004438D8 /* StringExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE01A6AB2360E80B004438D8 /* StringExtensions.swift */; };
+		CE01A6AE2360E817004438D8 /* DateExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE01A6AD2360E817004438D8 /* DateExtensions.swift */; };
+		CE01A6B02360E864004438D8 /* UIImageExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE01A6AF2360E864004438D8 /* UIImageExtensions.swift */; };
+		CE01A6B22360E92C004438D8 /* UIViewExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE01A6B12360E92C004438D8 /* UIViewExtensions.swift */; };
+		CE01A6B42360E996004438D8 /* UIButtonExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE01A6B32360E996004438D8 /* UIButtonExtensions.swift */; };
+		CE01A6B62360EBC0004438D8 /* UIBarButtonItemExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE01A6B52360EBC0004438D8 /* UIBarButtonItemExtensions.swift */; };
+		CE01A6B82360F577004438D8 /* UserInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE01A6B72360F577004438D8 /* UserInfo.swift */; };
+		CE01A6BA2360F733004438D8 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = CE01A6B92360F733004438D8 /* GoogleService-Info.plist */; };
+		CE01A6BE236111B6004438D8 /* default_DP.png in Resources */ = {isa = PBXBuildFile; fileRef = CE01A6BD236111B6004438D8 /* default_DP.png */; };
+		CE40D7432367EC3E00D9ECF6 /* MapSpinnerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE40D7422367EC3D00D9ECF6 /* MapSpinnerView.swift */; };
+		CE40D745236980FE00D9ECF6 /* UserVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE40D744236980FE00D9ECF6 /* UserVC.swift */; };
+		CE40D7502369BD9000D9ECF6 /* BouncingTitleRefreshControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE40D74F2369BD9000D9ECF6 /* BouncingTitleRefreshControl.swift */; };
+		CE697211236C03DA004177B9 /* ChatWithPictureCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = CE697210236C03DA004177B9 /* ChatWithPictureCell.xib */; };
+		CE697216236C19A0004177B9 /* DownloadUserInfoForChat.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE697215236C19A0004177B9 /* DownloadUserInfoForChat.swift */; };
+		CE697218236C1BBC004177B9 /* DownloadImageForPictureChat.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE697217236C1BBC004177B9 /* DownloadImageForPictureChat.swift */; };
+		CE69721A236C1D5C004177B9 /* SetUpPictureChat.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE697219236C1D5C004177B9 /* SetUpPictureChat.swift */; };
+		CE69721C236C1D6A004177B9 /* SetUpTextChat.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE69721B236C1D6A004177B9 /* SetUpTextChat.swift */; };
+		CE69721E236C1E14004177B9 /* SetUpTimeDifferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE69721D236C1E14004177B9 /* SetUpTimeDifferences.swift */; };
+		CE776D7A23642BF7005BED2A /* profile@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = CE776D6923642BF7005BED2A /* profile@3x.png */; };
+		CE776D7B23642BF7005BED2A /* home@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = CE776D6A23642BF7005BED2A /* home@2x.png */; };
+		CE776D7C23642BF7005BED2A /* day.png in Resources */ = {isa = PBXBuildFile; fileRef = CE776D6B23642BF7005BED2A /* day.png */; };
+		CE776D7D23642BF7005BED2A /* home@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = CE776D6C23642BF7005BED2A /* home@3x.png */; };
+		CE776D7E23642BF7005BED2A /* profile@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = CE776D6D23642BF7005BED2A /* profile@2x.png */; };
+		CE776D7F23642BF7005BED2A /* blank.png in Resources */ = {isa = PBXBuildFile; fileRef = CE776D6E23642BF7005BED2A /* blank.png */; };
+		CE776D8023642BF7005BED2A /* feed@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = CE776D6F23642BF7005BED2A /* feed@3x.png */; };
+		CE776D8123642BF7005BED2A /* feed@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = CE776D7023642BF7005BED2A /* feed@2x.png */; };
+		CE776D8223642BF7005BED2A /* feed@1x.png in Resources */ = {isa = PBXBuildFile; fileRef = CE776D7123642BF7005BED2A /* feed@1x.png */; };
+		CE776D8423642BF7005BED2A /* profile@1x.png in Resources */ = {isa = PBXBuildFile; fileRef = CE776D7323642BF7005BED2A /* profile@1x.png */; };
+		CE776D8523642BF7005BED2A /* noFollowers.png in Resources */ = {isa = PBXBuildFile; fileRef = CE776D7423642BF7005BED2A /* noFollowers.png */; };
+		CE776D8623642BF7005BED2A /* arrowBtn.png in Resources */ = {isa = PBXBuildFile; fileRef = CE776D7523642BF7005BED2A /* arrowBtn.png */; };
+		CE776D8723642BF7005BED2A /* night.png in Resources */ = {isa = PBXBuildFile; fileRef = CE776D7623642BF7005BED2A /* night.png */; };
+		CE776D8823642BF7005BED2A /* home@1x.png in Resources */ = {isa = PBXBuildFile; fileRef = CE776D7723642BF7005BED2A /* home@1x.png */; };
+		CE776D8923642BF7005BED2A /* mask.png in Resources */ = {isa = PBXBuildFile; fileRef = CE776D7823642BF7005BED2A /* mask.png */; };
+		CE776D8A23642BF7005BED2A /* button.png in Resources */ = {isa = PBXBuildFile; fileRef = CE776D7923642BF7005BED2A /* button.png */; };
+		CE776D8C2364399E005BED2A /* UINavigationBarExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE776D8B2364399E005BED2A /* UINavigationBarExtensions.swift */; };
+		CE776D8E2366B3B9005BED2A /* ArrayExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE776D8D2366B3B8005BED2A /* ArrayExtensions.swift */; };
+		CE776D902367BD95005BED2A /* ChatVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE776D8F2367BD95005BED2A /* ChatVC.swift */; };
+		CEB1724B236C28EA00EF4E8E /* SaveChatToDisk.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEB1724A236C28EA00EF4E8E /* SaveChatToDisk.swift */; };
+		CEB1724D236C28F800EF4E8E /* GetChatFromDisk.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEB1724C236C28F800EF4E8E /* GetChatFromDisk.swift */; };
+		CEB5D934236D01F700D5A129 /* Nexa W01 Heavy.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CEB5D933236D01F700D5A129 /* Nexa W01 Heavy.ttf */; };
+		CEB5D935236D024700D5A129 /* Nexa W01 Heavy.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CEB5D933236D01F700D5A129 /* Nexa W01 Heavy.ttf */; };
+		CEB5D936236D024800D5A129 /* Nexa W01 Heavy.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CEB5D933236D01F700D5A129 /* Nexa W01 Heavy.ttf */; };
+		CEB5D938236D196000D5A129 /* GetPicturesFromDisk.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEB5D937236D196000D5A129 /* GetPicturesFromDisk.swift */; };
+		CEB5D93A236D196F00D5A129 /* SavePIcturesToDisk.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEB5D939236D196F00D5A129 /* SavePIcturesToDisk.swift */; };
+		CEB5D93C236E6AF900D5A129 /* ProfileHeaderView.xib in Resources */ = {isa = PBXBuildFile; fileRef = CEB5D93B236E6AF900D5A129 /* ProfileHeaderView.xib */; };
+		CEB5D93E236E722F00D5A129 /* ProfileHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEB5D93D236E722F00D5A129 /* ProfileHeaderView.swift */; };
+		CEB5D94E2370FA9500D5A129 /* ChatWithTextCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = CEB5D94D2370FA9500D5A129 /* ChatWithTextCell.xib */; };
+		CEB5D9502371110600D5A129 /* SearchUserTableViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = CEB5D94F2371110500D5A129 /* SearchUserTableViewCell.xib */; };
+		CEBA8E2E2372799900ACE0C3 /* FriendVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEBA8E2D2372799900ACE0C3 /* FriendVC.swift */; };
+		CEBA8E3023733C1700ACE0C3 /* InternetConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEBA8E2F23733C1700ACE0C3 /* InternetConnection.swift */; };
+		CEC2938123617D1700AFEB94 /* UIViewMasking.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEC2937F23617D1700AFEB94 /* UIViewMasking.swift */; };
+		CEC2938223617D1700AFEB94 /* SkeletonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEC2938023617D1700AFEB94 /* SkeletonView.swift */; };
+		CED36D9E237686F200553087 /* SearchUserTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = CED36D9D237686F200553087 /* SearchUserTableViewCell.swift */; };
+		E33C86309305369DEDF90AF8 /* Pods_ArtachatTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 49B5548EEE1E1312A3891B6D /* Pods_ArtachatTests.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		CE01A6812360DF0E004438D8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CE01A6622360DF0B004438D8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CE01A6692360DF0B004438D8;
+			remoteInfo = Artachat;
+		};
+		CE01A68C2360DF0E004438D8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CE01A6622360DF0B004438D8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CE01A6692360DF0B004438D8;
+			remoteInfo = Artachat;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		49B5548EEE1E1312A3891B6D /* Pods_ArtachatTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_ArtachatTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D08B8CE3F84F576484B666F /* Pods-Artachat-ArtachatUITests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Artachat-ArtachatUITests.debug.xcconfig"; path = "Target Support Files/Pods-Artachat-ArtachatUITests/Pods-Artachat-ArtachatUITests.debug.xcconfig"; sourceTree = "<group>"; };
+		501D9331190E1D43B8C471C8 /* Pods-Artachat-ArtachatUITests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Artachat-ArtachatUITests.release.xcconfig"; path = "Target Support Files/Pods-Artachat-ArtachatUITests/Pods-Artachat-ArtachatUITests.release.xcconfig"; sourceTree = "<group>"; };
+		6CF62EC691375BDA752F9796 /* Pods-Artachat.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Artachat.release.xcconfig"; path = "Target Support Files/Pods-Artachat/Pods-Artachat.release.xcconfig"; sourceTree = "<group>"; };
+		8525654DBD9222BC57E067D5 /* Pods-Artachat.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Artachat.debug.xcconfig"; path = "Target Support Files/Pods-Artachat/Pods-Artachat.debug.xcconfig"; sourceTree = "<group>"; };
+		A3215B449C039E7465E535DF /* Pods-ArtachatTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ArtachatTests.debug.xcconfig"; path = "Target Support Files/Pods-ArtachatTests/Pods-ArtachatTests.debug.xcconfig"; sourceTree = "<group>"; };
+		AF5B4AC14288DBF7D0201FC2 /* Pods_Artachat.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Artachat.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		CACB9C7056B872496D668E30 /* Pods_Artachat_ArtachatUITests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Artachat_ArtachatUITests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		CE01A66A2360DF0B004438D8 /* Artachat.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Artachat.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CE01A66D2360DF0B004438D8 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		CE01A66F2360DF0B004438D8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		CE01A6712360DF0B004438D8 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
+		CE01A6742360DF0B004438D8 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+		CE01A6792360DF0D004438D8 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		CE01A67B2360DF0D004438D8 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		CE01A6802360DF0E004438D8 /* ArtachatTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ArtachatTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		CE01A6842360DF0E004438D8 /* ArtachatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtachatTests.swift; sourceTree = "<group>"; };
+		CE01A6862360DF0E004438D8 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		CE01A68B2360DF0E004438D8 /* ArtachatUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ArtachatUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		CE01A68F2360DF0E004438D8 /* ArtachatUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtachatUITests.swift; sourceTree = "<group>"; };
+		CE01A6912360DF0E004438D8 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		CE01A69D2360DF7E004438D8 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		CE01A69F2360E19D004438D8 /* MainPageViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainPageViewController.swift; sourceTree = "<group>"; };
+		CE01A6A12360E1C8004438D8 /* FeedVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedVC.swift; sourceTree = "<group>"; };
+		CE01A6A32360E6BD004438D8 /* ChatWithPictureCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ChatWithPictureCell.swift; sourceTree = "<group>"; };
+		CE01A6A42360E6BD004438D8 /* ChatWithTextCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ChatWithTextCell.swift; sourceTree = "<group>"; };
+		CE01A6A72360E724004438D8 /* CircularProgress.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CircularProgress.swift; sourceTree = "<group>"; };
+		CE01A6A92360E7E2004438D8 /* UIViewControllerExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIViewControllerExtensions.swift; sourceTree = "<group>"; };
+		CE01A6AB2360E80B004438D8 /* StringExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StringExtensions.swift; sourceTree = "<group>"; };
+		CE01A6AD2360E817004438D8 /* DateExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateExtensions.swift; sourceTree = "<group>"; };
+		CE01A6AF2360E864004438D8 /* UIImageExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIImageExtensions.swift; sourceTree = "<group>"; };
+		CE01A6B12360E92C004438D8 /* UIViewExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIViewExtensions.swift; sourceTree = "<group>"; };
+		CE01A6B32360E996004438D8 /* UIButtonExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIButtonExtensions.swift; sourceTree = "<group>"; };
+		CE01A6B52360EBC0004438D8 /* UIBarButtonItemExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIBarButtonItemExtensions.swift; sourceTree = "<group>"; };
+		CE01A6B72360F577004438D8 /* UserInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserInfo.swift; sourceTree = "<group>"; };
+		CE01A6B92360F733004438D8 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		CE01A6BD236111B6004438D8 /* default_DP.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = default_DP.png; path = ../default_DP.png; sourceTree = "<group>"; };
+		CE40D7422367EC3D00D9ECF6 /* MapSpinnerView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MapSpinnerView.swift; sourceTree = "<group>"; };
+		CE40D744236980FE00D9ECF6 /* UserVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserVC.swift; sourceTree = "<group>"; };
+		CE40D74F2369BD9000D9ECF6 /* BouncingTitleRefreshControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BouncingTitleRefreshControl.swift; sourceTree = "<group>"; };
+		CE697210236C03DA004177B9 /* ChatWithPictureCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = ChatWithPictureCell.xib; sourceTree = "<group>"; };
+		CE697215236C19A0004177B9 /* DownloadUserInfoForChat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadUserInfoForChat.swift; sourceTree = "<group>"; };
+		CE697217236C1BBC004177B9 /* DownloadImageForPictureChat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadImageForPictureChat.swift; sourceTree = "<group>"; };
+		CE697219236C1D5C004177B9 /* SetUpPictureChat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetUpPictureChat.swift; sourceTree = "<group>"; };
+		CE69721B236C1D6A004177B9 /* SetUpTextChat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetUpTextChat.swift; sourceTree = "<group>"; };
+		CE69721D236C1E14004177B9 /* SetUpTimeDifferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetUpTimeDifferences.swift; sourceTree = "<group>"; };
+		CE776D6923642BF7005BED2A /* profile@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "profile@3x.png"; sourceTree = "<group>"; };
+		CE776D6A23642BF7005BED2A /* home@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "home@2x.png"; sourceTree = "<group>"; };
+		CE776D6B23642BF7005BED2A /* day.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = day.png; sourceTree = "<group>"; };
+		CE776D6C23642BF7005BED2A /* home@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "home@3x.png"; sourceTree = "<group>"; };
+		CE776D6D23642BF7005BED2A /* profile@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "profile@2x.png"; sourceTree = "<group>"; };
+		CE776D6E23642BF7005BED2A /* blank.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = blank.png; sourceTree = "<group>"; };
+		CE776D6F23642BF7005BED2A /* feed@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "feed@3x.png"; sourceTree = "<group>"; };
+		CE776D7023642BF7005BED2A /* feed@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "feed@2x.png"; sourceTree = "<group>"; };
+		CE776D7123642BF7005BED2A /* feed@1x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "feed@1x.png"; sourceTree = "<group>"; };
+		CE776D7223642BF7005BED2A /* default_DP.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = default_DP.png; sourceTree = "<group>"; };
+		CE776D7323642BF7005BED2A /* profile@1x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "profile@1x.png"; sourceTree = "<group>"; };
+		CE776D7423642BF7005BED2A /* noFollowers.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = noFollowers.png; sourceTree = "<group>"; };
+		CE776D7523642BF7005BED2A /* arrowBtn.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = arrowBtn.png; sourceTree = "<group>"; };
+		CE776D7623642BF7005BED2A /* night.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = night.png; sourceTree = "<group>"; };
+		CE776D7723642BF7005BED2A /* home@1x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "home@1x.png"; sourceTree = "<group>"; };
+		CE776D7823642BF7005BED2A /* mask.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = mask.png; sourceTree = "<group>"; };
+		CE776D7923642BF7005BED2A /* button.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = button.png; sourceTree = "<group>"; };
+		CE776D8B2364399E005BED2A /* UINavigationBarExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UINavigationBarExtensions.swift; sourceTree = "<group>"; };
+		CE776D8D2366B3B8005BED2A /* ArrayExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrayExtensions.swift; sourceTree = "<group>"; };
+		CE776D8F2367BD95005BED2A /* ChatVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatVC.swift; sourceTree = "<group>"; };
+		CEB1724A236C28EA00EF4E8E /* SaveChatToDisk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveChatToDisk.swift; sourceTree = "<group>"; };
+		CEB1724C236C28F800EF4E8E /* GetChatFromDisk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetChatFromDisk.swift; sourceTree = "<group>"; };
+		CEB5D933236D01F700D5A129 /* Nexa W01 Heavy.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Nexa W01 Heavy.ttf"; sourceTree = "<group>"; };
+		CEB5D937236D196000D5A129 /* GetPicturesFromDisk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetPicturesFromDisk.swift; sourceTree = "<group>"; };
+		CEB5D939236D196F00D5A129 /* SavePIcturesToDisk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavePIcturesToDisk.swift; sourceTree = "<group>"; };
+		CEB5D93B236E6AF900D5A129 /* ProfileHeaderView.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = ProfileHeaderView.xib; sourceTree = "<group>"; };
+		CEB5D93D236E722F00D5A129 /* ProfileHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileHeaderView.swift; sourceTree = "<group>"; };
+		CEB5D94D2370FA9500D5A129 /* ChatWithTextCell.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = ChatWithTextCell.xib; sourceTree = "<group>"; };
+		CEB5D94F2371110500D5A129 /* SearchUserTableViewCell.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = SearchUserTableViewCell.xib; sourceTree = "<group>"; };
+		CEBA8E2D2372799900ACE0C3 /* FriendVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FriendVC.swift; sourceTree = "<group>"; };
+		CEBA8E2F23733C1700ACE0C3 /* InternetConnection.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = InternetConnection.swift; sourceTree = "<group>"; };
+		CEC2937F23617D1700AFEB94 /* UIViewMasking.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = UIViewMasking.swift; sourceTree = "<group>"; };
+		CEC2938023617D1700AFEB94 /* SkeletonView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SkeletonView.swift; sourceTree = "<group>"; };
+		CED36D9D237686F200553087 /* SearchUserTableViewCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SearchUserTableViewCell.swift; sourceTree = "<group>"; };
+		CFD39DED5C1BF8BE0B76DF97 /* Pods-ArtachatTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ArtachatTests.release.xcconfig"; path = "Target Support Files/Pods-ArtachatTests/Pods-ArtachatTests.release.xcconfig"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		CE01A6672360DF0B004438D8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8727874336A18F258678030E /* Pods_Artachat.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE01A67D2360DF0E004438D8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E33C86309305369DEDF90AF8 /* Pods_ArtachatTests.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE01A6882360DF0E004438D8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				042952680AEA3E6742CCBB67 /* Pods_Artachat_ArtachatUITests.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		6198278D8B58D7AD250DE9F3 /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				8525654DBD9222BC57E067D5 /* Pods-Artachat.debug.xcconfig */,
+				6CF62EC691375BDA752F9796 /* Pods-Artachat.release.xcconfig */,
+				4D08B8CE3F84F576484B666F /* Pods-Artachat-ArtachatUITests.debug.xcconfig */,
+				501D9331190E1D43B8C471C8 /* Pods-Artachat-ArtachatUITests.release.xcconfig */,
+				A3215B449C039E7465E535DF /* Pods-ArtachatTests.debug.xcconfig */,
+				CFD39DED5C1BF8BE0B76DF97 /* Pods-ArtachatTests.release.xcconfig */,
+			);
+			path = Pods;
+			sourceTree = "<group>";
+		};
+		B3E816733C809A358213B56E /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				AF5B4AC14288DBF7D0201FC2 /* Pods_Artachat.framework */,
+				CACB9C7056B872496D668E30 /* Pods_Artachat_ArtachatUITests.framework */,
+				49B5548EEE1E1312A3891B6D /* Pods_ArtachatTests.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		CE01A6612360DF0B004438D8 = {
+			isa = PBXGroup;
+			children = (
+				CE01A66C2360DF0B004438D8 /* Artachat */,
+				CE01A6832360DF0E004438D8 /* ArtachatTests */,
+				CE01A68E2360DF0E004438D8 /* ArtachatUITests */,
+				CE01A66B2360DF0B004438D8 /* Products */,
+				6198278D8B58D7AD250DE9F3 /* Pods */,
+				B3E816733C809A358213B56E /* Frameworks */,
+			);
+			sourceTree = "<group>";
+		};
+		CE01A66B2360DF0B004438D8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				CE01A66A2360DF0B004438D8 /* Artachat.app */,
+				CE01A6802360DF0E004438D8 /* ArtachatTests.xctest */,
+				CE01A68B2360DF0E004438D8 /* ArtachatUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		CE01A66C2360DF0B004438D8 /* Artachat */ = {
+			isa = PBXGroup;
+			children = (
+				CE01A6B92360F733004438D8 /* GoogleService-Info.plist */,
+				CE01A66D2360DF0B004438D8 /* AppDelegate.swift */,
+				CE01A66F2360DF0B004438D8 /* SceneDelegate.swift */,
+				CE01A6712360DF0B004438D8 /* ViewController.swift */,
+				CE01A69F2360E19D004438D8 /* MainPageViewController.swift */,
+				CE01A6B72360F577004438D8 /* UserInfo.swift */,
+				CEBA8E2F23733C1700ACE0C3 /* InternetConnection.swift */,
+				CE697214236C1968004177B9 /* ChatInfoDownloadingAndSetup */,
+				CE40D74E2369885400D9ECF6 /* LoadingIndicators */,
+				CE40D7472369875900D9ECF6 /* FeedView */,
+				CE40D7482369877D00D9ECF6 /* ChatView */,
+				CE40D7492369878C00D9ECF6 /* UserProfileView */,
+				CE40D74A236987B200D9ECF6 /* ChatCells */,
+				CE40D74B236987D400D9ECF6 /* UIKit Extensions */,
+				CE40D74D2369881F00D9ECF6 /* Swift Type Extensions */,
+				CE776D6823642BF7005BED2A /* Textures */,
+				CE01A6732360DF0B004438D8 /* Main.storyboard */,
+				CEB5D933236D01F700D5A129 /* Nexa W01 Heavy.ttf */,
+				CE01A69D2360DF7E004438D8 /* Assets.xcassets */,
+				CE01A6782360DF0D004438D8 /* LaunchScreen.storyboard */,
+				CE01A67B2360DF0D004438D8 /* Info.plist */,
+			);
+			path = Artachat;
+			sourceTree = "<group>";
+		};
+		CE01A6832360DF0E004438D8 /* ArtachatTests */ = {
+			isa = PBXGroup;
+			children = (
+				CE01A6842360DF0E004438D8 /* ArtachatTests.swift */,
+				CE01A6862360DF0E004438D8 /* Info.plist */,
+			);
+			path = ArtachatTests;
+			sourceTree = "<group>";
+		};
+		CE01A68E2360DF0E004438D8 /* ArtachatUITests */ = {
+			isa = PBXGroup;
+			children = (
+				CE01A68F2360DF0E004438D8 /* ArtachatUITests.swift */,
+				CE01A6912360DF0E004438D8 /* Info.plist */,
+			);
+			path = ArtachatUITests;
+			sourceTree = "<group>";
+		};
+		CE40D7472369875900D9ECF6 /* FeedView */ = {
+			isa = PBXGroup;
+			children = (
+				CE01A6A12360E1C8004438D8 /* FeedVC.swift */,
+			);
+			path = FeedView;
+			sourceTree = "<group>";
+		};
+		CE40D7482369877D00D9ECF6 /* ChatView */ = {
+			isa = PBXGroup;
+			children = (
+				CE776D8F2367BD95005BED2A /* ChatVC.swift */,
+				CEBA8E2D2372799900ACE0C3 /* FriendVC.swift */,
+			);
+			path = ChatView;
+			sourceTree = "<group>";
+		};
+		CE40D7492369878C00D9ECF6 /* UserProfileView */ = {
+			isa = PBXGroup;
+			children = (
+				CE40D744236980FE00D9ECF6 /* UserVC.swift */,
+				CED36D9D237686F200553087 /* SearchUserTableViewCell.swift */,
+				CEB5D94F2371110500D5A129 /* SearchUserTableViewCell.xib */,
+				CEB5D93B236E6AF900D5A129 /* ProfileHeaderView.xib */,
+				CEB5D93D236E722F00D5A129 /* ProfileHeaderView.swift */,
+			);
+			path = UserProfileView;
+			sourceTree = "<group>";
+		};
+		CE40D74A236987B200D9ECF6 /* ChatCells */ = {
+			isa = PBXGroup;
+			children = (
+				CE01A6A32360E6BD004438D8 /* ChatWithPictureCell.swift */,
+				CE697210236C03DA004177B9 /* ChatWithPictureCell.xib */,
+				CEB5D94D2370FA9500D5A129 /* ChatWithTextCell.xib */,
+				CE01A6A42360E6BD004438D8 /* ChatWithTextCell.swift */,
+			);
+			path = ChatCells;
+			sourceTree = "<group>";
+		};
+		CE40D74B236987D400D9ECF6 /* UIKit Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				CE01A6A92360E7E2004438D8 /* UIViewControllerExtensions.swift */,
+				CE776D8B2364399E005BED2A /* UINavigationBarExtensions.swift */,
+				CE01A6B12360E92C004438D8 /* UIViewExtensions.swift */,
+				CE01A6AF2360E864004438D8 /* UIImageExtensions.swift */,
+				CE01A6B52360EBC0004438D8 /* UIBarButtonItemExtensions.swift */,
+				CE01A6B32360E996004438D8 /* UIButtonExtensions.swift */,
+			);
+			path = "UIKit Extensions";
+			sourceTree = "<group>";
+		};
+		CE40D74D2369881F00D9ECF6 /* Swift Type Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				CE01A6AB2360E80B004438D8 /* StringExtensions.swift */,
+				CE01A6AD2360E817004438D8 /* DateExtensions.swift */,
+				CE776D8D2366B3B8005BED2A /* ArrayExtensions.swift */,
+			);
+			path = "Swift Type Extensions";
+			sourceTree = "<group>";
+		};
+		CE40D74E2369885400D9ECF6 /* LoadingIndicators */ = {
+			isa = PBXGroup;
+			children = (
+				CE01A6A72360E724004438D8 /* CircularProgress.swift */,
+				CEC2938023617D1700AFEB94 /* SkeletonView.swift */,
+				CEC2937F23617D1700AFEB94 /* UIViewMasking.swift */,
+				CE40D7422367EC3D00D9ECF6 /* MapSpinnerView.swift */,
+				CE40D74F2369BD9000D9ECF6 /* BouncingTitleRefreshControl.swift */,
+			);
+			path = LoadingIndicators;
+			sourceTree = "<group>";
+		};
+		CE697214236C1968004177B9 /* ChatInfoDownloadingAndSetup */ = {
+			isa = PBXGroup;
+			children = (
+				CE697215236C19A0004177B9 /* DownloadUserInfoForChat.swift */,
+				CE697217236C1BBC004177B9 /* DownloadImageForPictureChat.swift */,
+				CE697219236C1D5C004177B9 /* SetUpPictureChat.swift */,
+				CE69721B236C1D6A004177B9 /* SetUpTextChat.swift */,
+				CE69721D236C1E14004177B9 /* SetUpTimeDifferences.swift */,
+				CEB1724A236C28EA00EF4E8E /* SaveChatToDisk.swift */,
+				CEB1724C236C28F800EF4E8E /* GetChatFromDisk.swift */,
+				CEB5D937236D196000D5A129 /* GetPicturesFromDisk.swift */,
+				CEB5D939236D196F00D5A129 /* SavePIcturesToDisk.swift */,
+			);
+			path = ChatInfoDownloadingAndSetup;
+			sourceTree = "<group>";
+		};
+		CE776D6823642BF7005BED2A /* Textures */ = {
+			isa = PBXGroup;
+			children = (
+				CE01A6BD236111B6004438D8 /* default_DP.png */,
+				CE776D6923642BF7005BED2A /* profile@3x.png */,
+				CE776D6A23642BF7005BED2A /* home@2x.png */,
+				CE776D6B23642BF7005BED2A /* day.png */,
+				CE776D6C23642BF7005BED2A /* home@3x.png */,
+				CE776D6D23642BF7005BED2A /* profile@2x.png */,
+				CE776D6E23642BF7005BED2A /* blank.png */,
+				CE776D6F23642BF7005BED2A /* feed@3x.png */,
+				CE776D7023642BF7005BED2A /* feed@2x.png */,
+				CE776D7123642BF7005BED2A /* feed@1x.png */,
+				CE776D7223642BF7005BED2A /* default_DP.png */,
+				CE776D7323642BF7005BED2A /* profile@1x.png */,
+				CE776D7423642BF7005BED2A /* noFollowers.png */,
+				CE776D7523642BF7005BED2A /* arrowBtn.png */,
+				CE776D7623642BF7005BED2A /* night.png */,
+				CE776D7723642BF7005BED2A /* home@1x.png */,
+				CE776D7823642BF7005BED2A /* mask.png */,
+				CE776D7923642BF7005BED2A /* button.png */,
+			);
+			path = Textures;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		CE01A6692360DF0B004438D8 /* Artachat */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CE01A6942360DF0E004438D8 /* Build configuration list for PBXNativeTarget "Artachat" */;
+			buildPhases = (
+				F48C821071B6E4C52FE42905 /* [CP] Check Pods Manifest.lock */,
+				CE01A6662360DF0B004438D8 /* Sources */,
+				CE01A6672360DF0B004438D8 /* Frameworks */,
+				CE01A6682360DF0B004438D8 /* Resources */,
+				24EE0092F7A5F32D3B5CADA8 /* [CP] Embed Pods Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Artachat;
+			productName = Artachat;
+			productReference = CE01A66A2360DF0B004438D8 /* Artachat.app */;
+			productType = "com.apple.product-type.application";
+		};
+		CE01A67F2360DF0E004438D8 /* ArtachatTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CE01A6972360DF0E004438D8 /* Build configuration list for PBXNativeTarget "ArtachatTests" */;
+			buildPhases = (
+				32EC00A8C9A5D3DA8199B0B4 /* [CP] Check Pods Manifest.lock */,
+				CE01A67C2360DF0E004438D8 /* Sources */,
+				CE01A67D2360DF0E004438D8 /* Frameworks */,
+				CE01A67E2360DF0E004438D8 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CE01A6822360DF0E004438D8 /* PBXTargetDependency */,
+			);
+			name = ArtachatTests;
+			productName = ArtachatTests;
+			productReference = CE01A6802360DF0E004438D8 /* ArtachatTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		CE01A68A2360DF0E004438D8 /* ArtachatUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CE01A69A2360DF0E004438D8 /* Build configuration list for PBXNativeTarget "ArtachatUITests" */;
+			buildPhases = (
+				07FC37695365F4F40F5C671F /* [CP] Check Pods Manifest.lock */,
+				CE01A6872360DF0E004438D8 /* Sources */,
+				CE01A6882360DF0E004438D8 /* Frameworks */,
+				CE01A6892360DF0E004438D8 /* Resources */,
+				71AB4D50483198FC468932D5 /* [CP] Embed Pods Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CE01A68D2360DF0E004438D8 /* PBXTargetDependency */,
+			);
+			name = ArtachatUITests;
+			productName = ArtachatUITests;
+			productReference = CE01A68B2360DF0E004438D8 /* ArtachatUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		CE01A6622360DF0B004438D8 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1110;
+				LastUpgradeCheck = 1110;
+				ORGANIZATIONNAME = ArtaCorp;
+				TargetAttributes = {
+					CE01A6692360DF0B004438D8 = {
+						CreatedOnToolsVersion = 11.1;
+					};
+					CE01A67F2360DF0E004438D8 = {
+						CreatedOnToolsVersion = 11.1;
+						TestTargetID = CE01A6692360DF0B004438D8;
+					};
+					CE01A68A2360DF0E004438D8 = {
+						CreatedOnToolsVersion = 11.1;
+						TestTargetID = CE01A6692360DF0B004438D8;
+					};
+				};
+			};
+			buildConfigurationList = CE01A6652360DF0B004438D8 /* Build configuration list for PBXProject "Artachat" */;
+			compatibilityVersion = "Xcode 9.3";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = CE01A6612360DF0B004438D8;
+			productRefGroup = CE01A66B2360DF0B004438D8 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				CE01A6692360DF0B004438D8 /* Artachat */,
+				CE01A67F2360DF0E004438D8 /* ArtachatTests */,
+				CE01A68A2360DF0E004438D8 /* ArtachatUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		CE01A6682360DF0B004438D8 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CE776D7C23642BF7005BED2A /* day.png in Resources */,
+				CEB5D93C236E6AF900D5A129 /* ProfileHeaderView.xib in Resources */,
+				CE01A67A2360DF0D004438D8 /* LaunchScreen.storyboard in Resources */,
+				CE776D7B23642BF7005BED2A /* home@2x.png in Resources */,
+				CEB5D9502371110600D5A129 /* SearchUserTableViewCell.xib in Resources */,
+				CE776D8223642BF7005BED2A /* feed@1x.png in Resources */,
+				CE776D8123642BF7005BED2A /* feed@2x.png in Resources */,
+				CE776D8A23642BF7005BED2A /* button.png in Resources */,
+				CE01A69E2360DF7E004438D8 /* Assets.xcassets in Resources */,
+				CE776D7E23642BF7005BED2A /* profile@2x.png in Resources */,
+				CE776D8423642BF7005BED2A /* profile@1x.png in Resources */,
+				CE776D7A23642BF7005BED2A /* profile@3x.png in Resources */,
+				CE776D8823642BF7005BED2A /* home@1x.png in Resources */,
+				CE697211236C03DA004177B9 /* ChatWithPictureCell.xib in Resources */,
+				CE01A6BE236111B6004438D8 /* default_DP.png in Resources */,
+				CEB5D94E2370FA9500D5A129 /* ChatWithTextCell.xib in Resources */,
+				CE776D8523642BF7005BED2A /* noFollowers.png in Resources */,
+				CE776D7F23642BF7005BED2A /* blank.png in Resources */,
+				CE776D8923642BF7005BED2A /* mask.png in Resources */,
+				CE776D8623642BF7005BED2A /* arrowBtn.png in Resources */,
+				CE01A6752360DF0B004438D8 /* Main.storyboard in Resources */,
+				CE776D8023642BF7005BED2A /* feed@3x.png in Resources */,
+				CE776D7D23642BF7005BED2A /* home@3x.png in Resources */,
+				CE776D8723642BF7005BED2A /* night.png in Resources */,
+				CE01A6BA2360F733004438D8 /* GoogleService-Info.plist in Resources */,
+				CEB5D934236D01F700D5A129 /* Nexa W01 Heavy.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE01A67E2360DF0E004438D8 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CEB5D935236D024700D5A129 /* Nexa W01 Heavy.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE01A6892360DF0E004438D8 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CEB5D936236D024800D5A129 /* Nexa W01 Heavy.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		07FC37695365F4F40F5C671F /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-Artachat-ArtachatUITests-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		24EE0092F7A5F32D3B5CADA8 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Artachat/Pods-Artachat-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Artachat/Pods-Artachat-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Artachat/Pods-Artachat-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		32EC00A8C9A5D3DA8199B0B4 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-ArtachatTests-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		71AB4D50483198FC468932D5 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Artachat-ArtachatUITests/Pods-Artachat-ArtachatUITests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Artachat-ArtachatUITests/Pods-Artachat-ArtachatUITests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Artachat-ArtachatUITests/Pods-Artachat-ArtachatUITests-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		F48C821071B6E4C52FE42905 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-Artachat-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		CE01A6662360DF0B004438D8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CE40D745236980FE00D9ECF6 /* UserVC.swift in Sources */,
+				CE40D7502369BD9000D9ECF6 /* BouncingTitleRefreshControl.swift in Sources */,
+				CEB5D938236D196000D5A129 /* GetPicturesFromDisk.swift in Sources */,
+				CE01A6A02360E19D004438D8 /* MainPageViewController.swift in Sources */,
+				CE01A6722360DF0B004438D8 /* ViewController.swift in Sources */,
+				CE01A6AE2360E817004438D8 /* DateExtensions.swift in Sources */,
+				CE01A6B22360E92C004438D8 /* UIViewExtensions.swift in Sources */,
+				CE776D8C2364399E005BED2A /* UINavigationBarExtensions.swift in Sources */,
+				CE01A6B82360F577004438D8 /* UserInfo.swift in Sources */,
+				CED36D9E237686F200553087 /* SearchUserTableViewCell.swift in Sources */,
+				CEC2938223617D1700AFEB94 /* SkeletonView.swift in Sources */,
+				CEBA8E2E2372799900ACE0C3 /* FriendVC.swift in Sources */,
+				CEC2938123617D1700AFEB94 /* UIViewMasking.swift in Sources */,
+				CE697216236C19A0004177B9 /* DownloadUserInfoForChat.swift in Sources */,
+				CE01A6B62360EBC0004438D8 /* UIBarButtonItemExtensions.swift in Sources */,
+				CE69721C236C1D6A004177B9 /* SetUpTextChat.swift in Sources */,
+				CE01A6B02360E864004438D8 /* UIImageExtensions.swift in Sources */,
+				CE01A6AC2360E80B004438D8 /* StringExtensions.swift in Sources */,
+				CE776D8E2366B3B9005BED2A /* ArrayExtensions.swift in Sources */,
+				CE01A6A22360E1C8004438D8 /* FeedVC.swift in Sources */,
+				CE69721E236C1E14004177B9 /* SetUpTimeDifferences.swift in Sources */,
+				CE69721A236C1D5C004177B9 /* SetUpPictureChat.swift in Sources */,
+				CEB5D93A236D196F00D5A129 /* SavePIcturesToDisk.swift in Sources */,
+				CEB5D93E236E722F00D5A129 /* ProfileHeaderView.swift in Sources */,
+				CE01A6A82360E724004438D8 /* CircularProgress.swift in Sources */,
+				CE01A6AA2360E7E2004438D8 /* UIViewControllerExtensions.swift in Sources */,
+				CE40D7432367EC3E00D9ECF6 /* MapSpinnerView.swift in Sources */,
+				CE776D902367BD95005BED2A /* ChatVC.swift in Sources */,
+				CEB1724D236C28F800EF4E8E /* GetChatFromDisk.swift in Sources */,
+				CE01A66E2360DF0B004438D8 /* AppDelegate.swift in Sources */,
+				CE01A6A62360E6BD004438D8 /* ChatWithTextCell.swift in Sources */,
+				CE01A6A52360E6BD004438D8 /* ChatWithPictureCell.swift in Sources */,
+				CE01A6702360DF0B004438D8 /* SceneDelegate.swift in Sources */,
+				CE697218236C1BBC004177B9 /* DownloadImageForPictureChat.swift in Sources */,
+				CEBA8E3023733C1700ACE0C3 /* InternetConnection.swift in Sources */,
+				CEB1724B236C28EA00EF4E8E /* SaveChatToDisk.swift in Sources */,
+				CE01A6B42360E996004438D8 /* UIButtonExtensions.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE01A67C2360DF0E004438D8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CE01A6852360DF0E004438D8 /* ArtachatTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE01A6872360DF0E004438D8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CE01A6902360DF0E004438D8 /* ArtachatUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		CE01A6822360DF0E004438D8 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CE01A6692360DF0B004438D8 /* Artachat */;
+			targetProxy = CE01A6812360DF0E004438D8 /* PBXContainerItemProxy */;
+		};
+		CE01A68D2360DF0E004438D8 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CE01A6692360DF0B004438D8 /* Artachat */;
+			targetProxy = CE01A68C2360DF0E004438D8 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		CE01A6732360DF0B004438D8 /* Main.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				CE01A6742360DF0B004438D8 /* Base */,
+			);
+			name = Main.storyboard;
+			sourceTree = "<group>";
+		};
+		CE01A6782360DF0D004438D8 /* LaunchScreen.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				CE01A6792360DF0D004438D8 /* Base */,
+			);
+			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		CE01A6922360DF0E004438D8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.1;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		CE01A6932360DF0E004438D8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.1;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		CE01A6952360DF0E004438D8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 8525654DBD9222BC57E067D5 /* Pods-Artachat.debug.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = WA263Q86P5;
+				INFOPLIST_FILE = Artachat/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ArtaCorp.Artachat;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		CE01A6962360DF0E004438D8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6CF62EC691375BDA752F9796 /* Pods-Artachat.release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = WA263Q86P5;
+				INFOPLIST_FILE = Artachat/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ArtaCorp.Artachat;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		CE01A6982360DF0E004438D8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A3215B449C039E7465E535DF /* Pods-ArtachatTests.debug.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = WA263Q86P5;
+				INFOPLIST_FILE = ArtachatTests/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.1;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ArtaCorp.ArtachatTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Artachat.app/Artachat";
+			};
+			name = Debug;
+		};
+		CE01A6992360DF0E004438D8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = CFD39DED5C1BF8BE0B76DF97 /* Pods-ArtachatTests.release.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = WA263Q86P5;
+				INFOPLIST_FILE = ArtachatTests/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.1;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ArtaCorp.ArtachatTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Artachat.app/Artachat";
+			};
+			name = Release;
+		};
+		CE01A69B2360DF0E004438D8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4D08B8CE3F84F576484B666F /* Pods-Artachat-ArtachatUITests.debug.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = WA263Q86P5;
+				INFOPLIST_FILE = ArtachatUITests/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ArtaCorp.ArtachatUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Artachat;
+			};
+			name = Debug;
+		};
+		CE01A69C2360DF0E004438D8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 501D9331190E1D43B8C471C8 /* Pods-Artachat-ArtachatUITests.release.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = WA263Q86P5;
+				INFOPLIST_FILE = ArtachatUITests/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ArtaCorp.ArtachatUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Artachat;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		CE01A6652360DF0B004438D8 /* Build configuration list for PBXProject "Artachat" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CE01A6922360DF0E004438D8 /* Debug */,
+				CE01A6932360DF0E004438D8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CE01A6942360DF0E004438D8 /* Build configuration list for PBXNativeTarget "Artachat" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CE01A6952360DF0E004438D8 /* Debug */,
+				CE01A6962360DF0E004438D8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CE01A6972360DF0E004438D8 /* Build configuration list for PBXNativeTarget "ArtachatTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CE01A6982360DF0E004438D8 /* Debug */,
+				CE01A6992360DF0E004438D8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CE01A69A2360DF0E004438D8 /* Build configuration list for PBXNativeTarget "ArtachatUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CE01A69B2360DF0E004438D8 /* Debug */,
+				CE01A69C2360DF0E004438D8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = CE01A6622360DF0B004438D8 /* Project object */;
+}
