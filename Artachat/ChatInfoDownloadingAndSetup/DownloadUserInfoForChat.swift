@@ -185,7 +185,7 @@ extension UITableView{
             if !(userVC?.loadedchats.contains(where: {$0.userImage == nil && $0.fullName == nil && $0.username ==  nil}) ?? false){
                     guard let loadedChats = userVC?.loadedchats else{
                         break NotAllUserInfoLoaded
-                    }
+                    }//
                 //userVC?.removeFile(withName: "Chats")
                 loadedChats.saveAllObjects(type: "Chats", name: "Chats")
             }
