@@ -74,18 +74,17 @@ class UserVC: UITableViewController {
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
                 self.downloader?.cancelAllDownloads()
-                self.tableView.downloadUserInfo(uid: "vK39Da3RIGVGsgBgpdkj0CWdtdW2", downloadingPersonalDP: true, downloader: self.downloader, userInfo: userInfo, completed: { fullName, username, dpID, notifID, bio, didChange, data in
+                self.tableView.downloadUserInfo(uid: "vK39Da3RIGVGsgBgpdkj0CWdtdW2", downloadingPersonalDP: true, downloader: self.downloader, userInfo: userInfo, completed: { fullName, username, dpID, notifID, bio, data in
                     
-                    if didChange ?? false{
-                        userInfo.username.removeAll()
-                        userInfo.fullName.removeAll()
-                        userInfo.bio.removeAll()
-                        userInfo.notifID.removeAll()
-                        if dpID != userInfo.dpID{
-                            userInfo.dpID.removeAll()
-                        }
-                        self.setUpInfo(username: username, fullname: fullName, bio: bio, notifID: notifID, dpUID: dpID, data: data)
+                    userInfo.username.removeAll()
+                    userInfo.fullName.removeAll()
+                    userInfo.bio.removeAll()
+                    userInfo.notifID.removeAll()
+                    if dpID != userInfo.dpID{
+                        userInfo.dpID.removeAll()
                     }
+                    self.setUpInfo(username: username, fullname: fullName, bio: bio, notifID: notifID, dpUID: dpID, data: data)
+                    
                    
                     self.downloadChats(){
                         self.isLoading = false

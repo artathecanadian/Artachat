@@ -89,7 +89,7 @@ extension UITableView{
     
     func beginDownloadingUserImg(uid: String, downloader: SDWebImageDownloader?, userVC: UserVC?, feedVC: FeedVC?, friendVC: FriendVC?){
         
-        self.downloadUserInfo(uid: uid, downloadingPersonalDP: false, downloader: downloader, userInfo: nil, completed: { fullName, username, dpUID, notifID, bio, didChange, imgData in
+        self.downloadUserInfo(uid: uid, downloadingPersonalDP: false, downloader: downloader, userInfo: nil, completed: { fullName, username, dpUID, notifID, bio, imgData in
             
             if username != nil{
                 if userVC != nil{
@@ -106,14 +106,14 @@ extension UITableView{
         })
     }
     
-    func downloadUserInfo(uid: String, downloadingPersonalDP: Bool, downloader: SDWebImageDownloader?, userInfo: UserInfo?, completed: @escaping (String?, String?, String?, String?, String?, Bool?, Data) -> ()){
+    func downloadUserInfo(uid: String, downloadingPersonalDP: Bool, downloader: SDWebImageDownloader?, userInfo: UserInfo?, completed: @escaping (String?, String?, String?, String?, String?, Data) -> ()){
         
         let ref = Firestore.firestore().collection("Users").document(uid)
         let defaultData = defaultDP!.jpegData(compressionQuality: 0.5)!
         ref.getDocument(){ (document, err) in
             if err != nil{
                 print("Error getting documents: \(err?.localizedDescription ?? "")") // LOCALIZED DESCRIPTION OF ERROR
-                completed(nil, nil, nil, nil, nil, false, defaultData)
+                completed(nil, nil, nil, nil, nil, defaultData)
                 return
             }
             else{
@@ -126,7 +126,7 @@ extension UITableView{
                 if downloadingPersonalDP{
                     if uid == userInfo?.uid{
                         if dpUID == userInfo?.dpID{
-                            completed(fullName, username, dpUID, notifID, bio, false, userInfo?.dp?.jpegData(compressionQuality: 0.5) ?? defaultData)
+                            completed(fullName, username, dpUID, notifID, bio, userInfo?.dp?.jpegData(compressionQuality: 0.5) ?? defaultData)
                             return
                         }
                     }
@@ -135,16 +135,16 @@ extension UITableView{
                 ref.downloadURL(completion: { url, error in
                     if error != nil{
                         print(error?.localizedDescription ?? "")
-                        completed(fullName, username, dpUID, notifID, bio, true, defaultData)
+                        completed(fullName, username, dpUID, notifID, bio, defaultData)
                     }
                     else{
                         downloader?.requestImage(with: url, options: [.scaleDownLargeImages, .continueInBackground], context: nil, progress: nil, completed: { (image, data, error, finished) in
                             if error != nil{
                                 print(error?.localizedDescription ?? "") //LOCALIZED DESCRIPTION OF ERROR
-                                completed(fullName, username, dpUID, notifID, bio, true, defaultData)
+                                completed(fullName, username, dpUID, notifID, bio, defaultData)
                             }
                             else{
-                                completed(fullName, username, dpUID, notifID, bio, true, image?.jpegData(compressionQuality: 0.5) ?? defaultData)
+                                completed(fullName, username, dpUID, notifID, bio, image?.jpegData(compressionQuality: 0.5) ?? defaultData)
                             }
                         })
                     }

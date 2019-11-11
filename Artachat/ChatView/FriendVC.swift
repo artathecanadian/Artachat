@@ -47,10 +47,14 @@ class FriendVC: UITableViewController {
             self.setUpInfo(username: friendInfo.username, fullname: friendInfo.fullName, bio: friendInfo.bio, notifID: friendInfo.notifID, dpUID: nil, data: imageData)
         }
      
-        self.downloadChats(){
-            return
+        if friendInfo.dp == nil{
+            self.refresh(refresher)
         }
-        
+        else{
+            self.downloadChats(){
+                return
+            }
+        }
     }
     
     func setUpInfo(username: String?, fullname: String?, bio: String?, notifID: String?, dpUID: String?, data: Data){
@@ -77,19 +81,17 @@ class FriendVC: UITableViewController {
                     self.downloader = SDWebImageDownloader.init(config: SDWebImageDownloaderConfig.default)
                 }
                 self.downloader?.cancelAllDownloads()
-                self.tableView.downloadUserInfo(uid: "tl1oOs1NXdeHsium7ZygweBc7YO2", downloadingPersonalDP: true, downloader: self.downloader, userInfo: self.friendInfo, completed: { fullName, username, dpID, notifID, bio, didChange, data in
+                self.tableView.downloadUserInfo(uid: self.friendInfo.uid, downloadingPersonalDP: true, downloader: self.downloader, userInfo: self.friendInfo, completed: { fullName, username, dpID, notifID, bio, data in
                     
-                    if didChange ?? false{
-                        
-                        self.friendInfo.username.removeAll()
-                        self.friendInfo.fullName.removeAll()
-                        self.friendInfo.bio.removeAll()
-                        self.friendInfo.notifID.removeAll()
-                        if dpID != self.friendInfo.dpID{
-                            self.friendInfo.dpID.removeAll()
-                        }
-                        self.setUpInfo(username: username, fullname: fullName, bio: bio, notifID: notifID, dpUID: dpID, data: data)
+                    self.friendInfo.username.removeAll()
+                    self.friendInfo.fullName.removeAll()
+                    self.friendInfo.bio.removeAll()
+                    self.friendInfo.notifID.removeAll()
+                    if dpID != self.friendInfo.dpID{
+                        self.friendInfo.dpID.removeAll()
                     }
+                    self.setUpInfo(username: username, fullname: fullName, bio: bio, notifID: notifID, dpUID: dpID, data: data)
+                    
                     self.downloadChats(){
                         self.isLoading = false
                         if sender.isRefreshing{

@@ -93,7 +93,7 @@ class CircularProgress: UIView, CAAnimationDelegate {
         if flag{
             if let animation = anim as? CABasicAnimation{
                 if progressLayer.strokeEnd == 1{
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    DispatchQueue.main.async {
                         if (animation.toValue as? CGFloat) == 1.0{
                             self.removeFromSuperview()
                         }

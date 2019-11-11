@@ -257,7 +257,6 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         
         searchBar.resignFirstResponder()
         self.loadedUsers.removeAll()
-        //searchBar.isLoading = false
         searchTable.reloadData()
         searchBar.text?.removeAll()
         UIView.animate(withDuration: 0.2, animations: {
@@ -278,7 +277,7 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
     
     
     var loadedUsers = [UserInfo]()
-    var selectedUser = UserInfo()
+    var selectedUser: UserInfo? = UserInfo()
     
     func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
         
@@ -311,12 +310,6 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
                                 let bio = document["Bio"] as? String
                                 let dpLink = document["ProfilePicID"] as? String
                                 let notifID = document["Notification ID"] as? String
-                                if uid == userInfo.uid{
-                                    continue
-                                }
-                                if self.loadedUsers.contains(where: {$0.uid == uid}){
-                                    continue
-                                }
                                 let user = UserInfo(uid: uid, dp: nil, dpID: dpLink ?? "nil", username: username ?? "null", fullName: fullname ?? "null", bio: bio ?? "", notifID: notifID ?? "", userFollowing: nil)
                                 self.loadedUsers.append(user)
                                 self.searchTable.reloadData()
@@ -699,6 +692,7 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         if let indexPath = self.searchTable.indexPathForSelectedRow{
             self.searchTable.deselectRow(at: indexPath, animated: true)
         }
+        self.selectedUser = nil
     }
    
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
@@ -725,7 +719,7 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
             }
         }
         else if let friend = segue.destination as? FriendVC{
-            friend.friendInfo = selectedUser
+            friend.friendInfo = selectedUser!
         }
         /*
         if let full = segue.destination as? FullchatViewController{
