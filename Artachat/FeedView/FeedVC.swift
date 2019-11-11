@@ -314,7 +314,8 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
                                 self.loadedUsers.append(user)
                                 self.searchTable.reloadData()
                                 let ref = Storage.storage().reference()
-                                ref.child(uid + "/" + "profile_pic-" + (dpLink ?? "null") + ".png").downloadURL(completion: { url, error in
+                                ref.child(uid + "/" + "profile_pic-" + (dpLink ?? "null") +
+                                    ".png").downloadURL(completion: { url, error in
                                     if error != nil{
                                         print(error?.localizedDescription ?? "")
                                     }
@@ -447,6 +448,7 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
     
     override func viewDidLayoutSubviews() {
     }
+    
     
     
     
@@ -689,10 +691,18 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
     
     override func viewWillAppear(_ animated: Bool) {
         
+        self.selectedUser = nil
+
         if let indexPath = self.searchTable.indexPathForSelectedRow{
             self.searchTable.deselectRow(at: indexPath, animated: true)
         }
-        self.selectedUser = nil
+        if self.loadedUsers.contains(where: {$0.username.isEmpty || $0.fullName.isEmpty || $0.dp == nil}){
+            self.loadedUsers.removeAll()
+            self.searchBar.text?.removeAll()
+            DispatchQueue.main.async {
+                self.searchTable.reloadData()
+            }
+        }
     }
    
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
