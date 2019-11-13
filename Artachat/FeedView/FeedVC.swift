@@ -217,9 +217,9 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
     }
     
     lazy var searchTable: UITableView = {
-         
             
-         let load = UITableView.init(frame: CGRect(x: 0, y: 0, width: self.tableView.frame.width, height: self.tableView.frame.height))
+               
+        let load = UITableView.init(frame: CGRect(x: 0, y: 0, width: self.tableView.frame.width, height: self.tableView.frame.height))
         load.separatorStyle = .none
         let safe = self.view.safeAreaLayoutGuide
         load.translatesAutoresizingMaskIntoConstraints = false
@@ -228,15 +228,16 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         self.view.bringSubviewToFront(load)
          
         load.leadingAnchor.constraint(equalTo: safe.leadingAnchor).isActive = true
-         load.trailingAnchor.constraint(equalTo: safe.trailingAnchor).isActive = true
-         load.topAnchor.constraint(equalTo: safe.topAnchor).isActive = true
-         load.bottomAnchor.constraint(equalTo: safe.bottomAnchor).isActive = true
+        load.trailingAnchor.constraint(equalTo: safe.trailingAnchor).isActive = true
+        load.topAnchor.constraint(equalTo: safe.topAnchor).isActive = true
+        load.bottomAnchor.constraint(equalTo: safe.bottomAnchor).isActive = true
          
         load.backgroundColor = UIColor.systemBackground.withAlphaComponent(0.85)
         load.isHidden = true
          
-         return load
-     }()
+        return load
+        
+    }()
     
     
     func searchBarTextDidBeginEditing(_ searchBar: UISearchBar) {
@@ -722,11 +723,8 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
     // In a storyboard-based application, you will often want to do a little preparation before navigation
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         
-        if let nav = segue.destination as? UINavigationController{
-            
-            if let user = nav.viewControllers.first as? UserVC{
-                
-            }
+        if segue.destination as? UINavigationController != nil{
+
         }
         else if let friend = segue.destination as? FriendVC{
             friend.friendInfo = selectedUser!

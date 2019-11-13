@@ -141,7 +141,7 @@ extension UIViewController{
             try Auth.auth().signOut()
         }catch{}
         let mainStoryBoard = UIStoryboard(name: "Main", bundle: nil)
-        let loginVC = mainStoryBoard.instantiateViewController(withIdentifier: "noAccVC")
+        //let loginVC = mainStoryBoard.instantiateViewController(withIdentifier: "noAccVC")
     }
 }
 

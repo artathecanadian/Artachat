@@ -57,7 +57,7 @@
         <!--ChatVC-->
         <scene sceneID="qUg-mF-I5a">
             <objects>
-                <viewController id="X3h-Ys-iZe" customClass="ChatVC" customModule="Artachat" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController extendedLayoutIncludesOpaqueBars="YES" id="X3h-Ys-iZe" customClass="ChatVC" customModule="Artachat" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="8hh-F5-Cv3">
                         <rect key="frame" x="0.0" y="0.0" width="375" height="812"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
@@ -143,6 +143,6 @@
         <image name="chevron.down" catalog="system" width="64" height="36"/>
     </resources>
     <inferredMetricsTieBreakers>
-        <segue reference="J7D-PZ-nIv"/>
+        <segue reference="aMr-YX-rel"/>
     </inferredMetricsTieBreakers>
 </document>
