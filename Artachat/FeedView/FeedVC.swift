@@ -331,7 +331,7 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
                                                 user.dp = UIImage(data: data!)
                                                 if let index = self.loadedUsers.firstIndex(where: {$0.uid == uid}){
                                                     self.searchTable.performBatchUpdates({
-                                                        self.searchTable.reloadRows(at: [IndexPath(row: index, section: 0)], with: .automatic)
+                                                        self.searchTable.reloadRows(at: [IndexPath(row: index, section: 0)], with: .none)
                                                     }, completion: nil)
                                                 }
                                             }
