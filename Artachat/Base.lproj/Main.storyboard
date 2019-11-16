@@ -3,6 +3,7 @@
     <device id="retina5_9" orientation="portrait" appearance="light"/>
     <dependencies>
         <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="15510"/>
+        <capability name="Named colors" minToolsVersion="9.0"/>
         <capability name="Safe area layout guides" minToolsVersion="9.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
@@ -22,7 +23,7 @@
                     </tableView>
                     <navigationItem key="navigationItem" id="4ei-cH-l6A"/>
                     <connections>
-                        <segue destination="X3h-Ys-iZe" kind="show" identifier="ToChat" id="aMr-YX-rel"/>
+                        <segue destination="nxn-Iu-ygL" kind="show" identifier="ToChat" id="LSD-Po-Nyw"/>
                     </connections>
                 </tableViewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="CaN-0Y-gAQ" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
@@ -45,9 +46,9 @@
                     <navigationItem key="navigationItem" id="xna-bW-ePJ"/>
                     <simulatedNavigationBarMetrics key="simulatedTopBarMetrics" translucent="NO" prompted="NO"/>
                     <connections>
-                        <segue destination="X3h-Ys-iZe" kind="show" identifier="ToChat" id="e5q-3K-2SU"/>
                         <segue destination="myt-A0-mhg" kind="presentation" identifier="ToProfile" modalPresentationStyle="overFullScreen" id="QT4-IB-TRM"/>
                         <segue destination="Esw-Ig-1v3" kind="show" identifier="ToFriend" id="TBa-9t-l9t"/>
+                        <segue destination="nxn-Iu-ygL" kind="show" identifier="ToChat" id="ngF-3O-gFr"/>
                     </connections>
                 </tableViewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="m53-NO-336" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
@@ -55,20 +56,98 @@
             <point key="canvasLocation" x="2622" y="95"/>
         </scene>
         <!--ChatVC-->
-        <scene sceneID="qUg-mF-I5a">
+        <scene sceneID="o7B-05-2r2">
             <objects>
-                <viewController extendedLayoutIncludesOpaqueBars="YES" id="X3h-Ys-iZe" customClass="ChatVC" customModule="Artachat" customModuleProvider="target" sceneMemberID="viewController">
-                    <view key="view" contentMode="scaleToFill" id="8hh-F5-Cv3">
+                <viewController extendedLayoutIncludesOpaqueBars="YES" id="nxn-Iu-ygL" customClass="ChatVC" customModule="Artachat" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="dG1-Zs-fqD">
                         <rect key="frame" x="0.0" y="0.0" width="375" height="812"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" showsHorizontalScrollIndicator="NO" bouncesZoom="NO" dataMode="prototypes" style="plain" separatorStyle="none" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="28" sectionFooterHeight="28" translatesAutoresizingMaskIntoConstraints="NO" id="IqS-DX-RES">
+                                <rect key="frame" x="0.0" y="88" width="375" height="625"/>
+                                <color key="backgroundColor" systemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
+                            </tableView>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Ppv-LM-L7z">
+                                <rect key="frame" x="0.0" y="713" width="375" height="65"/>
+                                <subviews>
+                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="b7O-KH-FmH">
+                                        <rect key="frame" x="20" y="10" width="287.66666666666669" height="45"/>
+                                        <subviews>
+                                            <textView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" scrollEnabled="NO" textAlignment="natural" translatesAutoresizingMaskIntoConstraints="NO" id="Uea-pL-wMc">
+                                                <rect key="frame" x="10" y="5" width="267.66666666666669" height="35"/>
+                                                <color key="tintColor" name="LoadingColor"/>
+                                                <color key="textColor" systemColor="labelColor" cocoaTouchSystemColor="darkTextColor"/>
+                                                <fontDescription key="fontDescription" type="system" pointSize="16"/>
+                                                <textInputTraits key="textInputTraits" autocapitalizationType="sentences" keyboardType="twitter"/>
+                                            </textView>
+                                        </subviews>
+                                        <color key="backgroundColor" systemColor="quaternarySystemFillColor" red="0.4549019608" green="0.4549019608" blue="0.50196078430000002" alpha="0.080000000000000002" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <constraints>
+                                            <constraint firstItem="Uea-pL-wMc" firstAttribute="centerY" secondItem="b7O-KH-FmH" secondAttribute="centerY" id="0sE-74-Uyj"/>
+                                            <constraint firstAttribute="bottom" secondItem="Uea-pL-wMc" secondAttribute="bottom" constant="5" id="ZJA-ru-1N3"/>
+                                            <constraint firstAttribute="trailing" secondItem="Uea-pL-wMc" secondAttribute="trailing" constant="10" id="jcI-3i-9wD"/>
+                                            <constraint firstItem="Uea-pL-wMc" firstAttribute="leading" secondItem="b7O-KH-FmH" secondAttribute="leading" constant="10" id="tZN-22-brw"/>
+                                            <constraint firstItem="Uea-pL-wMc" firstAttribute="top" secondItem="b7O-KH-FmH" secondAttribute="top" constant="5" id="yXN-de-qN0"/>
+                                        </constraints>
+                                    </view>
+                                    <stackView opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="D0o-49-q1U">
+                                        <rect key="frame" x="317.66666666666669" y="14.999999999999996" width="37.333333333333314" height="37.666666666666657"/>
+                                        <subviews>
+                                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="aPF-Y7-VFk">
+                                                <rect key="frame" x="0.0" y="0.0" width="37.333333333333336" height="37.666666666666664"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" secondItem="aPF-Y7-VFk" secondAttribute="height" multiplier="1:1" id="qVV-bp-rUe"/>
+                                                </constraints>
+                                                <color key="tintColor" name="LoadingColor"/>
+                                                <state key="normal" backgroundImage="SendIcon"/>
+                                                <connections>
+                                                    <action selector="sendText:" destination="nxn-Iu-ygL" eventType="touchUpInside" id="yC0-GV-LDd"/>
+                                                </connections>
+                                            </button>
+                                        </subviews>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="37.5" id="3Qj-wI-IeD"/>
+                                        </constraints>
+                                    </stackView>
+                                </subviews>
+                                <color key="backgroundColor" systemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
+                                <constraints>
+                                    <constraint firstAttribute="bottom" secondItem="b7O-KH-FmH" secondAttribute="bottom" constant="10" id="5Iy-ED-U6c"/>
+                                    <constraint firstItem="D0o-49-q1U" firstAttribute="leading" secondItem="b7O-KH-FmH" secondAttribute="trailing" constant="10" id="90O-Ej-Dge"/>
+                                    <constraint firstAttribute="height" constant="65" id="ACZ-IL-S3Z"/>
+                                    <constraint firstAttribute="bottom" secondItem="D0o-49-q1U" secondAttribute="bottom" constant="12.5" id="Hle-O1-t0H"/>
+                                    <constraint firstItem="b7O-KH-FmH" firstAttribute="top" secondItem="Ppv-LM-L7z" secondAttribute="top" constant="10" id="Rf6-tV-Scn"/>
+                                    <constraint firstItem="b7O-KH-FmH" firstAttribute="leading" secondItem="Ppv-LM-L7z" secondAttribute="leading" constant="20" id="Xa4-cp-dXx"/>
+                                    <constraint firstAttribute="trailing" secondItem="D0o-49-q1U" secondAttribute="trailing" constant="20" id="icX-rP-kD4"/>
+                                </constraints>
+                            </view>
+                        </subviews>
                         <color key="backgroundColor" systemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
-                        <viewLayoutGuide key="safeArea" id="c9O-VN-919"/>
+                        <constraints>
+                            <constraint firstItem="Ppv-LM-L7z" firstAttribute="leading" secondItem="2dY-aq-ujZ" secondAttribute="leading" id="4TM-L4-7AV"/>
+                            <constraint firstItem="IqS-DX-RES" firstAttribute="leading" secondItem="2dY-aq-ujZ" secondAttribute="leading" id="95I-rI-iYO"/>
+                            <constraint firstItem="Ppv-LM-L7z" firstAttribute="trailing" secondItem="2dY-aq-ujZ" secondAttribute="trailing" id="P7V-No-ZvK"/>
+                            <constraint firstItem="2dY-aq-ujZ" firstAttribute="trailing" secondItem="IqS-DX-RES" secondAttribute="trailing" id="VJc-Eq-J9F"/>
+                            <constraint firstItem="IqS-DX-RES" firstAttribute="top" secondItem="2dY-aq-ujZ" secondAttribute="top" id="WCU-jp-U5B"/>
+                            <constraint firstItem="Ppv-LM-L7z" firstAttribute="top" secondItem="IqS-DX-RES" secondAttribute="bottom" id="a7E-OX-QOD"/>
+                            <constraint firstItem="2dY-aq-ujZ" firstAttribute="bottom" secondItem="Ppv-LM-L7z" secondAttribute="bottom" id="q9e-wh-fdB"/>
+                            <constraint firstItem="IqS-DX-RES" firstAttribute="centerX" secondItem="dG1-Zs-fqD" secondAttribute="centerX" id="vHY-lW-imj"/>
+                        </constraints>
+                        <viewLayoutGuide key="safeArea" id="2dY-aq-ujZ"/>
                     </view>
-                    <navigationItem key="navigationItem" largeTitleDisplayMode="never" id="eYp-fa-ubg"/>
+                    <navigationItem key="navigationItem" id="Tq2-92-rIj"/>
+                    <connections>
+                        <outlet property="bottomBar" destination="Ppv-LM-L7z" id="DAi-qL-EAl"/>
+                        <outlet property="bottomBarHeight" destination="ACZ-IL-S3Z" id="004-0H-1gb"/>
+                        <outlet property="sendTextBtn" destination="aPF-Y7-VFk" id="I9B-ER-EDB"/>
+                        <outlet property="tableView" destination="IqS-DX-RES" id="umX-Fg-gGc"/>
+                        <outlet property="textView" destination="Uea-pL-wMc" id="VQQ-d9-btT"/>
+                        <outlet property="textViewBack" destination="b7O-KH-FmH" id="A2s-PV-z9V"/>
+                    </connections>
                 </viewController>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="TRR-Hr-rV2" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="BBw-Ik-gKK" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="3647" y="95"/>
+            <point key="canvasLocation" x="3672.8000000000002" y="164.77832512315271"/>
         </scene>
         <!--Navigation Controller-->
         <scene sceneID="Z5y-Eb-2Bc">
@@ -112,7 +191,7 @@
                     </navigationItem>
                     <simulatedNavigationBarMetrics key="simulatedTopBarMetrics" prompted="NO"/>
                     <connections>
-                        <segue destination="X3h-Ys-iZe" kind="show" identifier="ToChat" id="J7D-PZ-nIv"/>
+                        <segue destination="nxn-Iu-ygL" kind="show" identifier="ToChat" id="6AT-IC-TMB"/>
                     </connections>
                 </tableViewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="XDY-13-Hf2" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
@@ -140,9 +219,13 @@
         </scene>
     </scenes>
     <resources>
+        <image name="SendIcon" width="30" height="30"/>
         <image name="chevron.down" catalog="system" width="64" height="36"/>
+        <namedColor name="LoadingColor">
+            <color red="0.42399999499320984" green="0.78600001335144043" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
     </resources>
     <inferredMetricsTieBreakers>
-        <segue reference="aMr-YX-rel"/>
+        <segue reference="LSD-Po-Nyw"/>
     </inferredMetricsTieBreakers>
 </document>

@@ -82,8 +82,6 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
 
     var tokens = [String]()
     
-    var chatClass: GroupChat! = nil
-          
     var downloadCount = 0
     
     struct TimeUnits{
@@ -729,14 +727,11 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         else if let friend = segue.destination as? FriendVC{
             friend.friendInfo = selectedUser!
         }
-        /*
-        if let full = segue.destination as? FullchatViewController{
-            full.chat = chatClass
-            chatClass = nil
-            full.fromProfile = false
-            full.hidesBottomBarWhenPushed = true
+        
+        if let full = segue.destination as? ChatVC{
+            full.chatInfo = chatToOpen
         }
- */
+ 
     }
     
     deinit {
@@ -759,7 +754,7 @@ extension UITableView{
 extension UIViewController{
     
     func loadUserInfo(){
-        //KeychainWrapper.standard.set("vK39Da3RIGVGsgBgpdkj0CWdtdW2", forKey: "UID")
+        KeychainWrapper.standard.set("vK39Da3RIGVGsgBgpdkj0CWdtdW2", forKey: "UID")
         let uid = KeychainWrapper.standard.string(forKey: "UID")!
         userInfo.uid = uid
 

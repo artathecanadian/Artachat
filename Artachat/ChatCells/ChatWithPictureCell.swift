@@ -38,30 +38,32 @@ class ChatWithPictureCell: UITableViewCell {
         super.awakeFromNib()
         // Initialization code
         
-
-        circularProgress.isHidden = true
-        circularProgress.progressColor = (UIColor(named: "loadingColor") ?? UIColor(red: 0.4235, green: 0.7863, blue: 0.9882, alpha: 1)) /* #e0e0e0 */
-        circularProgress.trackColor = UIColor.label.withAlphaComponent(0.5)
-        circularProgress.translatesAutoresizingMaskIntoConstraints = false
-        self.chatPicture.addSubview(circularProgress)
-        self.bringSubviewToFront(circularProgress)
         
         if let dpMask = self.maskingViews.first(where: {$0.accessibilityLabel == "Profile Picture Masking View"}){
-            
             dpMask.layer.cornerRadius = dpMask.frame.height / 2
             dpMask.clipsToBounds = true
         }
-        
-        NSLayoutConstraint.activate([
-            circularProgress.heightAnchor.constraint(equalToConstant: 80),
-            circularProgress.widthAnchor.constraint(equalToConstant: 80),
-            circularProgress.centerXAnchor.constraint(equalTo: self.chatPicture.centerXAnchor),
-            circularProgress.centerYAnchor.constraint(equalTo: self.chatPicture.centerYAnchor)
-        ])
-    
+       setUpCircularProgress()
 
     }
     
+    func setUpCircularProgress(){
+        
+        if !self.chatPicture.subviews.contains(circularProgress){
+            circularProgress.isHidden = true
+            circularProgress.progressColor = (UIColor(named: "loadingColor") ?? UIColor(red: 0.4235, green: 0.7863, blue: 0.9882, alpha: 1)) /* #e0e0e0 */
+            circularProgress.trackColor = UIColor.label.withAlphaComponent(0.5)
+            circularProgress.translatesAutoresizingMaskIntoConstraints = false
+            self.chatPicture.addSubview(circularProgress)
+            self.bringSubviewToFront(circularProgress)
+            NSLayoutConstraint.activate([
+                circularProgress.heightAnchor.constraint(equalToConstant: 80),
+                circularProgress.widthAnchor.constraint(equalToConstant: 80),
+                circularProgress.centerXAnchor.constraint(equalTo: self.chatPicture.centerXAnchor),
+                circularProgress.centerYAnchor.constraint(equalTo: self.chatPicture.centerYAnchor)
+            ])
+        }
+    }
 
     override func setSelected(_ selected: Bool, animated: Bool) {
         super.setSelected(selected, animated: animated)
@@ -71,7 +73,7 @@ class ChatWithPictureCell: UITableViewCell {
     
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
          userImage.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
-     }
+    }
     
     override func layoutSubviews() {
         super.layoutSubviews()

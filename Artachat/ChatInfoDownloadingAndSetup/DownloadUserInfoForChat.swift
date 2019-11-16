@@ -14,6 +14,53 @@ import SDWebImage
 
 extension UITableView{
     
+    func checkAndDownloadUserInfoForTextMsg(textMsg: TextMessage, nameLbl: UILabel, dp: UIImageView, messages: [TextMessage], chatVC: ChatVC, cell: UITableViewCell?){
+        
+        ((cell as? TextMessageCell)?.skeletonView ?? (cell as? PicMessageCell)?.skeletonView)?.startAnimating()
+        
+        if textMsg.dp != nil{
+            
+            dp.image = textMsg.dp
+            if textMsg.fullname != nil{
+                nameLbl.text = textMsg.fullname
+
+            }
+            else if textMsg.username != nil{
+                nameLbl.text = textMsg.username
+            }
+            else{
+                nameLbl.text = "null"
+            }
+            cell?.removeUserLoadingAnimation()
+
+        }
+        else{
+            switch messages.contains(where: {$0.uid == textMsg.uid}){
+            case true:
+                let cachedUserInfo = messages.first(where: {$0.uid == textMsg.uid})
+                if let cachedUserImg = cachedUserInfo?.dp{
+                    textMsg.username = cachedUserInfo?.username
+                    textMsg.dp = cachedUserImg
+                    textMsg.fullname = cachedUserInfo?.fullname
+                    textMsg.dpID = cachedUserInfo?.dpID
+                    dp.image = cachedUserImg
+                    nameLbl.text = cachedUserInfo?.fullname ?? cachedUserInfo?.username
+                    cell?.removeUserLoadingAnimation()
+                }
+                else{
+                    fallthrough
+                }
+            case false:
+                if !(chatVC.downloadingProfiles.contains(textMsg.uid)){
+                    chatVC.downloadingProfiles.append(textMsg.uid)
+                    guard let downloader = chatVC.downloader
+                        else{return}
+                    self.beginDownloadingUserImg(uid: textMsg.uid, downloader: downloader, userVC: nil, feedVC: nil, friendVC: nil, chatVC: chatVC)
+                }
+            }
+        }
+        
+    }
     func checkAndDownloadUserInfoInFeed(feed: FeedVC?, friend: FriendVC?, user: GroupChat, dp: UIImageView, userLbl: UILabel, fullLbl: UILabel, picCell: ChatWithPictureCell?, textCell: ChatWithTextCell?){
         textCell?.skeletonView.startAnimating()
         picCell?.skeletonView.startAnimating()
@@ -54,7 +101,7 @@ extension UITableView{
 
                     guard let downloader = feed?.downloader ?? friend?.downloader
                         else{return}
-                    self.beginDownloadingUserImg(uid: user.uid, downloader: downloader, userVC: nil, feedVC: feed, friendVC: friend)
+                    self.beginDownloadingUserImg(uid: user.uid, downloader: downloader, userVC: nil, feedVC: feed, friendVC: friend, chatVC: nil)
                 }
             case .none:
                 break
@@ -82,12 +129,12 @@ extension UITableView{
             picCell?.skeletonView.startAnimating()
             if !userVC.downloadingProfiles.contains(user.uid){
                 userVC.downloadingProfiles.append(user.uid)
-                self.beginDownloadingUserImg(uid: user.uid, downloader: userVC.downloader, userVC: userVC, feedVC: nil, friendVC: nil)
+                self.beginDownloadingUserImg(uid: user.uid, downloader: userVC.downloader, userVC: userVC, feedVC: nil, friendVC: nil, chatVC: nil)
             }
         }
     }
     
-    func beginDownloadingUserImg(uid: String, downloader: SDWebImageDownloader?, userVC: UserVC?, feedVC: FeedVC?, friendVC: FriendVC?){
+    func beginDownloadingUserImg(uid: String, downloader: SDWebImageDownloader?, userVC: UserVC?, feedVC: FeedVC?, friendVC: FriendVC?, chatVC: ChatVC?){
         
         self.downloadUserInfo(uid: uid, downloadingPersonalDP: false, downloader: downloader, userInfo: nil, completed: { fullName, username, dpUID, notifID, bio, imgData in
             
@@ -101,7 +148,10 @@ extension UITableView{
                 if friendVC != nil{
                     friendVC?.downloadingProfiles.removeAll(where: {$0 == uid})
                 }
-                self.setCellUserInfo(image: imgData, userInfo: [uid, fullName, username, dpUID], feedVC: feedVC, userVC: userVC, friendVC: friendVC)
+                if chatVC != nil{
+                    chatVC?.downloadingProfiles.removeAll(where: {$0 == uid})
+                }
+                self.setCellUserInfo(image: imgData, userInfo: [uid, fullName, username, dpUID], feedVC: feedVC, userVC: userVC, friendVC: friendVC, chatVC: chatVC)
             }
         })
     }
@@ -153,27 +203,36 @@ extension UITableView{
         }
     }
     
-    func setCellUserInfo(image: Data?, userInfo: [String?], feedVC: FeedVC?, userVC: UserVC?, friendVC: FriendVC?){
+    func setCellUserInfo(image: Data?, userInfo: [String?], feedVC: FeedVC?, userVC: UserVC?, friendVC: FriendVC?, chatVC: ChatVC?){
         
         guard let uid = userInfo[0] else{return}
         let fullname = userInfo[1]
         let username = userInfo[2]
         guard let imageToSet = image else{return}
 
-        let sameIDs = userVC?.loadedchats.filter({$0.uid == uid}) ?? feedVC?.loadedchats.filter({$0.uid == uid}) ?? friendVC?.loadedchats.filter({$0.uid == uid}) ?? []
-        for sameIDs in sameIDs{
-            sameIDs.userImage = imageToSet
-            sameIDs.username = username
-            sameIDs.fullName = fullname
+        let sameIDs = userVC?.loadedchats.filter({$0.uid == uid}) ?? feedVC?.loadedchats.filter({$0.uid == uid}) ?? friendVC?.loadedchats.filter({$0.uid == uid})
+        for sameID in sameIDs ?? []{
+            sameID.userImage = imageToSet
+            sameID.username = username
+            sameID.fullName = fullname
             if let dpUID = userInfo[3]{
-                sameIDs.userImageID = dpUID
+                sameID.userImageID = dpUID
+            }
+        }
+        
+        let sameMsgIDs = chatVC?.messages.filter({$0.uid == uid})
+        for sameMsgID in sameMsgIDs ?? []{
+            sameMsgID.dp = UIImage(data: imageToSet)
+            sameMsgID.username = username
+            sameMsgID.fullname = fullname
+            if let dpUID = userInfo[3]{
+                sameMsgID.dpID = dpUID
             }
         }
         
         NotAllFeedInfoLoaded:
         if feedVC != nil{
             if !(feedVC?.loadedchats.contains(where: {$0.userImage == nil && $0.fullName == nil && $0.username ==  nil}) ?? false){
-                
                 guard let loadedChats = feedVC?.loadedchats else{break NotAllFeedInfoLoaded}
                 //feedVC?.removeFile(withName: "CachedFeedChats")
                 loadedChats.saveAllObjects(type: "FeedChats", name: "Chats")
@@ -190,9 +249,8 @@ extension UITableView{
                 loadedChats.saveAllObjects(type: "Chats", name: "Chats")
             }
         }
-        //
         
-        let indices = sameIDs.compactMap({$0.index})
+        guard let indices = sameIDs?.compactMap({$0.index}) ?? sameMsgIDs?.compactMap({$0.index}) else{return}
         for index in indices{
             self.performBatchUpdates({
                 self.reloadRows(at: [IndexPath(row: index, section: 0)], with: .none)
@@ -209,6 +267,14 @@ extension UITableViewCell{
             c.skeletonView.layer.mask = nil
         }
         else if let c = self as? ChatWithTextCell{
+            c.skeletonView.stopAnimating()
+            c.skeletonView.layer.mask = nil
+        }
+        else if let c = self as? TextMessageCell{
+            c.skeletonView.stopAnimating()
+            c.skeletonView.layer.mask = nil
+        }
+        else if let c = self as? PicMessageCell{
             c.skeletonView.stopAnimating()
             c.skeletonView.layer.mask = nil
         }

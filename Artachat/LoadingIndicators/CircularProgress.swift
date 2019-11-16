@@ -88,19 +88,5 @@ class CircularProgress: UIView, CAAnimationDelegate {
             CATransaction.commit()
         }
     }
-    
-    func animationDidStop(_ anim: CAAnimation, finished flag: Bool) {
-        if flag{
-            if let animation = anim as? CABasicAnimation{
-                if progressLayer.strokeEnd == 1{
-                    DispatchQueue.main.async {
-                        if (animation.toValue as? CGFloat) == 1.0{
-                            self.removeFromSuperview()
-                        }
-                    }
-                }
-            }
-        }
-    }
 }
 
