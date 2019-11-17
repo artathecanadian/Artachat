@@ -442,7 +442,6 @@
 		AA0D94F22380CBE0006508E2 /* Downloaders */ = {
 			isa = PBXGroup;
 			children = (
-				AA0D94EF2380C9D1006508E2 /* Cache Items */,
 				AA0D94EC2380C8C3006508E2 /* Download User Info */,
 				AA0D94ED2380C90A006508E2 /* Download Cell Images */,
 			);
@@ -491,6 +490,7 @@
 				CE01A69F2360E19D004438D8 /* MainPageViewController.swift */,
 				CE01A6B72360F577004438D8 /* UserInfo.swift */,
 				CEBA8E2F23733C1700ACE0C3 /* InternetConnection.swift */,
+				AA0D94EF2380C9D1006508E2 /* Cache Items */,
 				AA0D94F22380CBE0006508E2 /* Downloaders */,
 				CE40D74E2369885400D9ECF6 /* LoadingIndicators */,
 				CE40D7472369875900D9ECF6 /* FeedView */,
