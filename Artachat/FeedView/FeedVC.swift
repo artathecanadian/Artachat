@@ -160,33 +160,7 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         return UIBarButtonItem(customView: view)
     }()
     
-    lazy var searchBar: UISearchBar = {
-        
-        let search = UISearchBar()
-        search.delegate = self
-        search.autocapitalizationType = .none
-        search.returnKeyType = .search
-        search.searchBarStyle = .default
-        search.keyboardType = .alphabet
-        search.tintColor = UIColor(named: "LoadingColor")
-        search.placeholder = "Search People"
-        search.searchTextField.font = UIFont(name: "ArialRoundedMTBold", size: 18)
-        search.searchTextField.adjustsFontSizeToFitWidth = true
-        search.isTranslucent = false
-        search.searchTextField.minimumFontSize = 15
-        let attributes:[NSAttributedString.Key:Any] = [
-            NSAttributedString.Key.foregroundColor : UIColor.label,
-            NSAttributedString.Key.backgroundColor : UIColor.clear,
-            NSAttributedString.Key.font : UIFont(name: "ArialRoundedMTBold", size: 18)!
-        ]
-        
-        UITextField.appearance(whenContainedInInstancesOf: [UISearchBar.self]).backgroundColor = UIColor(named: "ProfileMask")
-        
-        UIBarButtonItem.appearance(whenContainedInInstancesOf: [UISearchBar.self]).setTitleTextAttributes(attributes, for: .normal)
-        
-        
-        return search
-    }()
+    
     
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         if let view = profileBtn?.customView{
@@ -214,55 +188,35 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         
     }
     
-    lazy var searchTable: UITableView = {
-            
-               
-        let load = UITableView.init(frame: CGRect(x: 0, y: 0, width: self.tableView.frame.width, height: self.tableView.frame.height))
-        load.separatorStyle = .none
-        let safe = self.view.safeAreaLayoutGuide
-        load.translatesAutoresizingMaskIntoConstraints = false
-         
-        self.view.addSubview(load)
-        self.view.bringSubviewToFront(load)
-         
-        load.leadingAnchor.constraint(equalTo: safe.leadingAnchor).isActive = true
-        load.trailingAnchor.constraint(equalTo: safe.trailingAnchor).isActive = true
-        load.topAnchor.constraint(equalTo: safe.topAnchor).isActive = true
-        load.bottomAnchor.constraint(equalTo: safe.bottomAnchor).isActive = true
-         
-        load.backgroundColor = UIColor.systemBackground.withAlphaComponent(0.85)
-        load.isHidden = true
-         
-        return load
-        
-    }()
+    
     
     
     func searchBarTextDidBeginEditing(_ searchBar: UISearchBar) {
         self.navigationItem.rightBarButtonItem?.customView?.isHidden = true
-        print(searchTable.frame)
-        searchTable.isHidden = false
+        print(FeedVC.searchTable.frame)
+        FeedVC.searchTable.isHidden = false
         self.tableView.isScrollEnabled = false
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.01){
             searchBar.setShowsCancelButton(true, animated: true)
         }
 
         UIView.animate(withDuration: 0.2, animations: {
-            self.searchTable.alpha = 1.0
+            FeedVC.searchTable.alpha = 1.0
         }, completion: {(finished : Bool) in })
     }
     
     func searchBarCancelButtonClicked(_ searchBar: UISearchBar) {
         
         searchBar.resignFirstResponder()
+        
         self.loadedUsers.removeAll()
-        searchTable.reloadData()
+        FeedVC.searchTable.reloadData()
         searchBar.text?.removeAll()
         UIView.animate(withDuration: 0.2, animations: {
             
-            self.searchTable.alpha = 0.0
+            FeedVC.searchTable.alpha = 0.0
         }, completion: {(finished : Bool) in
-            self.searchTable.isHidden = true
+            FeedVC.searchTable.isHidden = true
             self.tableView.isScrollEnabled = true
         })
         
@@ -284,7 +238,7 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         
         if searchText == ""{
             self.loadedUsers.removeAll()
-            self.searchTable.reloadData()
+            FeedVC.searchTable.reloadData()
             //self.getFollowers()
             
         }
@@ -311,7 +265,7 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
                                 let notifID = document["Notification ID"] as? String
                                 let user = UserInfo(uid: uid, dp: nil, dpID: dpLink ?? "nil", username: username ?? "null", fullName: fullname ?? "null", bio: bio ?? "", notifID: notifID ?? "", userFollowing: nil)
                                 self.loadedUsers.append(user)
-                                self.searchTable.reloadData()
+                                FeedVC.searchTable.reloadData()
                                 let ref = Storage.storage().reference()
                                 ref.child(uid + "/" + "profile_pic-" + (dpLink ?? "null") +
                                     ".png").downloadURL(completion: { url, error in
@@ -329,8 +283,8 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
                                                 
                                                 user.dp = UIImage(data: data!)
                                                 if let index = self.loadedUsers.firstIndex(where: {$0.uid == uid}){
-                                                    self.searchTable.performBatchUpdates({
-                                                        self.searchTable.reloadRows(at: [IndexPath(row: index, section: 0)], with: .none)
+                                                    FeedVC.searchTable.performBatchUpdates({
+                                                        FeedVC.searchTable.reloadRows(at: [IndexPath(row: index, section: 0)], with: .none)
                                                     }, completion: nil)
                                                 }
                                             }
@@ -340,7 +294,7 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
                             }
                         }
                         else{
-                            self.searchTable.reloadData() //No Results
+                            FeedVC.searchTable.reloadData() //No Results
                         }
                     }
                 }
@@ -460,10 +414,12 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
 
         tableView.register(UINib(nibName: "ChatWithPictureCell", bundle: nil), forCellReuseIdentifier: "PictureGroupChat")
         tableView.register(UINib(nibName: "ChatWithTextCell", bundle: nil), forCellReuseIdentifier: "TextGroupChat")
-        searchTable.delegate = self
-        searchTable.dataSource = self
-        searchTable.register(UINib(nibName: "SearchUserTableViewCell", bundle: nil), forCellReuseIdentifier: "search")
-        //searchTable.register(EmptySearchTableViewCell.self, forCellReuseIdentifier: "emptySearch")
+        FeedVC.searchTable.delegate = self
+        FeedVC.searchTable.dataSource = self
+        self.setSearchTableConstraints()
+        FeedVC.searchBar.delegate = self
+        FeedVC.searchTable.register(UINib(nibName: "SearchUserTableViewCell", bundle: nil), forCellReuseIdentifier: "search")
+        //FeedVC.searchTable.register(EmptyFeedVC.searchTableViewCell.self, forCellReuseIdentifier: "emptySearch")
         self.navigationController?.navigationBar.layer.shadowColor = nil
         
         let refresher = BouncingTitleRefreshControl(title: "artachat")
@@ -486,8 +442,8 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         let image = userInfo.dp
         
         self.setupUI(image: image!)
-        self.navigationItem.titleView = searchBar
-
+        self.navigationItem.titleView = FeedVC.searchBar
+        
         
         
         
@@ -533,7 +489,7 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
             print("fromScroll")
             if let last = self.loadedchats.last{
                 if let interval = last.timestamp{
-                    if self.isLoading{
+                    if !self.isLoading{
                         self.isLoading = true
                         self.getChats(fromInterval: interval){_,_ in
                              self.isLoading = false
@@ -607,18 +563,17 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
                     
                     switch fromInterval{
                     case "":
-                        
                         if self.currentchatsJSON == snapDocuments?.documents{
                             completed(false, nil)
                             return
                         }
                         else{
                             self.downloader.cancelAllDownloads()
-                            completed(true, snapDocuments?.documents)
                             fallthrough
                         }
                     default:
                         guard let snaps = snapDocuments?.documents else {return}
+                        completed(true, snaps)
                         for (index, snap) in snaps.enumerated(){ // LOADED DOCUMENTS FROM \(snapDocuments)
                             if !self.loadedchats.contains(where: {$0.chatID == snap.documentID}){
                                 let timestamp = snap["Timestamp"] as? String
@@ -692,14 +647,14 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         
         self.selectedUser = nil
 
-        if let indexPath = self.searchTable.indexPathForSelectedRow{
-            self.searchTable.deselectRow(at: indexPath, animated: true)
+        if let indexPath = FeedVC.searchTable.indexPathForSelectedRow{
+            FeedVC.searchTable.deselectRow(at: indexPath, animated: true)
         }
         if self.loadedUsers.contains(where: {$0.username.isEmpty || $0.fullName.isEmpty || $0.dp == nil}){
             self.loadedUsers.removeAll()
-            self.searchBar.text?.removeAll()
+            FeedVC.searchBar.text?.removeAll()
             DispatchQueue.main.async {
-                self.searchTable.reloadData()
+                FeedVC.searchTable.reloadData()
             }
         }
     }
@@ -710,7 +665,7 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
             chatToOpen = self.loadedchats[indexPath.row]
             self.performSegue(withIdentifier: "ToChat", sender: nil)
         }
-        else if tableView == searchTable{
+        else if tableView == FeedVC.searchTable{
             self.selectedUser = self.loadedUsers[indexPath.row]
             self.performSegue(withIdentifier: "ToFriend", sender: nil)
         }

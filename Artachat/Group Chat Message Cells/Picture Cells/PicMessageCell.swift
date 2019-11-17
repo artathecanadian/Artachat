@@ -25,6 +25,7 @@ class PicMessageCell: UITableViewCell {
     override func awakeFromNib() {
         super.awakeFromNib()
         
+        self.selectionStyle = .none
         if self.maskingViews != nil{
             if let dpMask = self.maskingViews.first(where: {$0.accessibilityLabel == "Profile Picture Masking View"}){
                 

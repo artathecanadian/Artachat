@@ -9,6 +9,10 @@
 /* Begin PBXBuildFile section */
 		042952680AEA3E6742CCBB67 /* Pods_Artachat_ArtachatUITests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CACB9C7056B872496D668E30 /* Pods_Artachat_ArtachatUITests.framework */; };
 		8727874336A18F258678030E /* Pods_Artachat.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AF5B4AC14288DBF7D0201FC2 /* Pods_Artachat.framework */; };
+		AA0D94D62380C1AD006508E2 /* FeedSearchTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0D94D52380C1AD006508E2 /* FeedSearchTable.swift */; };
+		AA0D94D82380C1D4006508E2 /* FeedSearchBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0D94D72380C1D4006508E2 /* FeedSearchBar.swift */; };
+		AA0D94E82380C4BA006508E2 /* CheckUserInfoForMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0D94E72380C4BA006508E2 /* CheckUserInfoForMessage.swift */; };
+		AA0D94EA2380C52C006508E2 /* DownloadUserInfo&Set.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0D94E92380C52C006508E2 /* DownloadUserInfo&Set.swift */; };
 		AA8FB741237CF70A00180991 /* TextMessageCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA8FB73F237CF70A00180991 /* TextMessageCell.swift */; };
 		AA8FB742237CF70A00180991 /* TextMessageCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = AA8FB740237CF70A00180991 /* TextMessageCell.xib */; };
 		AA8FB744237CFFC800180991 /* ChatVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA8FB743237CFFC800180991 /* ChatVC.swift */; };
@@ -45,7 +49,7 @@
 		CE40D745236980FE00D9ECF6 /* UserVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE40D744236980FE00D9ECF6 /* UserVC.swift */; };
 		CE40D7502369BD9000D9ECF6 /* BouncingTitleRefreshControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE40D74F2369BD9000D9ECF6 /* BouncingTitleRefreshControl.swift */; };
 		CE697211236C03DA004177B9 /* ChatWithPictureCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = CE697210236C03DA004177B9 /* ChatWithPictureCell.xib */; };
-		CE697216236C19A0004177B9 /* DownloadUserInfoForChat.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE697215236C19A0004177B9 /* DownloadUserInfoForChat.swift */; };
+		CE697216236C19A0004177B9 /* CheckUserInfoForChat.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE697215236C19A0004177B9 /* CheckUserInfoForChat.swift */; };
 		CE697218236C1BBC004177B9 /* DownloadImageForPictureChat.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE697217236C1BBC004177B9 /* DownloadImageForPictureChat.swift */; };
 		CE69721A236C1D5C004177B9 /* SetUpPictureChat.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE697219236C1D5C004177B9 /* SetUpPictureChat.swift */; };
 		CE69721C236C1D6A004177B9 /* SetUpTextChat.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE69721B236C1D6A004177B9 /* SetUpTextChat.swift */; };
@@ -111,6 +115,10 @@
 		6CF62EC691375BDA752F9796 /* Pods-Artachat.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Artachat.release.xcconfig"; path = "Target Support Files/Pods-Artachat/Pods-Artachat.release.xcconfig"; sourceTree = "<group>"; };
 		8525654DBD9222BC57E067D5 /* Pods-Artachat.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Artachat.debug.xcconfig"; path = "Target Support Files/Pods-Artachat/Pods-Artachat.debug.xcconfig"; sourceTree = "<group>"; };
 		A3215B449C039E7465E535DF /* Pods-ArtachatTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ArtachatTests.debug.xcconfig"; path = "Target Support Files/Pods-ArtachatTests/Pods-ArtachatTests.debug.xcconfig"; sourceTree = "<group>"; };
+		AA0D94D52380C1AD006508E2 /* FeedSearchTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedSearchTable.swift; sourceTree = "<group>"; };
+		AA0D94D72380C1D4006508E2 /* FeedSearchBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedSearchBar.swift; sourceTree = "<group>"; };
+		AA0D94E72380C4BA006508E2 /* CheckUserInfoForMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckUserInfoForMessage.swift; sourceTree = "<group>"; };
+		AA0D94E92380C52C006508E2 /* DownloadUserInfo&Set.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DownloadUserInfo&Set.swift"; sourceTree = "<group>"; };
 		AA8FB73F237CF70A00180991 /* TextMessageCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextMessageCell.swift; sourceTree = "<group>"; };
 		AA8FB740237CF70A00180991 /* TextMessageCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = TextMessageCell.xib; sourceTree = "<group>"; };
 		AA8FB743237CFFC800180991 /* ChatVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatVC.swift; sourceTree = "<group>"; };
@@ -155,7 +163,7 @@
 		CE40D744236980FE00D9ECF6 /* UserVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserVC.swift; sourceTree = "<group>"; };
 		CE40D74F2369BD9000D9ECF6 /* BouncingTitleRefreshControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BouncingTitleRefreshControl.swift; sourceTree = "<group>"; };
 		CE697210236C03DA004177B9 /* ChatWithPictureCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = ChatWithPictureCell.xib; sourceTree = "<group>"; };
-		CE697215236C19A0004177B9 /* DownloadUserInfoForChat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadUserInfoForChat.swift; sourceTree = "<group>"; };
+		CE697215236C19A0004177B9 /* CheckUserInfoForChat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckUserInfoForChat.swift; sourceTree = "<group>"; };
 		CE697217236C1BBC004177B9 /* DownloadImageForPictureChat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadImageForPictureChat.swift; sourceTree = "<group>"; };
 		CE697219236C1D5C004177B9 /* SetUpPictureChat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetUpPictureChat.swift; sourceTree = "<group>"; };
 		CE69721B236C1D6A004177B9 /* SetUpTextChat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetUpTextChat.swift; sourceTree = "<group>"; };
@@ -237,6 +245,191 @@
 			path = Pods;
 			sourceTree = "<group>";
 		};
+		AA0D94D22380BA67006508E2 /* User */ = {
+			isa = PBXGroup;
+			children = (
+				CE40D744236980FE00D9ECF6 /* UserVC.swift */,
+			);
+			path = User;
+			sourceTree = "<group>";
+		};
+		AA0D94D32380BA6F006508E2 /* Other Users */ = {
+			isa = PBXGroup;
+			children = (
+				CEBA8E2D2372799900ACE0C3 /* FriendVC.swift */,
+			);
+			path = "Other Users";
+			sourceTree = "<group>";
+		};
+		AA0D94D42380BAB7006508E2 /* User Search */ = {
+			isa = PBXGroup;
+			children = (
+				AA0D94DA2380C22B006508E2 /* Search Bar */,
+				AA0D94D92380C222006508E2 /* Search Table */,
+			);
+			path = "User Search";
+			sourceTree = "<group>";
+		};
+		AA0D94D92380C222006508E2 /* Search Table */ = {
+			isa = PBXGroup;
+			children = (
+				AA0D94D52380C1AD006508E2 /* FeedSearchTable.swift */,
+				CED36D9D237686F200553087 /* SearchUserTableViewCell.swift */,
+				CEB5D94F2371110500D5A129 /* SearchUserTableViewCell.xib */,
+			);
+			path = "Search Table";
+			sourceTree = "<group>";
+		};
+		AA0D94DA2380C22B006508E2 /* Search Bar */ = {
+			isa = PBXGroup;
+			children = (
+				AA0D94D72380C1D4006508E2 /* FeedSearchBar.swift */,
+			);
+			path = "Search Bar";
+			sourceTree = "<group>";
+		};
+		AA0D94DC2380C29C006508E2 /* Group Chat Message Cells */ = {
+			isa = PBXGroup;
+			children = (
+				AA0D94E22380C3C3006508E2 /* Text Cells */,
+				AA0D94E12380C3BA006508E2 /* Picture Cells */,
+			);
+			path = "Group Chat Message Cells";
+			sourceTree = "<group>";
+		};
+		AA0D94DD2380C2BD006508E2 /* User .xib */ = {
+			isa = PBXGroup;
+			children = (
+				AA8FB74E237FF71800180991 /* UserPicMessageCell.xib */,
+			);
+			path = "User .xib";
+			sourceTree = "<group>";
+		};
+		AA0D94DE2380C2D0006508E2 /* Other Users .xib */ = {
+			isa = PBXGroup;
+			children = (
+				AA8FB746237F15E300180991 /* PicMessageCell.xib */,
+			);
+			path = "Other Users .xib";
+			sourceTree = "<group>";
+		};
+		AA0D94DF2380C38D006508E2 /* Picture Cells */ = {
+			isa = PBXGroup;
+			children = (
+				CE01A6A32360E6BD004438D8 /* ChatWithPictureCell.swift */,
+				CE697210236C03DA004177B9 /* ChatWithPictureCell.xib */,
+			);
+			path = "Picture Cells";
+			sourceTree = "<group>";
+		};
+		AA0D94E02380C395006508E2 /* Text Cells */ = {
+			isa = PBXGroup;
+			children = (
+				CE01A6A42360E6BD004438D8 /* ChatWithTextCell.swift */,
+				CEB5D94D2370FA9500D5A129 /* ChatWithTextCell.xib */,
+			);
+			path = "Text Cells";
+			sourceTree = "<group>";
+		};
+		AA0D94E12380C3BA006508E2 /* Picture Cells */ = {
+			isa = PBXGroup;
+			children = (
+				AA8FB74B237F314D00180991 /* SetUpPicMessage.swift */,
+				AA8FB745237F15E300180991 /* PicMessageCell.swift */,
+				AA0D94DD2380C2BD006508E2 /* User .xib */,
+				AA0D94DE2380C2D0006508E2 /* Other Users .xib */,
+			);
+			path = "Picture Cells";
+			sourceTree = "<group>";
+		};
+		AA0D94E22380C3C3006508E2 /* Text Cells */ = {
+			isa = PBXGroup;
+			children = (
+				AA8FB749237F314000180991 /* SetUpTextMessage.swift */,
+				AA8FB73F237CF70A00180991 /* TextMessageCell.swift */,
+				AA0D94E42380C42E006508E2 /* Other Users .xib */,
+				AA0D94E32380C426006508E2 /* User .xib */,
+			);
+			path = "Text Cells";
+			sourceTree = "<group>";
+		};
+		AA0D94E32380C426006508E2 /* User .xib */ = {
+			isa = PBXGroup;
+			children = (
+				AA8FB752237FFD5F00180991 /* UserTextMessageCell.xib */,
+			);
+			path = "User .xib";
+			sourceTree = "<group>";
+		};
+		AA0D94E42380C42E006508E2 /* Other Users .xib */ = {
+			isa = PBXGroup;
+			children = (
+				AA8FB740237CF70A00180991 /* TextMessageCell.xib */,
+			);
+			path = "Other Users .xib";
+			sourceTree = "<group>";
+		};
+		AA0D94E52380C48C006508E2 /* Messages */ = {
+			isa = PBXGroup;
+			children = (
+				AA0D94E72380C4BA006508E2 /* CheckUserInfoForMessage.swift */,
+			);
+			path = Messages;
+			sourceTree = "<group>";
+		};
+		AA0D94E62380C492006508E2 /* Group Chats */ = {
+			isa = PBXGroup;
+			children = (
+				CE697215236C19A0004177B9 /* CheckUserInfoForChat.swift */,
+			);
+			path = "Group Chats";
+			sourceTree = "<group>";
+		};
+		AA0D94EC2380C8C3006508E2 /* Download User Info */ = {
+			isa = PBXGroup;
+			children = (
+				AA0D94E92380C52C006508E2 /* DownloadUserInfo&Set.swift */,
+				AA0D94E62380C492006508E2 /* Group Chats */,
+				AA0D94E52380C48C006508E2 /* Messages */,
+			);
+			path = "Download User Info";
+			sourceTree = "<group>";
+		};
+		AA0D94ED2380C90A006508E2 /* Download Cell Images */ = {
+			isa = PBXGroup;
+			children = (
+				CE697217236C1BBC004177B9 /* DownloadImageForPictureChat.swift */,
+			);
+			path = "Download Cell Images";
+			sourceTree = "<group>";
+		};
+		AA0D94EE2380C99B006508E2 /* CacheChats */ = {
+			isa = PBXGroup;
+			children = (
+				CEB1724A236C28EA00EF4E8E /* SaveChatToDisk.swift */,
+				CEB1724C236C28F800EF4E8E /* GetChatFromDisk.swift */,
+			);
+			path = CacheChats;
+			sourceTree = "<group>";
+		};
+		AA0D94EF2380C9D1006508E2 /* Cache Items */ = {
+			isa = PBXGroup;
+			children = (
+				AA0D94F02380CA01006508E2 /* CacheImages */,
+				AA0D94EE2380C99B006508E2 /* CacheChats */,
+			);
+			path = "Cache Items";
+			sourceTree = "<group>";
+		};
+		AA0D94F02380CA01006508E2 /* CacheImages */ = {
+			isa = PBXGroup;
+			children = (
+				CEB5D937236D196000D5A129 /* GetPicturesFromDisk.swift */,
+				CEB5D939236D196F00D5A129 /* SavePIcturesToDisk.swift */,
+			);
+			path = CacheImages;
+			sourceTree = "<group>";
+		};
 		B3E816733C809A358213B56E /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
@@ -279,17 +472,21 @@
 				CE01A69F2360E19D004438D8 /* MainPageViewController.swift */,
 				CE01A6B72360F577004438D8 /* UserInfo.swift */,
 				CEBA8E2F23733C1700ACE0C3 /* InternetConnection.swift */,
-				CE697214236C1968004177B9 /* ChatInfoDownloadingAndSetup */,
+				AA0D94EF2380C9D1006508E2 /* Cache Items */,
+				AA0D94ED2380C90A006508E2 /* Download Cell Images */,
+				AA0D94EC2380C8C3006508E2 /* Download User Info */,
 				CE40D74E2369885400D9ECF6 /* LoadingIndicators */,
 				CE40D7472369875900D9ECF6 /* FeedView */,
 				CE40D7482369877D00D9ECF6 /* ChatView */,
-				CE40D7492369878C00D9ECF6 /* UserProfileView */,
-				CE40D74A236987B200D9ECF6 /* ChatCells */,
+				AA0D94D42380BAB7006508E2 /* User Search */,
+				CE40D7492369878C00D9ECF6 /* ProfileViews */,
+				CE40D74A236987B200D9ECF6 /* Group Chat Cells */,
 				CE40D74B236987D400D9ECF6 /* UIKit Extensions */,
 				CE40D74D2369881F00D9ECF6 /* Swift Type Extensions */,
 				CE776D6823642BF7005BED2A /* Textures */,
 				CE01A6732360DF0B004438D8 /* Main.storyboard */,
 				CEB5D933236D01F700D5A129 /* Nexa W01 Heavy.ttf */,
+				AA0D94DC2380C29C006508E2 /* Group Chat Message Cells */,
 				CE01A69D2360DF7E004438D8 /* Assets.xcassets */,
 				CE01A6782360DF0D004438D8 /* LaunchScreen.storyboard */,
 				CE01A67B2360DF0D004438D8 /* Info.plist */,
@@ -319,7 +516,6 @@
 			isa = PBXGroup;
 			children = (
 				CE01A6A12360E1C8004438D8 /* FeedVC.swift */,
-				AA8FB743237CFFC800180991 /* ChatVC.swift */,
 			);
 			path = FeedView;
 			sourceTree = "<group>";
@@ -327,40 +523,32 @@
 		CE40D7482369877D00D9ECF6 /* ChatView */ = {
 			isa = PBXGroup;
 			children = (
-				CEBA8E2D2372799900ACE0C3 /* FriendVC.swift */,
+				AA8FB743237CFFC800180991 /* ChatVC.swift */,
 			);
 			path = ChatView;
 			sourceTree = "<group>";
 		};
-		CE40D7492369878C00D9ECF6 /* UserProfileView */ = {
+		CE40D7492369878C00D9ECF6 /* ProfileViews */ = {
 			isa = PBXGroup;
 			children = (
-				CE40D744236980FE00D9ECF6 /* UserVC.swift */,
-				CED36D9D237686F200553087 /* SearchUserTableViewCell.swift */,
-				CEB5D94F2371110500D5A129 /* SearchUserTableViewCell.xib */,
+				AA0D94D32380BA6F006508E2 /* Other Users */,
+				AA0D94D22380BA67006508E2 /* User */,
 				CEB5D93B236E6AF900D5A129 /* ProfileHeaderView.xib */,
 				CEB5D93D236E722F00D5A129 /* ProfileHeaderView.swift */,
 			);
-			path = UserProfileView;
+			path = ProfileViews;
 			sourceTree = "<group>";
 		};
-		CE40D74A236987B200D9ECF6 /* ChatCells */ = {
+		CE40D74A236987B200D9ECF6 /* Group Chat Cells */ = {
 			isa = PBXGroup;
 			children = (
-				CE01A6A32360E6BD004438D8 /* ChatWithPictureCell.swift */,
-				CE697210236C03DA004177B9 /* ChatWithPictureCell.xib */,
-				CEB5D94D2370FA9500D5A129 /* ChatWithTextCell.xib */,
-				CE01A6A42360E6BD004438D8 /* ChatWithTextCell.swift */,
-				AA8FB73F237CF70A00180991 /* TextMessageCell.swift */,
-				AA8FB740237CF70A00180991 /* TextMessageCell.xib */,
-				AA8FB745237F15E300180991 /* PicMessageCell.swift */,
-				AA8FB746237F15E300180991 /* PicMessageCell.xib */,
-				AA8FB74E237FF71800180991 /* UserPicMessageCell.xib */,
-				AA8FB752237FFD5F00180991 /* UserTextMessageCell.xib */,
-				AA8FB749237F314000180991 /* SetUpTextMessage.swift */,
-				AA8FB74B237F314D00180991 /* SetUpPicMessage.swift */,
+				CE69721D236C1E14004177B9 /* SetUpTimeDifferences.swift */,
+				CE697219236C1D5C004177B9 /* SetUpPictureChat.swift */,
+				CE69721B236C1D6A004177B9 /* SetUpTextChat.swift */,
+				AA0D94E02380C395006508E2 /* Text Cells */,
+				AA0D94DF2380C38D006508E2 /* Picture Cells */,
 			);
-			path = ChatCells;
+			path = "Group Chat Cells";
 			sourceTree = "<group>";
 		};
 		CE40D74B236987D400D9ECF6 /* UIKit Extensions */ = {
@@ -396,22 +584,6 @@
 				CE40D74F2369BD9000D9ECF6 /* BouncingTitleRefreshControl.swift */,
 			);
 			path = LoadingIndicators;
-			sourceTree = "<group>";
-		};
-		CE697214236C1968004177B9 /* ChatInfoDownloadingAndSetup */ = {
-			isa = PBXGroup;
-			children = (
-				CE697215236C19A0004177B9 /* DownloadUserInfoForChat.swift */,
-				CE697217236C1BBC004177B9 /* DownloadImageForPictureChat.swift */,
-				CE697219236C1D5C004177B9 /* SetUpPictureChat.swift */,
-				CE69721B236C1D6A004177B9 /* SetUpTextChat.swift */,
-				CE69721D236C1E14004177B9 /* SetUpTimeDifferences.swift */,
-				CEB1724A236C28EA00EF4E8E /* SaveChatToDisk.swift */,
-				CEB1724C236C28F800EF4E8E /* GetChatFromDisk.swift */,
-				CEB5D937236D196000D5A129 /* GetPicturesFromDisk.swift */,
-				CEB5D939236D196F00D5A129 /* SavePIcturesToDisk.swift */,
-			);
-			path = ChatInfoDownloadingAndSetup;
 			sourceTree = "<group>";
 		};
 		CE776D6823642BF7005BED2A /* Textures */ = {
@@ -709,10 +881,14 @@
 			files = (
 				CE40D745236980FE00D9ECF6 /* UserVC.swift in Sources */,
 				CE40D7502369BD9000D9ECF6 /* BouncingTitleRefreshControl.swift in Sources */,
+				AA0D94D82380C1D4006508E2 /* FeedSearchBar.swift in Sources */,
 				AA8FB744237CFFC800180991 /* ChatVC.swift in Sources */,
+				AA0D94E82380C4BA006508E2 /* CheckUserInfoForMessage.swift in Sources */,
 				CEB5D938236D196000D5A129 /* GetPicturesFromDisk.swift in Sources */,
 				CE01A6A02360E19D004438D8 /* MainPageViewController.swift in Sources */,
 				CE01A6722360DF0B004438D8 /* ViewController.swift in Sources */,
+				AA0D94EA2380C52C006508E2 /* DownloadUserInfo&Set.swift in Sources */,
+				AA0D94D62380C1AD006508E2 /* FeedSearchTable.swift in Sources */,
 				CE01A6AE2360E817004438D8 /* DateExtensions.swift in Sources */,
 				CE01A6B22360E92C004438D8 /* UIViewExtensions.swift in Sources */,
 				CE776D8C2364399E005BED2A /* UINavigationBarExtensions.swift in Sources */,
@@ -721,7 +897,7 @@
 				CEC2938223617D1700AFEB94 /* SkeletonView.swift in Sources */,
 				CEBA8E2E2372799900ACE0C3 /* FriendVC.swift in Sources */,
 				CEC2938123617D1700AFEB94 /* UIViewMasking.swift in Sources */,
-				CE697216236C19A0004177B9 /* DownloadUserInfoForChat.swift in Sources */,
+				CE697216236C19A0004177B9 /* CheckUserInfoForChat.swift in Sources */,
 				CE01A6B62360EBC0004438D8 /* UIBarButtonItemExtensions.swift in Sources */,
 				CE69721C236C1D6A004177B9 /* SetUpTextChat.swift in Sources */,
 				AA8FB741237CF70A00180991 /* TextMessageCell.swift in Sources */,

@@ -157,7 +157,11 @@ class FriendVC: UITableViewController {
             }
             else if snapDocuments?.isEmpty ?? true{
                 if fromInterval == ""{
+                    
                     completed(false, nil)
+                }
+                else{
+                    
                 }
             }
             else {
@@ -169,11 +173,11 @@ class FriendVC: UITableViewController {
                         return
                     }
                     else{
-                        completed(true, snapDocuments?.documents)
                         fallthrough
                     }
                 default:
                     guard let snaps = snapDocuments?.documents else {return}
+                    completed(true, snaps)
                     for (index, snap) in snaps.enumerated(){ // LOADED DOCUMENTS FROM \(snapDocuments)
                         if !self.loadedchats.contains(where: {$0.chatID == snap.documentID}){
                             let timestamp = snap["Timestamp"] as? String
@@ -242,8 +246,11 @@ class FriendVC: UITableViewController {
         if tableView.contentOffset.y >= (tableView.contentSize.height - tableView.frame.size.height){
             print("fromScroll")
             if let last = self.loadedchats.last{
+                
                 if let interval = last.timestamp{
-                    if self.isLoading{
+                    
+                    if !self.isLoading{
+                        
                         self.isLoading = true
                         self.getChats(fromInterval: interval){_,_ in
                              self.isLoading = false

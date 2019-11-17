@@ -71,6 +71,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         tableView.delegate = self
         tableView.dataSource = self
         textView.delegate = self
+        tableView.allowsSelection = true
         
         self.tableView.register(UINib(nibName: "TextMessageCell", bundle: nil), forCellReuseIdentifier: "textmsg")
         self.tableView.register(UINib(nibName: "PicMessageCell", bundle: nil), forCellReuseIdentifier: "picmsg")
@@ -99,10 +100,14 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         textViewBack.layer.cornerRadius = textViewBack.frame.height / 2
         textViewBack.clipsToBounds = true
         
-        self.loadChats()
+        self.loadMessages(fromInterval: ""){
+            self.isLoading = false
+        }
         
         
     }
+    
+    var isLoading = false
     
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
@@ -178,7 +183,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
             }
         })
     }
-    
+        
     @objc func keyboardWillShow(_ notification: Notification) {
 
         let bottomPadding = self.view.safeAreaInsets.bottom
@@ -216,35 +221,48 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         }
     }
     
-    func loadChats(){
+    func loadMessages(fromInterval: String, completed: @escaping DownloadComplete){
         
+        if !self.isLoading{
+            self.isLoading = true
+        }
         if downloader == nil{
              downloader = SDWebImageDownloader.init(config: SDWebImageDownloaderConfig.default)
         }
         let ref = Firestore.firestore().collection("Users").document(chatInfo.uid).collection("Chats").document(chatInfo.chatID).collection("Messages")
+
+        var query: Query!
         
-        listener = ref.whereField("Timestamp", isLessThanOrEqualTo: currentDate(asString: true, dateToUse: Date().adding(hours: 1), toFirestoreFormat: true).0 ?? "").order(by: "Timestamp", descending: true).limit(to: 15).addSnapshotListener(includeMetadataChanges: false, listener: { snapshot, error in
+        if fromInterval == ""{
+            query = ref.whereField("Timestamp", isLessThanOrEqualTo: currentDate(asString: true, dateToUse: Date().adding(hours: 1), toFirestoreFormat: true).0 ?? "").order(by: "Timestamp", descending: true).limit(to: 5)
+        }
+        else{
+            query = ref.whereField("Timestamp", isLessThan: fromInterval).order(by: "Timestamp", descending: true).limit(to: 5)
+        }
+        
+        listener = query.addSnapshotListener(includeMetadataChanges: false, listener: { snapshot, error in
             
             if error != nil{
                 print(error?.localizedDescription ?? "")
+                completed()
             }
             else{
+                completed()
                 if let snaps = snapshot?.documentChanges.reversed(){
+                    
                     for (index, snap) in snaps.enumerated(){ // LOADED DOCUMENTS FROM \(snapDocuments)
                         
                         if snap.type == .added{
+                            
                             let snapInfo = snap.document
                             let msg = snapInfo["Message"] as? String
-                            
                             guard let uid = snapInfo["UID"] as? String else{continue}
                             guard let timestamp = snapInfo["Timestamp"] as? String else{continue}
-                            
                             
                             let isPic = snapInfo["isPic"] as? Bool
                             let aspectRatio = snapInfo["Aspect"] as? CGFloat
                                 
                             if let same = self.messages.first(where: {$0.textID == snapInfo.documentID}){
-                                
                                 same.uid = uid
                                 same.isPic = isPic ?? false
                                 same.aspectRatio = aspectRatio
@@ -285,7 +303,13 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                                 }, completion: nil)
                             }
                         }
+                        else{
+                            
+                        }
                     }
+                }
+                else{
+                    
                 }
             }
         })
@@ -306,6 +330,13 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                 }
             }
         }
+    }
+    
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        
+        self.tableView.performBatchUpdates({
+            self.tableView.reloadRows(at: [indexPath], with: .none)
+        }, completion: nil)
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -422,6 +453,21 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         bottomBar.layoutIfNeeded()
     }
 
+    func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
+        
+        if tableView.isAtTop{
+            print("fromScroll")
+            if let last = self.messages.first{
+                let interval = last.timestamp
+                if !self.isLoading{
+                    self.isLoading = true
+                    self.loadMessages(fromInterval: interval){
+                         self.isLoading = false
+                    }
+                }
+            }
+        }
+    }
  
     /*
     // Override to support conditional editing of the table view.
@@ -476,4 +522,29 @@ extension UIScrollView {
         y: contentSize.height - bounds.height + adjustedContentInset.bottom)
         setContentOffset(bottomOffset, animated: animated)
     }
+}
+
+extension UIScrollView {
+
+    var isAtTop: Bool {
+        return contentOffset.y <= verticalOffsetForTop
+    }
+
+    var isAtBottom: Bool {
+        return contentOffset.y >= verticalOffsetForBottom
+    }
+
+    var verticalOffsetForTop: CGFloat {
+        let topInset = contentInset.top
+        return -topInset
+    }
+
+    var verticalOffsetForBottom: CGFloat {
+        let scrollViewHeight = bounds.height
+        let scrollContentSizeHeight = contentSize.height
+        let bottomInset = contentInset.bottom
+        let scrollViewBottomOffset = scrollContentSizeHeight + bottomInset - scrollViewHeight
+        return scrollViewBottomOffset
+    }
+
 }

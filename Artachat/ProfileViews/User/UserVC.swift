@@ -187,7 +187,7 @@ class UserVC: UITableViewController {
             print("fromScroll")
             if let last = self.loadedchats.last{
                 if let interval = last.timestamp{
-                    if self.isLoading{
+                    if !self.isLoading{
                         self.isLoading = true
                         self.getChats(fromInterval: interval){_,_ in
                              self.isLoading = false
@@ -243,11 +243,11 @@ class UserVC: UITableViewController {
                         return
                     }
                     else{
-                        completed(true, snapDocuments?.documents)
                         fallthrough
                     }
                 default:
                     guard let snaps = snapDocuments?.documents else {return}
+                    completed(true, snaps)
                     for (index, snap) in snaps.enumerated(){ // LOADED DOCUMENTS FROM \(snapDocuments)
                         if !self.loadedchats.contains(where: {$0.chatID == snap.documentID}){
                             let timestamp = snap["Timestamp"] as? String
@@ -358,3 +358,6 @@ extension UIViewController{
         }
     }
 }
+
+
+
