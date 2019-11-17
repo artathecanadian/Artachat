@@ -288,13 +288,13 @@
 			path = "Search Bar";
 			sourceTree = "<group>";
 		};
-		AA0D94DC2380C29C006508E2 /* Group Chat Message Cells */ = {
+		AA0D94DC2380C29C006508E2 /* Message Cells */ = {
 			isa = PBXGroup;
 			children = (
 				AA0D94E22380C3C3006508E2 /* Text Cells */,
 				AA0D94E12380C3BA006508E2 /* Picture Cells */,
 			);
-			path = "Group Chat Message Cells";
+			path = "Message Cells";
 			sourceTree = "<group>";
 		};
 		AA0D94DD2380C2BD006508E2 /* User .xib */ = {
@@ -481,12 +481,12 @@
 				AA0D94D42380BAB7006508E2 /* User Search */,
 				CE40D7492369878C00D9ECF6 /* ProfileViews */,
 				CE40D74A236987B200D9ECF6 /* Group Chat Cells */,
+				AA0D94DC2380C29C006508E2 /* Message Cells */,
 				CE40D74B236987D400D9ECF6 /* UIKit Extensions */,
 				CE40D74D2369881F00D9ECF6 /* Swift Type Extensions */,
 				CE776D6823642BF7005BED2A /* Textures */,
 				CE01A6732360DF0B004438D8 /* Main.storyboard */,
 				CEB5D933236D01F700D5A129 /* Nexa W01 Heavy.ttf */,
-				AA0D94DC2380C29C006508E2 /* Group Chat Message Cells */,
 				CE01A69D2360DF7E004438D8 /* Assets.xcassets */,
 				CE01A6782360DF0D004438D8 /* LaunchScreen.storyboard */,
 				CE01A67B2360DF0D004438D8 /* Info.plist */,
