@@ -9,7 +9,6 @@
 import UIKit
 import FirebaseFirestore
 import FirebaseStorage
-import SwiftKeychainWrapper
 import FirebaseUI
 import AudioToolbox
 import AVFoundation
@@ -20,7 +19,7 @@ class UserVC: UITableViewController {
     
     var loadedchats = [GroupChat]()
     var isLoading = Bool()
-    let uid = KeychainWrapper.standard.string(forKey: "USER")
+    let uid = UserDefaults.standard.string(forKey: "USER")
     var downloader: SDWebImageDownloader? = SDWebImageDownloader.init(config: SDWebImageDownloaderConfig.default)
 
     var tokens = [String]()
@@ -47,19 +46,9 @@ class UserVC: UITableViewController {
     }
     
     var downloadingProfiles = [String]()
+    var header: ProfileHeaderView?
     
-    func setUpInfo(username: String?, fullname: String?, bio: String?, notifID: String?, dpUID: String?, data: Data){
-        
-        if let header = self.tableView.tableHeaderView as? ProfileHeaderView{
-            header.usernameLbl.text = "@" + (username ?? "null")
-            header.fullnameLbl.text = fullname ?? "null"
-            header.bioView.text = bio
-            header.actionBtn.setTitle("Edit Profile", for: .normal)
-            let image = UIImage(data: data)
-            header.profileImgView.image = image
-            self.setUserInfo(username: username, fullname: fullname, data: data, bio: bio, notifID: notifID, dpUID: dpUID)
-        }
-    }
+    
     
     @objc func refresh(_ sender: BouncingTitleRefreshControl){
         
@@ -83,7 +72,10 @@ class UserVC: UITableViewController {
                     if dpID != userInfo.dpID{
                         userInfo.dpID.removeAll()
                     }
-                    self.setUpInfo(username: username, fullname: fullName, bio: bio, notifID: notifID, dpUID: dpID, data: data)
+                    
+                    self.header?.setUpInfo(username: username, fullname: fullName, bio: bio, notifID: notifID, dpUID: dpID, data: data, actionBtnTitle: "Edit Profile")
+                    
+                    self.setUserInfo(username: username, fullname: fullName, data: data, bio: bio, notifID: notifID, dpUID: dpID)
                     
                    
                     self.downloadChats(){
@@ -93,6 +85,11 @@ class UserVC: UITableViewController {
                         }
                     }
                 })
+            }
+        }
+        else{
+            if sender.isRefreshing{
+                sender.endRefreshing()
             }
         }
     }
@@ -111,7 +108,7 @@ class UserVC: UITableViewController {
                     self.loadedchats[i].activeTimeDiff = nil
                     self.loadedchats[i].fromCache = false
                     self.tableView.performBatchUpdates({
-                        self.tableView.reloadRows(at: [IndexPath(row: i, section: 0)], with: .none)
+                        self.tableView.reloadRows(at: [IndexPath(row: i, section: 0)], with: .automatic)
                     }, completion: { completed in
                         if completed{
                             if i == self.loadedchats.count - 1{}
@@ -148,14 +145,15 @@ class UserVC: UITableViewController {
         tableView.register(UINib(nibName: "ChatWithPictureCell", bundle: nil), forCellReuseIdentifier: "PictureGroupChat")
         tableView.register(UINib(nibName: "ChatWithTextCell", bundle: nil), forCellReuseIdentifier: "TextGroupChat")
 
-        self.tableView.loadUserHeaderFromNib()
+        self.header = self.tableView.loadUserHeaderFromNib()
+        
         self.tableView.addSubview(refresher)
         self.navigationController?.navigationBar.setBackgroundImage(UIImage(), for: UIBarMetrics.default)
         self.navigationController?.navigationBar.shadowImage = UIImage()
 
         
         if let imageData = (userInfo.dp)?.jpegData(compressionQuality: 1.0){
-            self.setUpInfo(username: userInfo.username, fullname: userInfo.fullName, bio: userInfo.bio, notifID: userInfo.notifID, dpUID: nil, data: imageData)
+            self.header?.setUpInfo(username: userInfo.username, fullname: userInfo.fullName, bio: userInfo.bio, notifID: userInfo.notifID, dpUID: nil, data: imageData, actionBtnTitle: "Edit Profile")
         }
      
         self.loadedchats.checkAndLoadChats(vc: self, type: "Chats") { _ in
@@ -230,9 +228,7 @@ class UserVC: UITableViewController {
                 return
             }
             else if snapDocuments?.isEmpty ?? true{
-                if fromInterval == ""{
-                    completed(false, nil)
-                }
+                completed(false, nil)
             }
             else {
                 
@@ -272,7 +268,7 @@ class UserVC: UITableViewController {
                                 
                             
                             self.tableView.performBatchUpdates({
-                                self.tableView.insertRows(at: [IndexPath(row: self.loadedchats.count - 1, section: 0)], with: .fade)
+                                self.tableView.insertRows(at: [IndexPath(row: self.loadedchats.count - 1, section: 0)], with: .automatic)
                             }, completion: { finished in
                                 if finished{
                                  
@@ -319,14 +315,11 @@ class UserVC: UITableViewController {
     // In a storyboard-based application, you will often want to do a little preparation before navigation
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         
-        /*
-        if let full = segue.destination as? FullchatViewController{
-            full.chat = chatClass
-            chatClass = nil
-            full.fromProfile = false
-            full.hidesBottomBarWhenPushed = true
+        
+        if let chatVC = segue.destination as? ChatVC{
+            chatVC.chatInfo = chatToOpen
         }
- */
+ 
     }
 }
 
@@ -334,23 +327,23 @@ extension UIViewController{
     
     func setUserInfo(username: String?, fullname: String?, data: Data, bio: String?, notifID: String?, dpUID: String?){
         if let usernameToSet = username{
-            KeychainWrapper.standard.set(usernameToSet, forKey: "USERNAME")
+            UserDefaults.standard.set(usernameToSet, forKey: "USERNAME")
             userInfo.username = usernameToSet
         }
         if let fullnameToSet = fullname{
-            KeychainWrapper.standard.set(fullnameToSet, forKey: "FULLNAME")
+            UserDefaults.standard.set(fullnameToSet, forKey: "FULLNAME")
             userInfo.fullName = fullnameToSet
         }
         if let bioToSet = bio{
-            KeychainWrapper.standard.set(bioToSet, forKey: "BIO")
+            UserDefaults.standard.set(bioToSet, forKey: "BIO")
             userInfo.bio = bioToSet
         }
         if let dpIDToSet = dpUID{
-            KeychainWrapper.standard.set(dpIDToSet, forKey: "DP_ID")
+            UserDefaults.standard.set(dpIDToSet, forKey: "DP_ID")
             userInfo.dpID = dpIDToSet
         }
         if let notifIDToSet = notifID{
-            KeychainWrapper.standard.set(notifIDToSet, forKey: "NOTIF_ID")
+            UserDefaults.standard.set(notifIDToSet, forKey: "NOTIF_ID")
             userInfo.notifID = notifIDToSet
         }
         data.checkDirectory("PROFILE_PICTURE", type: "UserDP"){

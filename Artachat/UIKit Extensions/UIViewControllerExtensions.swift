@@ -11,7 +11,6 @@ import UIKit
 import FirebaseAuth
 import FirebaseFirestore
 import OneSignal
-import SwiftKeychainWrapper
 
 
 extension UIViewController{
@@ -110,7 +109,7 @@ extension UIViewController{
 
            /*
            if(!auto){
-               let uid = KeychainWrapper.standard.string(forKey: "USER")
+               let uid = UserDefaults.standard.string(forKey: "USER")
            Database.database().reference().child("Users").child(uid!).child("Credentials").child("Notification ID").removeValue(completionBlock: { error, snapshot in
                    if error != nil{
                        print(error?.localizedDescription ?? "")
@@ -135,8 +134,7 @@ extension UIViewController{
         UserDefaults.standard.synchronize()
         self.clearDocumentsDirectory()
         OneSignal.setSubscription(false)
-        let success = KeychainWrapper.standard.removeAllKeys()
-        print(success)
+        UserDefaults.standard.removePersistentDomain(forName: Bundle.main.bundleIdentifier ?? "")
         do{
             try Auth.auth().signOut()
         }catch{}

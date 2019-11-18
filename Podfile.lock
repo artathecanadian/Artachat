@@ -160,7 +160,6 @@ PODS:
   - SDWebImage (5.2.5):
     - SDWebImage/Core (= 5.2.5)
   - SDWebImage/Core (5.2.5)
-  - SwiftKeychainWrapper (3.4.0)
 
 DEPENDENCIES:
   - Crashlytics (~> 3.12.0)
@@ -175,7 +174,6 @@ DEPENDENCIES:
   - FirebaseUI/Storage
   - OneSignal (< 3.0, >= 2.6.2)
   - Reachability
-  - SwiftKeychainWrapper
 
 SPEC REPOS:
   trunk:
@@ -210,7 +208,6 @@ SPEC REPOS:
     - Protobuf
     - Reachability
     - SDWebImage
-    - SwiftKeychainWrapper
 
 SPEC CHECKSUMS:
   BoringSSL-GRPC: db8764df3204ccea016e1c8dd15d9a9ad63ff318
@@ -244,8 +241,7 @@ SPEC CHECKSUMS:
   Protobuf: a4dc852ad69c027ca2166ed287b856697814375b
   Reachability: 33e18b67625424e47b6cde6d202dce689ad7af96
   SDWebImage: 4eabf2fa6695c95c47724214417a9c036c965e4a
-  SwiftKeychainWrapper: 6fc49fbf7d4a6b0772917acb0e53a1639f6078d6
 
-PODFILE CHECKSUM: 0abd2bf9720413a27b3f099b9f8eaced7deb6319
+PODFILE CHECKSUM: 20973403674e5f280da3bae39bc5b694b5d41835
 
 COCOAPODS: 1.8.4

@@ -35,12 +35,14 @@ extension UITableView{
         self.checkTimes(user: user, activeLbl: cell?.activeLbl, activeSymbl: cell?.activeSymbol, timestampLbl: cell?.timestampLbl, chatLocation: chatLocation)
         switch chatLocation{
         case let feed as FeedVC:
+            feed.loadedchats[indexPath.row].index = indexPath.row
             self.checkAndDownloadUserInfoInFeed(feed: feed, friend: nil, user: user, dp: dp, userLbl: userLbl, fullLbl: fullLbl, picCell: nil, textCell: cell)
         case let userVC as UserVC:
-        //Replace WITH CASE LET
+            userVC.loadedchats[indexPath.row].index = indexPath.row
             self.checkAndDownloadUserInfoInProfile(userVC: userVC, user: user, dp: dp, userLbl: userLbl, fullLbl: fullLbl, textCell: cell, picCell: nil)
         case let friend as FriendVC:
-        self.checkAndDownloadUserInfoInFeed(feed: nil, friend: friend, user: user, dp: dp, userLbl: userLbl, fullLbl: fullLbl, picCell: nil, textCell: cell)
+            friend.loadedchats[indexPath.row].index = indexPath.row
+            self.checkAndDownloadUserInfoInFeed(feed: nil, friend: friend, user: user, dp: dp, userLbl: userLbl, fullLbl: fullLbl, picCell: nil, textCell: cell)
         default:
             return cell!
         }

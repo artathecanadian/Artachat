@@ -30,7 +30,7 @@ extension UITableView{
                 if chatVC != nil{
                     chatVC?.downloadingProfiles.removeAll(where: {$0 == uid})
                 }
-                self.setCellUserInfo(image: imgData, userInfo: [uid, fullName, username, dpUID], feedVC: feedVC, userVC: userVC, friendVC: friendVC, chatVC: chatVC)
+                self.setCellUserInfo(image: imgData, info: [uid, fullName, username, dpUID], feedVC: feedVC, userVC: userVC, friendVC: friendVC, chatVC: chatVC)
             }
         })
     }
@@ -52,41 +52,45 @@ extension UITableView{
                 let fullName = document!["Full Name"] as? String
                 let bio = document?["Bio"] as? String
                 let notifID = document?["Notification ID"] as? String
-                if downloadingPersonalDP{
+                switch downloadingPersonalDP{
+                    
+                case true:
                     if uid == userInfo?.uid{
-                        if dpUID == userInfo?.dpID{
+                        if dpUID == userInfo?.dpID && userInfo?.dp != nil{
                             completed(fullName, username, dpUID, notifID, bio, userInfo?.dp?.jpegData(compressionQuality: 0.5) ?? defaultData)
                             return
                         }
+                        else{ fallthrough }
                     }
+                    else{ fallthrough }
+                case false:
+                    ref.downloadURL(completion: { url, error in
+                        if error != nil{
+                            print(error?.localizedDescription ?? "")
+                            completed(fullName, username, dpUID, notifID, bio, defaultData)
+                        }
+                        else{
+                            downloader?.requestImage(with: url, options: [.scaleDownLargeImages, .continueInBackground], context: nil, progress: nil, completed: { (image, data, error, finished) in
+                                if error != nil{
+                                    print(error?.localizedDescription ?? "") //LOCALIZED DESCRIPTION OF ERROR
+                                    completed(fullName, username, dpUID, notifID, bio, defaultData)
+                                }
+                                else{
+                                    completed(fullName, username, dpUID, notifID, bio, image?.jpegData(compressionQuality: 0.5) ?? defaultData)
+                                }
+                            })
+                        }
+                    })
                 }
-                
-                ref.downloadURL(completion: { url, error in
-                    if error != nil{
-                        print(error?.localizedDescription ?? "")
-                        completed(fullName, username, dpUID, notifID, bio, defaultData)
-                    }
-                    else{
-                        downloader?.requestImage(with: url, options: [.scaleDownLargeImages, .continueInBackground], context: nil, progress: nil, completed: { (image, data, error, finished) in
-                            if error != nil{
-                                print(error?.localizedDescription ?? "") //LOCALIZED DESCRIPTION OF ERROR
-                                completed(fullName, username, dpUID, notifID, bio, defaultData)
-                            }
-                            else{
-                                completed(fullName, username, dpUID, notifID, bio, image?.jpegData(compressionQuality: 0.5) ?? defaultData)
-                            }
-                        })
-                    }
-                })
             }
         }
     }
     
-    func setCellUserInfo(image: Data?, userInfo: [String?], feedVC: FeedVC?, userVC: UserVC?, friendVC: FriendVC?, chatVC: ChatVC?){
+    func setCellUserInfo(image: Data?, info: [String?], feedVC: FeedVC?, userVC: UserVC?, friendVC: FriendVC?, chatVC: ChatVC?){
         
-        guard let uid = userInfo[0] else{return}
-        let fullname = userInfo[1]
-        let username = userInfo[2]
+        guard let uid = info[0] else{return}
+        let fullname = info[1]
+        let username = info[2]
         guard let imageToSet = image else{return}
 
         let sameIDs = userVC?.loadedchats.filter({$0.uid == uid}) ?? feedVC?.loadedchats.filter({$0.uid == uid}) ?? friendVC?.loadedchats.filter({$0.uid == uid})
@@ -94,9 +98,11 @@ extension UITableView{
             sameID.userImage = imageToSet
             sameID.username = username
             sameID.fullName = fullname
-            if let dpUID = userInfo[3]{
+            if let dpUID = info[3]{
                 sameID.userImageID = dpUID
             }
+            guard let index = (userVC?.loadedchats ?? feedVC?.loadedchats ?? friendVC?.loadedchats ?? []).firstIndex(where: {$0.chatID == sameID.chatID}) else{continue}
+            sameID.index = index
         }
         
         let sameMsgIDs = chatVC?.messages.filter({$0.uid == uid})
@@ -104,36 +110,63 @@ extension UITableView{
             sameMsgID.dp = UIImage(data: imageToSet)
             sameMsgID.username = username
             sameMsgID.fullname = fullname
-            if let dpUID = userInfo[3]{
+            if let dpUID = info[3]{
                 sameMsgID.dpID = dpUID
             }
+            guard let index = chatVC?.messages.firstIndex(where: {$0.textID == sameMsgID.textID})
+                else{continue}
+            sameMsgID.index = index
         }
         
-        NotAllFeedInfoLoaded:
+        NotAllFeedCellInfoLoaded:
         if feedVC != nil{
             if !(feedVC?.loadedchats.contains(where: {$0.userImage == nil && $0.fullName == nil && $0.username == nil}) ?? false){
-                guard let loadedChats = feedVC?.loadedchats else{break NotAllFeedInfoLoaded}
+                guard let loadedChats = feedVC?.loadedchats else{break NotAllFeedCellInfoLoaded}
                 //feedVC?.removeFile(withName: "CachedFeedChats")
                 loadedChats.saveAllObjects(type: "FeedChats", name: "Chats")
             }
         }
         
-        NotAllUserInfoLoaded:
+        NotAllUserCellInfoLoaded:
         if userVC != nil{
             if !(userVC?.loadedchats.contains(where: {$0.userImage == nil && $0.fullName == nil && $0.username == nil}) ?? false){
                     guard let loadedChats = userVC?.loadedchats else{
-                        break NotAllUserInfoLoaded
+                        break NotAllUserCellInfoLoaded
                     }//
                 //userVC?.removeFile(withName: "Chats")
                 loadedChats.saveAllObjects(type: "Chats", name: "Chats")
             }
         }
         
-        guard let indices = sameIDs?.compactMap({$0.index}) ?? sameMsgIDs?.compactMap({$0.index}) else{return}
+        guard let indices = sameIDs?.compactMap({$0.index}) ?? sameMsgIDs?.filter({$0.uid != userInfo.uid}).compactMap({$0.index}) else{return}
         for index in indices{
-            self.performBatchUpdates({
-                self.reloadRows(at: [IndexPath(row: index, section: 0)], with: .none)
-            }, completion: nil)
+            
+            if let cell = self.cellForRow(at: IndexPath(row: index, section: 0)){
+                
+                cell.removeUserLoadingAnimation()
+
+                switch cell{
+                
+                case let c as ChatWithTextCell:
+                    c.fullName.text = fullname
+                    c.username.text = "@" + (username ?? "null")
+                    c.userImage.image = UIImage(data: imageToSet)
+                    
+                case let c as ChatWithPictureCell:
+                    c.fullName.text = fullname
+                    c.username.text = "@" + (username ?? "null")
+                    c.userImage.image = UIImage(data: imageToSet)
+                
+                case let c as PicMessageCell:
+                    c.nameLbl.text = fullname ?? username ?? "null"
+                    c.userImgView.image = UIImage(data: imageToSet)
+                case let c as TextMessageCell:
+                    c.nameLbl.text = fullname ?? username ?? "null"
+                    c.userImgView.image = UIImage(data: imageToSet)
+                default:
+                    return
+                }
+            }
         }
     }
 }

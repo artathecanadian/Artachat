@@ -24,7 +24,9 @@ extension UITableView{
         let cell = self.dequeueReusableCell(withIdentifier: identifier, for: indexPath) as? TextMessageCell
         let userImgView = cell?.userImgView
         let nameLbl = cell?.nameLbl
-        guard let textMsgView = cell?.textMsgView else{return cell!}
+        guard let textMsgView = cell?.textMsgView else{
+            
+            return cell!}
         let masks = cell?.maskingViews
         
         if cell?.skeletonView != nil{
@@ -39,6 +41,8 @@ extension UITableView{
         userImgView?.image = nil
         
         cell?.textMsgView.text = textMsg.message
+        cell?.setNeedsUpdateConstraints()
+        cell?.updateConstraintsIfNeeded()
         
         if identifier == "textmsg"{
             self.checkAndDownloadUserInfoForTextMsg(textMsg: textMsg, nameLbl: nameLbl!, dp: userImgView!, messages: chatVC.messages, chatVC: chatVC, cell: cell)

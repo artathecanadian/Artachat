@@ -25,6 +25,8 @@ class TextMessageCell: UITableViewCell {
         // Initialization code
         
         self.selectionStyle = .none
+        print(self.frame.width)
+   
         if maskingViews != nil{
             if let dpMask = self.maskingViews.first(where: {$0.accessibilityLabel == "Profile Picture Masking View"}){
                 
@@ -42,8 +44,19 @@ class TextMessageCell: UITableViewCell {
         textViewBack.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
     }
     
+    @IBOutlet weak var trailingExpandConstraint: NSLayoutConstraint!
+    @IBOutlet weak var leadingExpandConstraint: NSLayoutConstraint!
+    
+    
     override func layoutSubviews() {
         
+
+        if self.reuseIdentifier == "textmsg"{
+            trailingExpandConstraint.constant = self.frame.width / 7.5
+        }
+        else{
+            leadingExpandConstraint.constant = self.frame.width / 3.75
+        }
         if userImgView != nil{
             userImgView.layer.cornerRadius = userImgView.frame.height / 2
             userImgView.clipsToBounds = true
@@ -56,6 +69,7 @@ class TextMessageCell: UITableViewCell {
         textViewBack.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
         textViewBack.layer.borderWidth = 1.5
     }
+    
 
     override func setSelected(_ selected: Bool, animated: Bool) {
         super.setSelected(selected, animated: animated)

@@ -13,6 +13,7 @@
 		AA0D94D82380C1D4006508E2 /* FeedSearchBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0D94D72380C1D4006508E2 /* FeedSearchBar.swift */; };
 		AA0D94E82380C4BA006508E2 /* CheckUserInfoForMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0D94E72380C4BA006508E2 /* CheckUserInfoForMessage.swift */; };
 		AA0D94EA2380C52C006508E2 /* DownloadUserInfo&Set.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0D94E92380C52C006508E2 /* DownloadUserInfo&Set.swift */; };
+		AA0D94F82380F7E6006508E2 /* DownloadImageForPictureMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0D94F72380F7E6006508E2 /* DownloadImageForPictureMessage.swift */; };
 		AA8FB741237CF70A00180991 /* TextMessageCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA8FB73F237CF70A00180991 /* TextMessageCell.swift */; };
 		AA8FB742237CF70A00180991 /* TextMessageCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = AA8FB740237CF70A00180991 /* TextMessageCell.xib */; };
 		AA8FB744237CFFC800180991 /* ChatVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA8FB743237CFFC800180991 /* ChatVC.swift */; };
@@ -119,6 +120,7 @@
 		AA0D94D72380C1D4006508E2 /* FeedSearchBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedSearchBar.swift; sourceTree = "<group>"; };
 		AA0D94E72380C4BA006508E2 /* CheckUserInfoForMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckUserInfoForMessage.swift; sourceTree = "<group>"; };
 		AA0D94E92380C52C006508E2 /* DownloadUserInfo&Set.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DownloadUserInfo&Set.swift"; sourceTree = "<group>"; };
+		AA0D94F72380F7E6006508E2 /* DownloadImageForPictureMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadImageForPictureMessage.swift; sourceTree = "<group>"; };
 		AA8FB73F237CF70A00180991 /* TextMessageCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextMessageCell.swift; sourceTree = "<group>"; };
 		AA8FB740237CF70A00180991 /* TextMessageCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = TextMessageCell.xib; sourceTree = "<group>"; };
 		AA8FB743237CFFC800180991 /* ChatVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatVC.swift; sourceTree = "<group>"; };
@@ -398,7 +400,8 @@
 		AA0D94ED2380C90A006508E2 /* Download Cell Images */ = {
 			isa = PBXGroup;
 			children = (
-				CE697217236C1BBC004177B9 /* DownloadImageForPictureChat.swift */,
+				AA0D94F52380F7B8006508E2 /* Group Chats */,
+				AA0D94F62380F7C5006508E2 /* Messages */,
 			);
 			path = "Download Cell Images";
 			sourceTree = "<group>";
@@ -446,6 +449,22 @@
 				AA0D94ED2380C90A006508E2 /* Download Cell Images */,
 			);
 			path = Downloaders;
+			sourceTree = "<group>";
+		};
+		AA0D94F52380F7B8006508E2 /* Group Chats */ = {
+			isa = PBXGroup;
+			children = (
+				CE697217236C1BBC004177B9 /* DownloadImageForPictureChat.swift */,
+			);
+			path = "Group Chats";
+			sourceTree = "<group>";
+		};
+		AA0D94F62380F7C5006508E2 /* Messages */ = {
+			isa = PBXGroup;
+			children = (
+				AA0D94F72380F7E6006508E2 /* DownloadImageForPictureMessage.swift */,
+			);
+			path = Messages;
 			sourceTree = "<group>";
 		};
 		B3E816733C809A358213B56E /* Frameworks */ = {
@@ -903,6 +922,7 @@
 				CEB5D938236D196000D5A129 /* GetPicturesFromDisk.swift in Sources */,
 				CE01A6A02360E19D004438D8 /* MainPageViewController.swift in Sources */,
 				CE01A6722360DF0B004438D8 /* ViewController.swift in Sources */,
+				AA0D94F82380F7E6006508E2 /* DownloadImageForPictureMessage.swift in Sources */,
 				AA0D94EA2380C52C006508E2 /* DownloadUserInfo&Set.swift in Sources */,
 				AA0D94D62380C1AD006508E2 /* FeedSearchTable.swift in Sources */,
 				CE01A6AE2360E817004438D8 /* DateExtensions.swift in Sources */,
@@ -1123,7 +1143,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = ArtaCorp.Artachat;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -1142,7 +1162,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = ArtaCorp.Artachat;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};

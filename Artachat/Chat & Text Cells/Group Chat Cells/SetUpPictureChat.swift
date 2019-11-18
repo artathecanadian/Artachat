@@ -37,15 +37,15 @@ extension UITableView{
         self.checkTimes(user: user, activeLbl: cell?.activeLbl, activeSymbl: cell?.activeSymbol, timestampLbl: cell?.timestampLbl, chatLocation: chatLocation)
         switch chatLocation{
         case let feed as FeedVC:
-            
+            feed.loadedchats[indexPath.row].index = indexPath.row
             self.checkAndDownloadChatImage(user: user, chatImg: chatImg, vc: feed, picID: picID, cell: cell, index: indexPath.row, type: "OtherChatsPictures")
             self.checkAndDownloadUserInfoInFeed(feed: feed, friend: nil, user: user, dp: dp, userLbl: userLbl, fullLbl: fullLbl, picCell: cell, textCell: nil)
         case let userVC as UserVC:
-            //Replace WITH CASE LET
+            userVC.loadedchats[indexPath.row].index = indexPath.row
             self.checkAndDownloadChatImage(user: user, chatImg: chatImg, vc: userVC, picID: picID, cell: cell, index: indexPath.row, type: "ChatsPictures")
             self.checkAndDownloadUserInfoInProfile(userVC: userVC, user: user, dp: dp, userLbl: userLbl, fullLbl: fullLbl, textCell: nil, picCell: cell)
         case let friendVC as FriendVC:
-                       //Replace WITH CASE LET
+            friendVC.loadedchats[indexPath.row].index = indexPath.row
             self.checkAndDownloadChatImage(user: user, chatImg: chatImg, vc: friendVC, picID: picID, cell: cell, index: indexPath.row, type: "OtherChatsPictures")
             self.checkAndDownloadUserInfoInFeed(feed: nil, friend: friendVC, user: user, dp: dp, userLbl: userLbl, fullLbl: fullLbl, picCell: cell, textCell: nil)
         default:

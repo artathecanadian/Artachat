@@ -22,6 +22,7 @@ class FriendVC: UITableViewController {
     var downloadingProfiles = [String]()
     var chatToOpen = GroupChat()
     var friendInfo = UserInfo()
+    var header: ProfileHeaderView?
 
     
     override func viewDidLoad() {
@@ -37,14 +38,15 @@ class FriendVC: UITableViewController {
         tableView.register(UINib(nibName: "ChatWithPictureCell", bundle: nil), forCellReuseIdentifier: "PictureGroupChat")
         tableView.register(UINib(nibName: "ChatWithTextCell", bundle: nil), forCellReuseIdentifier: "TextGroupChat")
 
-        self.tableView.loadUserHeaderFromNib()
+        self.header = self.tableView.loadUserHeaderFromNib()
         self.tableView.addSubview(refresher)
         self.navigationController?.navigationBar.setBackgroundImage(UIImage(), for: UIBarMetrics.default)
         self.navigationController?.navigationBar.shadowImage = UIImage()
 
+        self.header?.clearAll(actionBtnTitle: "Follow")
         
         if let imageData = (friendInfo.dp)?.jpegData(compressionQuality: 1.0){
-            self.setUpInfo(username: friendInfo.username, fullname: friendInfo.fullName, bio: friendInfo.bio, notifID: friendInfo.notifID, dpUID: nil, data: imageData)
+            self.header?.setUpInfo(username: friendInfo.username, fullname: friendInfo.fullName, bio: friendInfo.bio, notifID: friendInfo.notifID, dpUID: nil, data: imageData, actionBtnTitle: "Follow")
         }
      
         if friendInfo.dp == nil{
@@ -90,7 +92,7 @@ class FriendVC: UITableViewController {
                     if dpID != self.friendInfo.dpID{
                         self.friendInfo.dpID.removeAll()
                     }
-                    self.setUpInfo(username: username, fullname: fullName, bio: bio, notifID: notifID, dpUID: dpID, data: data)
+                    self.header?.setUpInfo(username: username, fullname: fullName, bio: bio, notifID: notifID, dpUID: dpID, data: data, actionBtnTitle: "Follow")
                     
                     self.downloadChats(){
                         self.isLoading = false
@@ -99,6 +101,11 @@ class FriendVC: UITableViewController {
                         }
                     }
                 })
+            }
+        }
+        else{
+            if sender.isRefreshing{
+                sender.endRefreshing()
             }
         }
     }
@@ -117,7 +124,7 @@ class FriendVC: UITableViewController {
                     self.loadedchats[i].activeTimeDiff = nil
                     self.loadedchats[i].fromCache = false
                     self.tableView.performBatchUpdates({
-                        self.tableView.reloadRows(at: [IndexPath(row: i, section: 0)], with: .none)
+                        self.tableView.reloadRows(at: [IndexPath(row: i, section: 0)], with: .automatic)
                     }, completion: { completed in
                         if completed{
                             if i == self.loadedchats.count - 1{}
@@ -156,13 +163,7 @@ class FriendVC: UITableViewController {
                 return
             }
             else if snapDocuments?.isEmpty ?? true{
-                if fromInterval == ""{
-                    
-                    completed(false, nil)
-                }
-                else{
-                    
-                }
+                completed(false, nil)
             }
             else {
                 
@@ -199,7 +200,7 @@ class FriendVC: UITableViewController {
                                 self.loadedchats.append(GroupChat(uid: self.friendInfo.uid, isPic: true, picID: snap.documentID, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil,  timestampDiff: nil, fromCache: false))
                             }
                             self.tableView.performBatchUpdates({
-                                self.tableView.insertRows(at: [IndexPath(row: self.loadedchats.count - 1, section: 0)], with: .fade)
+                                self.tableView.insertRows(at: [IndexPath(row: self.loadedchats.count - 1, section: 0)], with: .automatic)
                             }, completion: { finished in
                                 if finished{
                                     
@@ -250,7 +251,6 @@ class FriendVC: UITableViewController {
                 if let interval = last.timestamp{
                     
                     if !self.isLoading{
-                        
                         self.isLoading = true
                         self.getChats(fromInterval: interval){_,_ in
                              self.isLoading = false
@@ -303,7 +303,7 @@ class FriendVC: UITableViewController {
     override func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
         if editingStyle == .delete {
             // Delete the row from the data source
-            tableView.deleteRows(at: [indexPath], with: .fade)
+            tableView.deleteRows(at: [indexPath], with: .automatic)
         } else if editingStyle == .insert {
             // Create a new instance of the appropriate class, insert it into the array, and add a new row to the table view
         }
@@ -325,14 +325,16 @@ class FriendVC: UITableViewController {
     }
     */
 
-    /*
+    
     // MARK: - Navigation
 
     // In a storyboard-based application, you will often want to do a little preparation before navigation
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
-        // Get the new view controller using segue.destination.
-        // Pass the selected object to the new view controller.
+        
+        if let chatVC = segue.destination as? ChatVC{
+            chatVC.chatInfo = chatToOpen
+        }
     }
-    */
+    
 
 }

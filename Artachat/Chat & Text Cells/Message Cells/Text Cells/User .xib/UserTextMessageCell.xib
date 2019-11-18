@@ -8,7 +8,7 @@
     <objects>
         <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner"/>
         <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
-        <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" rowHeight="77" id="7Pr-p4-HfO" customClass="TextMessageCell" customModule="Artachat" customModuleProvider="target">
+        <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" id="7Pr-p4-HfO" customClass="TextMessageCell" customModule="Artachat" customModuleProvider="target">
             <rect key="frame" x="0.0" y="0.0" width="375" height="77"/>
             <autoresizingMask key="autoresizingMask"/>
             <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="7Pr-p4-HfO" id="Anx-G3-VcA">
@@ -56,6 +56,7 @@
                 </constraints>
             </tableViewCellContentView>
             <connections>
+                <outlet property="leadingExpandConstraint" destination="bDj-sx-7Z4" id="Mqt-2B-RBB"/>
                 <outlet property="textMsgView" destination="FF6-je-aXN" id="PTx-13-IWN"/>
                 <outlet property="textViewBack" destination="m9W-ty-hvt" id="PqV-5D-EST"/>
             </connections>

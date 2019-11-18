@@ -9,7 +9,6 @@
 import UIKit
 import FirebaseFirestore
 import FirebaseStorage
-import SwiftKeychainWrapper
 import FirebaseUI
 import AudioToolbox
 import AVFoundation
@@ -77,7 +76,7 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
     
     var loadedchats = [GroupChat]()
     var isLoading = Bool()
-    let uid = KeychainWrapper.standard.string(forKey: "USER")
+    let uid = UserDefaults.standard.string(forKey: "USER")
     var downloader = SDWebImageDownloader.init(config: SDWebImageDownloaderConfig.default)
 
     var tokens = [String]()
@@ -123,7 +122,7 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         self.loadUserInfo()
     }
     
-    lazy var profileBtn: UIBarButtonItem? = {
+    lazy var rightNavItems: UIBarButtonItem? = {
      
 
         guard let navigationBar = self.navigationController?.navigationBar else { return nil }
@@ -135,98 +134,143 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         
         NSLayoutConstraint.activate([
             view.heightAnchor.constraint(equalToConstant: heightToSet),
-            view.widthAnchor.constraint(equalTo: view.heightAnchor)
         ])
-   
-        let button = UIButton(frame: CGRect(x: 0, y: 0, width: heightToSet, height: heightToSet))
-        button.addTarget(self, action: #selector(segueToProfile(_:)), for: .touchUpInside)
-             
-        button.setImage(userInfo.dp, for: .normal)
-             
-        button.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(button)
         
+        let stack = UIStackView()
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        stack.axis = .horizontal
+        stack.spacing = 0
+        stack.alignment = .fill
+        stack.distribution = .fillEqually
+        view.addSubview(stack)
+
         NSLayoutConstraint.activate([
-            button.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 0),
-            button.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: 0),
-            button.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: 0),
-            button.topAnchor.constraint(equalTo: view.topAnchor, constant: 0)
+            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 0),
+            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: 0),
+            stack.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: 0),
+            stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 0)
         ])
         
+        let button = UIButton(frame: CGRect(x: 0, y: 0, width: heightToSet, height: heightToSet))
+        button.accessibilityIdentifier = "ProfileBtn"
         button.layer.cornerRadius = button.frame.height / 2
         button.clipsToBounds = true
         button.layer.borderWidth = 2
-   
+        button.addTarget(self, action: #selector(segueToProfile(_:)), for: .touchUpInside)
+        button.setImage(userInfo.dp, for: .normal)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            button.heightAnchor.constraint(equalToConstant: heightToSet),
+            button.widthAnchor.constraint(equalTo: button.heightAnchor)
+        ])
+        
+        let cancelBtn = UIButton()
+        cancelBtn.accessibilityIdentifier = "CancelBtn"
+        cancelBtn.setTitle("Cancel", for: .normal)
+        cancelBtn.setTitleColor(.label, for: .normal)
+        cancelBtn.addTarget(self, action: #selector(cancelSearch), for: .touchUpInside)
+        cancelBtn.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            cancelBtn.heightAnchor.constraint(equalToConstant: heightToSet),
+            cancelBtn.widthAnchor.constraint(greaterThanOrEqualTo: cancelBtn.heightAnchor)
+        ])
+
+        stack.addArrangedSubview(button)
+        stack.addArrangedSubview(cancelBtn)
+        cancelBtn.isHidden = true
+        
         return UIBarButtonItem(customView: view)
     }()
     
     
     
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        if let view = profileBtn?.customView{
-            if let button = view.subviews.first as? UIButton{
-                button.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
-            }
+        if let button = self.getProfileBtn(){
+            button.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
         }
+    }
+    
+    func getProfileBtn() -> UIButton?{
+        guard let view = rightNavItems?.customView
+            else{return nil}
+        guard let stack = view.subviews.first as? UIStackView
+            else{return nil}
+        guard let button = stack.arrangedSubviews.first(where: {$0.accessibilityIdentifier == "ProfileBtn"}) as? UIButton
+            else{return nil}
+        return button
     }
     
     private func setupUI(image: UIImage) {
 
-        
-        if let view = profileBtn?.customView{
-            if let button = view.subviews.first as? UIButton{
-                button.setImage(image, for: .normal)
-                button.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
-                   
-            }
+        if let button = self.getProfileBtn(){
+            button.setImage(image, for: .normal)
+            button.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
         }
         
-        navigationItem.setRightBarButton(profileBtn, animated: false)
-        //button.layer.cornerRadius = Const.ImageSizeForLargeState / 2
+        navigationItem.setRightBarButton(rightNavItems, animated: false)
 
-        //button.clipsToBounds = true
-        
     }
     
     
+    func showCancelBtn(){
+        guard let buttons = (self.rightNavItems?.customView?.subviews.first as? UIStackView)?.arrangedSubviews as? [UIButton] else{
+            return}
+        
+        let profileBtn = buttons.first(where: {$0.accessibilityIdentifier == "ProfileBtn"})
+        let cancelBtn = buttons.first(where: {$0.accessibilityIdentifier == "CancelBtn"})
+
+        profileBtn?.isHidden = true
+        
+        cancelBtn?.alpha = 0.0
+        UIView.animate(withDuration: 0.1, animations: {
+            cancelBtn?.isHidden = false
+            cancelBtn?.alpha = 1.0
+            self.navigationController?.navigationBar.setNeedsLayout()
+            self.navigationController?.navigationBar.layoutIfNeeded()
+        })
+    }
     
-    
+    func hideCancelBtn(){
+        guard let buttons = (self.rightNavItems?.customView?.subviews.first as? UIStackView)?.arrangedSubviews as? [UIButton] else{
+            return}
+        
+        let profileBtn = buttons.first(where: {$0.accessibilityIdentifier == "ProfileBtn"})
+        let cancelBtn = buttons.first(where: {$0.accessibilityIdentifier == "CancelBtn"})
+
+        cancelBtn?.isHidden = true
+        profileBtn?.alpha = 0.0
+        UIView.animate(withDuration: 0.1, animations: {
+            profileBtn?.isHidden = false
+            profileBtn?.alpha = 1.0
+            self.navigationController?.navigationBar.setNeedsLayout()
+            self.navigationController?.navigationBar.layoutIfNeeded()
+        })
+    }
+
     func searchBarTextDidBeginEditing(_ searchBar: UISearchBar) {
-        self.navigationItem.rightBarButtonItem?.customView?.isHidden = true
-        print(FeedVC.searchTable.frame)
         FeedVC.searchTable.isHidden = false
         self.tableView.isScrollEnabled = false
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.01){
-            searchBar.setShowsCancelButton(true, animated: true)
-        }
-
-        UIView.animate(withDuration: 0.2, animations: {
+        self.showCancelBtn()
+        UIView.animate(withDuration: 0.1, animations: {
             FeedVC.searchTable.alpha = 1.0
         }, completion: {(finished : Bool) in })
     }
     
-    func searchBarCancelButtonClicked(_ searchBar: UISearchBar) {
-        
-        searchBar.resignFirstResponder()
-        
+    @objc func cancelSearch(){
+        FeedVC.searchBar.resignFirstResponder()
         self.loadedUsers.removeAll()
         FeedVC.searchTable.reloadData()
-        searchBar.text?.removeAll()
-        UIView.animate(withDuration: 0.2, animations: {
+        FeedVC.searchBar.text?.removeAll()
+        UIView.animate(withDuration: 0.1, animations: {
             
             FeedVC.searchTable.alpha = 0.0
         }, completion: {(finished : Bool) in
             FeedVC.searchTable.isHidden = true
             self.tableView.isScrollEnabled = true
         })
-        
-        self.navigationItem.rightBarButtonItem?.customView?.isHidden = false
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.01){
-            searchBar.setShowsCancelButton(false, animated: true)
-        }
-        
+        self.hideCancelBtn()
     }
+    
     
     
     var loadedUsers = [UserInfo]()
@@ -352,13 +396,13 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         self.performSegue(withIdentifier: "newchat", sender: nil)
     }
     
-    
-    
     @objc func refresh(_ sender: BouncingTitleRefreshControl){
                 
         if !isLoading{
             isLoading = true
-            sender.animateRefresh()
+            if sender.isRefreshing{
+                sender.animateRefresh()
+            }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
                 self.downloadChats(){
                     self.isLoading = false
@@ -366,6 +410,11 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
                         sender.endRefreshing()
                     }
                 }
+            }
+        }
+        else{
+            if sender.isRefreshing{
+                sender.endRefreshing()
             }
         }
     }
@@ -396,7 +445,9 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
     }
     
     @IBAction func unwindToFeed(segue:  UIStoryboardSegue) {
-        
+        if let button = self.getProfileBtn(){
+            button.setImage(userInfo.dp, for: .normal)
+        }
     }
     
     override func viewDidLayoutSubviews() {
@@ -554,13 +605,9 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
                     return
                 }
                 else if snapDocuments?.isEmpty ?? true{
-                    if fromInterval == ""{
-                        completed(false, nil)
-                    }
-                    
+                    completed(false, nil)
                 }
                 else {
-                    
                     switch fromInterval{
                     case "":
                         if self.currentchatsJSON == snapDocuments?.documents{
@@ -598,7 +645,7 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
                                     
                                 
                                 self.tableView.performBatchUpdates({
-                                    self.tableView.insertRows(at: [IndexPath(row: self.loadedchats.count - 1, section: 0)], with: .fade)
+                                    self.tableView.insertRows(at: [IndexPath(row: self.loadedchats.count - 1, section: 0)], with: .none)
                                 }, completion: { finished in
                                     if finished{
                                        
@@ -642,14 +689,18 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         
     }
     
+    override func viewDidAppear(_ animated: Bool) {
+        
+    }
     
     override func viewWillAppear(_ animated: Bool) {
-        
+        super.viewWillAppear(true)
         self.selectedUser = nil
 
         if let indexPath = FeedVC.searchTable.indexPathForSelectedRow{
             FeedVC.searchTable.deselectRow(at: indexPath, animated: true)
         }
+        
         if self.loadedUsers.contains(where: {$0.username.isEmpty || $0.fullName.isEmpty || $0.dp == nil}){
             self.loadedUsers.removeAll()
             FeedVC.searchBar.text?.removeAll()
@@ -698,36 +749,39 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
 
 extension UITableView{
     
-    func loadUserHeaderFromNib(){
-        self.tableHeaderView = UINib(
+    func loadUserHeaderFromNib() -> ProfileHeaderView?{
+        let profileHeaderView = UINib(
             nibName: "ProfileHeaderView",
             bundle: nil
-        ).instantiate(withOwner: nil, options: nil)[0] as? UIView
+        ).instantiate(withOwner: nil, options: nil)[0] as? ProfileHeaderView
+        self.tableHeaderView = profileHeaderView
+        return profileHeaderView
     }
 }
 
 extension UIViewController{
     
     func loadUserInfo(){
-        KeychainWrapper.standard.set("vK39Da3RIGVGsgBgpdkj0CWdtdW2", forKey: "UID")
-        let uid = KeychainWrapper.standard.string(forKey: "UID")!
+        UserDefaults.standard.set("vK39Da3RIGVGsgBgpdkj0CWdtdW2", forKey: "UID")
+        let uid = UserDefaults.standard.string(forKey: "UID")!
         userInfo.uid = uid
 
-        let username = KeychainWrapper.standard.string(forKey: "USERNAME") ?? "null"
+        let username = UserDefaults.standard.string(forKey: "USERNAME") ?? "null"
         userInfo.username = username
-        let fullname = KeychainWrapper.standard.string(forKey: "FULLNAME") ?? "null"
+        let fullname = UserDefaults.standard.string(forKey: "FULLNAME") ?? "null"
         userInfo.fullName = fullname
 
         let profilePic = self.loadImage(withName: "PROFILE_PICTURE", type: "UserDP") ?? defaultDP!
         userInfo.dp = profilePic
         
-        if let bio = KeychainWrapper.standard.string(forKey: "BIO"){
+        if let bio = UserDefaults.standard.string(forKey: "BIO"){
             userInfo.bio = bio
         }
-        if let dpID = KeychainWrapper.standard.string(forKey: "DP_ID"){
+        if let dpID = UserDefaults.standard.string(forKey: "DP_ID"){
+            
             userInfo.dpID = dpID
         }
-        if let notifID = KeychainWrapper.standard.string(forKey: "NOTIF_ID"){
+        if let notifID = UserDefaults.standard.string(forKey: "NOTIF_ID"){
             userInfo.notifID = notifID
         }
     }
