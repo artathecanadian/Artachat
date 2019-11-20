@@ -26,12 +26,21 @@ extension UITableView{
         let nameLbl = cell?.nameLbl
         guard let textImgView = cell?.textImgView else{return cell!}
         
-        if cell?.skeletonView != nil{
-            if cell?.skeletonView.layer.mask == nil{
-                if let masks = cell?.maskingViews{
-                    cell?.skeletonView.setMaskingViews(masks)
-                    cell?.skeletonView.addLayers()
-                }
+        let nameMasks = cell?.nameMaskingViews
+
+        if cell?.nameSkeletonView != nil{
+            if cell?.nameSkeletonView.layer.mask == nil{
+                cell?.nameSkeletonView.setMaskingViews(nameMasks!)
+                cell?.nameSkeletonView.addLayers()
+            }
+        }
+        
+        let dpMasks = cell?.dpMaskingViews
+        
+        if cell?.dpSkeletonView != nil{
+            if cell?.dpSkeletonView.layer.mask == nil{
+                cell?.dpSkeletonView.setMaskingViews(dpMasks!)
+                cell?.dpSkeletonView.addLayers()
             }
         }
         
@@ -40,7 +49,7 @@ extension UITableView{
         userImgView?.image = nil
         
         if identifier == "picmsg"{
-            self.checkAndDownloadUserInfoForTextMsg(textMsg: textMsg, nameLbl: nameLbl!, dp: userImgView!, messages: chatVC.messages, chatVC: chatVC, cell: cell)
+            self.checkAndDownloadUserInfoForTextMsg(textMsg: textMsg, nameLbl: nameLbl!, dp: userImgView!, messages: chatVC.messages, chatVC: chatVC, cell: cell, index: indexPath.row)
         }
         
         self.checkAndDownloadMessageImage(msgInfo: textMsg, chatVC: chatVC, cell: cell, index: indexPath.row)

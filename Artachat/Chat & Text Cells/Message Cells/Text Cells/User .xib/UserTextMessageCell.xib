@@ -18,17 +18,20 @@
                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="gsf-DH-drL">
                         <rect key="frame" x="0.0" y="0.0" width="375" height="77"/>
                         <subviews>
-                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="m9W-ty-hvt">
-                                <rect key="frame" x="234" y="15" width="131" height="52"/>
+                            <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="m9W-ty-hvt">
+                                <rect key="frame" x="234" y="5" width="131" height="69.5"/>
                                 <subviews>
                                     <textView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" scrollEnabled="NO" editable="NO" text="&quot;Text Message&quot;" textAlignment="natural" selectable="NO" translatesAutoresizingMaskIntoConstraints="NO" id="FF6-je-aXN">
-                                        <rect key="frame" x="10" y="5" width="111" height="42"/>
+                                        <rect key="frame" x="10" y="5" width="111" height="59.5"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="30" id="bHd-d4-xhY"/>
+                                        </constraints>
                                         <color key="textColor" systemColor="labelColor" cocoaTouchSystemColor="darkTextColor"/>
                                         <fontDescription key="fontDescription" type="system" pointSize="14"/>
                                         <textInputTraits key="textInputTraits" autocapitalizationType="sentences"/>
                                     </textView>
                                 </subviews>
-                                <color key="backgroundColor" systemColor="tertiarySystemFillColor" red="0.46274509800000002" green="0.46274509800000002" blue="0.50196078430000002" alpha="0.12" colorSpace="custom" customColorSpace="sRGB"/>
+                                <color key="backgroundColor" systemColor="secondarySystemBackgroundColor" red="0.94901960780000005" green="0.94901960780000005" blue="0.96862745100000003" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                 <constraints>
                                     <constraint firstItem="FF6-je-aXN" firstAttribute="leading" secondItem="m9W-ty-hvt" secondAttribute="leading" constant="10" id="GuV-r9-m7b"/>
                                     <constraint firstItem="FF6-je-aXN" firstAttribute="centerY" secondItem="m9W-ty-hvt" secondAttribute="centerY" id="Hoa-xI-p26"/>
@@ -41,9 +44,9 @@
                         </subviews>
                         <color key="backgroundColor" systemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
                         <constraints>
-                            <constraint firstAttribute="bottom" secondItem="m9W-ty-hvt" secondAttribute="bottom" constant="10" id="DzV-JY-49X"/>
+                            <constraint firstAttribute="bottom" secondItem="m9W-ty-hvt" secondAttribute="bottom" constant="2.5" id="DzV-JY-49X"/>
                             <constraint firstItem="m9W-ty-hvt" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="gsf-DH-drL" secondAttribute="leading" constant="100" id="bDj-sx-7Z4"/>
-                            <constraint firstItem="m9W-ty-hvt" firstAttribute="top" secondItem="gsf-DH-drL" secondAttribute="top" constant="15" id="gIj-ar-iNr"/>
+                            <constraint firstItem="m9W-ty-hvt" firstAttribute="top" secondItem="gsf-DH-drL" secondAttribute="top" constant="5" id="gIj-ar-iNr"/>
                             <constraint firstAttribute="trailing" secondItem="m9W-ty-hvt" secondAttribute="trailing" constant="10" id="k0W-CK-wVP"/>
                         </constraints>
                     </view>
@@ -56,9 +59,13 @@
                 </constraints>
             </tableViewCellContentView>
             <connections>
-                <outlet property="leadingExpandConstraint" destination="bDj-sx-7Z4" id="Mqt-2B-RBB"/>
+                <outlet property="bottomTextConstraint" destination="pN1-1a-sET" id="DpT-Fl-I9K"/>
+                <outlet property="leftTextConstraint" destination="GuV-r9-m7b" id="sUe-U0-0JT"/>
+                <outlet property="rightTextConstraint" destination="IyA-y3-9IV" id="YZI-b8-xEv"/>
+                <outlet property="textExpansionConstraint" destination="bDj-sx-7Z4" id="R6m-bw-eFG"/>
                 <outlet property="textMsgView" destination="FF6-je-aXN" id="PTx-13-IWN"/>
                 <outlet property="textViewBack" destination="m9W-ty-hvt" id="PqV-5D-EST"/>
+                <outlet property="topTextConstraint" destination="MYM-6w-xof" id="hc2-2E-kOV"/>
             </connections>
             <point key="canvasLocation" x="129.71014492753625" y="93.415178571428569"/>
         </tableViewCell>

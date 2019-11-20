@@ -44,6 +44,13 @@ class CircularProgress: UIView, CAAnimationDelegate {
         }
     }
     
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        
+        tracklayer.fillColor = UIColor.clear.cgColor
+        tracklayer.strokeColor = trackColor.cgColor
+        progressLayer.fillColor = UIColor.clear.cgColor
+        progressLayer.strokeColor = progressColor.cgColor
+    }
    
     
     fileprivate func createCircularPath() {

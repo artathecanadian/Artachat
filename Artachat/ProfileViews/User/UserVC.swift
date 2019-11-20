@@ -63,7 +63,7 @@ class UserVC: UITableViewController {
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
                 self.downloader?.cancelAllDownloads()
-                self.tableView.downloadUserInfo(uid: "vK39Da3RIGVGsgBgpdkj0CWdtdW2", downloadingPersonalDP: true, downloader: self.downloader, userInfo: userInfo, completed: { fullName, username, dpID, notifID, bio, data in
+                self.tableView.downloadUserInfo(uid: userInfo.uid, downloadingPersonalDP: true, downloader: self.downloader, userInfo: userInfo, completed: { fullName, username, dpID, notifID, bio, data in
                     
                     userInfo.username.removeAll()
                     userInfo.fullName.removeAll()

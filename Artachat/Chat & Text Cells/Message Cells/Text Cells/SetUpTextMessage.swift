@@ -24,29 +24,47 @@ extension UITableView{
         let cell = self.dequeueReusableCell(withIdentifier: identifier, for: indexPath) as? TextMessageCell
         let userImgView = cell?.userImgView
         let nameLbl = cell?.nameLbl
-        guard let textMsgView = cell?.textMsgView else{
-            
-            return cell!}
-        let masks = cell?.maskingViews
-        
-        if cell?.skeletonView != nil{
-            if cell?.skeletonView.layer.mask == nil{
-                cell?.skeletonView.setMaskingViews(masks!)
-                cell?.skeletonView.addLayers()
-            }
-        }
-        
+        guard let textMsgView = cell?.textMsgView
+            else{return cell!}
         textMsgView.text = nil
         nameLbl?.text = nil
         userImgView?.image = nil
+        let nameMasks = cell?.nameMaskingViews
         
-        cell?.textMsgView.text = textMsg.message
-        cell?.setNeedsUpdateConstraints()
-        cell?.updateConstraintsIfNeeded()
+        if cell?.nameSkeletonView != nil{
+            if cell?.nameSkeletonView.layer.mask == nil{
+                cell?.nameSkeletonView.setMaskingViews(nameMasks!)
+                cell?.nameSkeletonView.addLayers()
+            }
+        }
+        
+        let dpMasks = cell?.dpMaskingViews
+        
+        if cell?.dpSkeletonView != nil{
+            if cell?.dpSkeletonView.layer.mask == nil{
+                cell?.dpSkeletonView.setMaskingViews(dpMasks!)
+                cell?.dpSkeletonView.addLayers()
+            }
+        }
         
         if identifier == "textmsg"{
-            self.checkAndDownloadUserInfoForTextMsg(textMsg: textMsg, nameLbl: nameLbl!, dp: userImgView!, messages: chatVC.messages, chatVC: chatVC, cell: cell)
+            self.checkAndDownloadUserInfoForTextMsg(textMsg: textMsg, nameLbl: nameLbl!, dp: userImgView!, messages: chatVC.messages, chatVC: chatVC, cell: cell, index: indexPath.row)
         }
+        
+        guard let message = textMsg.message else{return cell!}
+        textMsgView.text = message
+        cell?.checkForEmoji(text: message)
+        cell?.adjustTextAlignment(text: message)
+
         return cell!
+    }
+}
+
+extension String {
+    func numberOfLines(font: UIFont, width: CGFloat) -> CGFloat {
+
+        let constraintRect = CGSize(width: width, height: .greatestFiniteMagnitude)
+        let boundingBox = self.boundingRect(with: constraintRect, options: .usesLineFragmentOrigin, attributes: [NSAttributedString.Key.font: font], context: nil)
+        return boundingBox.height/font.lineHeight
     }
 }

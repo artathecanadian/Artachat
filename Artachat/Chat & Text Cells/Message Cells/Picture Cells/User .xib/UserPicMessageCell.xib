@@ -19,8 +19,8 @@
                         <rect key="frame" x="0.0" y="0.0" width="264" height="233"/>
                         <subviews>
                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="night.png" adjustsImageSizeForAccessibilityContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="hzE-gT-dAS">
-                                <rect key="frame" x="100" y="15" width="154" height="154"/>
-                                <color key="backgroundColor" systemColor="tertiarySystemFillColor" red="0.46274509800000002" green="0.46274509800000002" blue="0.50196078430000002" alpha="0.12" colorSpace="custom" customColorSpace="sRGB"/>
+                                <rect key="frame" x="100" y="5" width="154" height="154"/>
+                                <color key="backgroundColor" systemColor="secondarySystemBackgroundColor" red="0.94901960780000005" green="0.94901960780000005" blue="0.96862745100000003" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                 <constraints>
                                     <constraint firstAttribute="width" secondItem="hzE-gT-dAS" secondAttribute="height" multiplier="1:1" id="KIK-6Y-BO7"/>
                                 </constraints>
@@ -31,8 +31,8 @@
                             <constraint firstItem="hzE-gT-dAS" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="bnM-mA-w8K" secondAttribute="leading" constant="100" id="64J-52-Vwd"/>
                             <constraint firstItem="hzE-gT-dAS" firstAttribute="leading" secondItem="bnM-mA-w8K" secondAttribute="leading" priority="999" constant="100" id="EUp-52-vpf"/>
                             <constraint firstAttribute="trailing" secondItem="hzE-gT-dAS" secondAttribute="trailing" constant="10" id="EXu-yw-Zsu"/>
-                            <constraint firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="hzE-gT-dAS" secondAttribute="bottom" constant="10" id="a9T-BH-Rig"/>
-                            <constraint firstItem="hzE-gT-dAS" firstAttribute="top" secondItem="bnM-mA-w8K" secondAttribute="top" constant="15" id="t8z-kT-0R0"/>
+                            <constraint firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="hzE-gT-dAS" secondAttribute="bottom" constant="5" id="a9T-BH-Rig"/>
+                            <constraint firstItem="hzE-gT-dAS" firstAttribute="top" secondItem="bnM-mA-w8K" secondAttribute="top" constant="5" id="t8z-kT-0R0"/>
                         </constraints>
                     </view>
                 </subviews>

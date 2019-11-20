@@ -17,8 +17,20 @@ class TextMessageCell: UITableViewCell {
     @IBOutlet weak var textMsgView: UITextView!
     @IBOutlet weak var nameLbl: UILabel!
     
-    @IBOutlet weak var skeletonView: SkeletonView!
-    @IBOutlet var maskingViews: [UIView]!
+    @IBOutlet weak var nameSkeletonView: SkeletonView!
+    @IBOutlet weak var dpSkeletonView: SkeletonView!
+    
+    @IBOutlet weak var leftTextConstraint: NSLayoutConstraint!
+    @IBOutlet weak var rightTextConstraint: NSLayoutConstraint!
+    @IBOutlet weak var topTextConstraint: NSLayoutConstraint!
+    @IBOutlet weak var bottomTextConstraint: NSLayoutConstraint!
+    
+    @IBOutlet weak var textExpansionConstraint: NSLayoutConstraint!
+    
+    
+    @IBOutlet var nameMaskingViews: [UIView]!
+    @IBOutlet var dpMaskingViews: [UIView]!
+
     
     override func awakeFromNib() {
         super.awakeFromNib()
@@ -26,14 +38,17 @@ class TextMessageCell: UITableViewCell {
         
         self.selectionStyle = .none
         print(self.frame.width)
-   
-        if maskingViews != nil{
-            if let dpMask = self.maskingViews.first(where: {$0.accessibilityLabel == "Profile Picture Masking View"}){
-                
+        contentView.transform = CGAffineTransform(scaleX: 1, y: -1)
+
+        if dpMaskingViews != nil{
+            if let dpMask = self.dpMaskingViews.first{
                 dpMask.layer.cornerRadius = dpMask.frame.height / 2
                 dpMask.clipsToBounds = true
             }
+            
         }
+        textViewBack.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
+        //textViewBack.layer.borderWidth = 1.5
     }
     
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -44,32 +59,78 @@ class TextMessageCell: UITableViewCell {
         textViewBack.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
     }
     
-    @IBOutlet weak var trailingExpandConstraint: NSLayoutConstraint!
-    @IBOutlet weak var leadingExpandConstraint: NSLayoutConstraint!
-    
-    
     override func layoutSubviews() {
         
-
-        if self.reuseIdentifier == "textmsg"{
-            trailingExpandConstraint.constant = self.frame.width / 7.5
-        }
-        else{
-            leadingExpandConstraint.constant = self.frame.width / 3.75
-        }
         if userImgView != nil{
+
             userImgView.layer.cornerRadius = userImgView.frame.height / 2
             userImgView.clipsToBounds = true
             userImgView.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
             userImgView.layer.borderWidth = userImgView.frame.height / 17.75
         }
-        
-        textViewBack.layer.cornerRadius = 20
-        textViewBack.clipsToBounds = true
-        textViewBack.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
-        textViewBack.layer.borderWidth = 1.5
     }
     
+    func adjustExpansionAndCNForEmoji(){
+        
+        textViewBack.layer.cornerRadius = 0.0
+        textViewBack.clipsToBounds = true
+        if self.reuseIdentifier == "textmsg"{
+            self.textExpansionConstraint.constant = self.frame.width / 5
+        }
+        else{
+            self.textExpansionConstraint.constant = self.frame.width / 3
+           
+        }
+    }
+    
+    func adjustExpansionAndCNForText(){
+        textViewBack.layer.cornerRadius = 20.0
+        textViewBack.clipsToBounds = true
+        if self.reuseIdentifier == "textmsg"{
+            self.textExpansionConstraint.constant = self.frame.width / 7.5
+        }
+        else{
+            self.textExpansionConstraint.constant = self.frame.width / 3.75
+        }
+    }
+    
+    func checkForEmoji(text: String){
+
+        if text.unicodeScalars.contains(where: {$0.properties.isEmoji}){
+            textMsgView.font = UIFont.systemFont(ofSize: 40.0)
+            textViewBack.backgroundColor = UIColor.clear
+           // textViewBack.layer.borderWidth = 0.0
+            textMsgView.textContainer.lineFragmentPadding = 0.0
+            textMsgView.textContainerInset = .zero
+            leftTextConstraint.constant = 0.0
+            rightTextConstraint.constant = 0.0
+            topTextConstraint.constant = 0.0
+            bottomTextConstraint.constant = 0.0
+            self.adjustExpansionAndCNForEmoji()
+        }
+        else{
+            textMsgView.font = UIFont.systemFont(ofSize: 14.0)
+            textViewBack.backgroundColor = UIColor.secondarySystemBackground
+            //textViewBack.layer.borderWidth = 1.5
+            textMsgView.textContainer.lineFragmentPadding = 5.0
+            textMsgView.textContainerInset = UIEdgeInsets(top: 8.0, left: 0.0, bottom: 8.0, right: 0.0)
+            leftTextConstraint.constant = 10.0
+            rightTextConstraint.constant = 10.0
+            topTextConstraint.constant = 5.0
+            bottomTextConstraint.constant = 5.0
+            self.adjustExpansionAndCNForText()
+        }
+    }
+    
+    func adjustTextAlignment(text: String){
+        guard let font = textMsgView.font else{return}
+        if text.numberOfLines(font: font, width: textMsgView.frame.width) == 1.0{
+            textMsgView.textAlignment = .center
+        }
+        else{
+            textMsgView.textAlignment = .left
+        }
+    }
 
     override func setSelected(_ selected: Bool, animated: Bool) {
         super.setSelected(selected, animated: animated)

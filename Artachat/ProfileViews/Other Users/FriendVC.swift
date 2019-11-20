@@ -11,7 +11,7 @@ import FirebaseFirestore
 import FirebaseUI
 
 
-class FriendVC: UITableViewController {
+class FriendVC: UITableViewController, UINavigationControllerDelegate {
 
     var loadedchats = [GroupChat]()
     var isLoading = Bool()
@@ -30,6 +30,7 @@ class FriendVC: UITableViewController {
         
         //tableView.allowsSelection = false
 
+        self.navigationController?.delegate = self
         self.navigationController?.navigationBar.layer.shadowColor = nil
         
         let refresher = BouncingTitleRefreshControl(title: "artachat")
@@ -89,9 +90,11 @@ class FriendVC: UITableViewController {
                     self.friendInfo.fullName.removeAll()
                     self.friendInfo.bio.removeAll()
                     self.friendInfo.notifID.removeAll()
+                    
                     if dpID != self.friendInfo.dpID{
                         self.friendInfo.dpID.removeAll()
                     }
+                    self.setInfo(username: username, fullname: fullName, dpID: dpID, data: data, notifID: notifID, bio: bio)
                     self.header?.setUpInfo(username: username, fullname: fullName, bio: bio, notifID: notifID, dpUID: dpID, data: data, actionBtnTitle: "Follow")
                     
                     self.downloadChats(){
@@ -107,6 +110,30 @@ class FriendVC: UITableViewController {
             if sender.isRefreshing{
                 sender.endRefreshing()
             }
+        }
+    }
+    
+    func setInfo(username: String?, fullname: String?, dpID: String?, data: Data?, notifID: String?, bio: String?){
+        
+        guard let username = username else{return}
+        guard let fullname = fullname else{return}
+        guard let dpID = dpID else{return}
+        guard let data = data else{return}
+        guard let notifID = notifID else{return}
+        guard let bio = bio else{return}
+        
+        self.friendInfo.username = username
+        self.friendInfo.fullName = fullname
+        self.friendInfo.dpID = dpID
+        self.friendInfo.dp = UIImage(data: data)
+        self.friendInfo.bio = bio
+        self.friendInfo.notifID = notifID
+    }
+    
+    
+    func navigationController(_ navigationController: UINavigationController, willShow viewController: UIViewController, animated: Bool) {
+        if let feed = viewController as? FeedVC{
+            feed.selectedUser = self.friendInfo
         }
     }
     

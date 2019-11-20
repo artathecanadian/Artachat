@@ -9,6 +9,7 @@
 import UIKit
 import Firebase
 import SDWebImage
+import FirebaseFirestore
 
 class TextMessage: Equatable{
     
@@ -62,6 +63,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
     var downloader: SDWebImageDownloader? = SDWebImageDownloader.init(config: SDWebImageDownloaderConfig.default)
     var tokens = [String]()
     var cellHeights: [IndexPath: CGFloat] = [:]
+    var allMessages = [[TextMessage]]()
 
     @IBOutlet weak var textViewBack: UIView!
     @IBOutlet weak var textView: UITextView!
@@ -72,6 +74,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
     @IBOutlet var tableView: UITableView!
 
     @IBOutlet weak var sendTextBtn: UIButton!
+    var loadingHeaderView: LoadingHeaderView?
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -86,19 +89,17 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         self.tableView.register(UINib(nibName: "UserPicMessageCell", bundle: nil), forCellReuseIdentifier: "userpicmsg")
         
         self.tableView.register(UINib(nibName: "UserTextMessageCell", bundle: nil), forCellReuseIdentifier: "usertextmsg")
+        
+        self.loadingHeaderView = LoadingHeaderView.init(frame: CGRect(x: 0, y: 0, width: self.view.frame.width, height: 50))
         self.tableView.alpha = 0.0
         
+        tableView.transform = CGAffineTransform(scaleX: 1, y: -1)
+
         NotificationCenter.default.addObserver(self, selector: #selector(appAppeared(_:)), name: UIApplication.didBecomeActiveNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(appDisappeared(_:)), name: UIApplication.didEnterBackgroundNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillShow), name: UIResponder.keyboardWillShowNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillHide), name: UIResponder.keyboardWillHideNotification, object: nil)
 
-        // Uncomment the following line to  preserve selection between presentations
-        // self.clearsSelectionOnViewWillAppear = false
-
-        // Uncomment the following line to display an Edit button in the navigation bar for this view controller.
-        // self.navigationItem.rightBarButtonItem = self.editButtonItem
-        
         self.initialWidth = textView.frame.width
         self.initialHeight = textView.frame.height
         self.textViewDidChange(self.textView)
@@ -106,26 +107,44 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
        
         textViewBack.layer.cornerRadius = textViewBack.frame.height / 2
         textViewBack.clipsToBounds = true
-        
-        self.loadMessages(fromInterval: ""){ hasMore in
-            
-            if hasMore{
-                self.isLoading = false
+        self.loadingHeaderView?.cp.animate()
+        self.tableView.tableFooterView = self.loadingHeaderView
+        self.loadingHeaderView?.cp.isHidden = true
+
+
+        self.isLoadingTexts = true
+        self.load(fromInterval: ""){ query in
+            self.loadMessages(query: query){ hasMore in
+                self.isLoadingTexts = false
+                switch hasMore{
+                case true:
+                    if self.messages.count >= 15{
+                        self.loadingHeaderView?.cp.isHidden = false
+                    }
+                    else{
+                        fallthrough
+                    }
+                default:
+                    self.loadingHeaderView?.cp.isHidden = true
+                }
             }
         }
-        
-        
     }
     
-    var isLoading = false
+    var isLoadingTexts = false
+    var spinner: MapSpinnerView!
     
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         textViewBack.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
-        textViewBack.layer.borderWidth = 1
+        textViewBack.layer.borderWidth = 1.5
         
     }
     
+    override func viewWillDisappear(_ animated: Bool) {
+        print(self.messages.count)
+        
+    }
     
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         textViewBack.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
@@ -136,6 +155,26 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
 
     }
     
+    func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
+        self.scrollViewDidScroll(scrollView)
+    }
+    
+    func scrollViewShouldScrollToTop(_ scrollView: UIScrollView) -> Bool {
+        
+        self.scrollToBottom(animate: true)
+        
+        return false
+    }
+    
+    func scrollToBottom(animate: Bool)  {
+        DispatchQueue.main.async {
+            let point = CGPoint(x: 0, y: self.tableView.contentSize.height + self.tableView.contentInset.bottom - self.tableView.frame.height)
+            if point.y >= 0{
+                self.tableView.setContentOffset(point, animated: animate)
+            }
+        }
+    }
+        
     @objc func appAppeared(_ notification: Notification){
           
         NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillShowNotification, object: nil)
@@ -144,7 +183,8 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillHideNotification, object: nil)
           NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillHide), name: UIResponder.keyboardWillHideNotification, object: nil)
         
-        
+        self.loadingHeaderView?.cp.animate()
+
     }
     
     @objc func appDisappeared(_ notification: Notification){
@@ -161,20 +201,20 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         let date = self.currentDate(asString: true, dateToUse: Date(), toFirestoreFormat: true).0
         
         guard let text = self.textView.text else{return}
-        
+                
         var doc: DocumentReference!
         let message = TextMessage(uid: userInfo.uid, message: text, textID: "", isPic: false, dp: userInfo.dp, fullname: userInfo.fullName, username: userInfo.username, timestamp: date ?? "", dpID: userInfo.dpID, index: self.messages.count - 1, messageImg: nil, aspectRatio: nil, estimatedHeight: nil)
     
-        self.messages.append(message)
+        self.messages.insert(message, at: 0)
+        self.textView.text.removeAll()
+        self.textViewDidChange(self.textView)
         
         self.tableView.performBatchUpdates({
-            self.tableView.insertRows(at: [IndexPath(row: self.messages.count - 1, section: 0)], with: .fade)
+            self.tableView.insertRows(at: [IndexPath(row: 0, section: 0)], with: .top)
         }, completion: { finished in
             if finished{
-                self.textView.text.removeAll()
-                self.textViewDidChange(self.textView)
                 if let index = self.messages.firstIndex(where: {$0.textID == message.textID}){
-                    self.tableView.scrollToRow(at: IndexPath(row: index, section: 0), at: .none, animated: true)
+                    self.tableView.scrollToRow(at: IndexPath(row: index, section: 0), at: .top, animated: true)
 
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                         if let cell = self.tableView.cellForRow(at: IndexPath(row: index, section: 0)){
@@ -184,6 +224,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                                 "Message" : text,
                                 "UID" : userInfo.uid,
                                 "isPic" : false,
+                                "Deleted" : false,
                                 "Cell Height" : cell.frame.height] as [String : Any]
                             
                             doc = Firestore.firestore().collection("Users").document(self.chatInfo.uid).collection("Chats").document(self.chatInfo.chatID).collection("Messages").addDocument(data: data, completion: { error in
@@ -202,6 +243,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                 }
             }
         })
+    
     }
         
     @objc func keyboardWillShow(_ notification: Notification) {
@@ -215,9 +257,9 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                     self.sendTextBtn.alpha = 1.0
                     self.sendTextBtn.isHidden = false
                     self.bottomBar.transform = CGAffineTransform(translationX: 0, y: -(keyboardHeight - bottomPadding))
-                    self.tableView.contentOffset.y += keyboardHeight - bottomPadding
-                    self.tableView.contentInset.bottom = keyboardHeight - bottomPadding
-                    self.tableView.verticalScrollIndicatorInsets.bottom = keyboardHeight - bottomPadding
+                    self.tableView.contentOffset.y -= keyboardHeight - bottomPadding
+                    self.tableView.contentInset.top = keyboardHeight - bottomPadding
+                    self.tableView.verticalScrollIndicatorInsets.top = keyboardHeight - bottomPadding
                 })
             }
         }
@@ -235,31 +277,106 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                     self.sendTextBtn.isEnabled = false
                 }
                 self.bottomBar.transform = CGAffineTransform.identity
-                self.tableView.contentInset.bottom = 0
-                self.tableView.verticalScrollIndicatorInsets.bottom = 0
+                self.tableView.contentInset.top = 0
+                self.tableView.verticalScrollIndicatorInsets.top = 0
             })
         }
     }
     
-    func loadMessages(fromInterval: String, completed: @escaping (Bool) -> ()){
-        
-        if !self.isLoading{
-            self.isLoading = true
-        }
+    func load(fromInterval: String, completed: @escaping (Query) -> ()){
+      
         if downloader == nil{
              downloader = SDWebImageDownloader.init(config: SDWebImageDownloaderConfig.default)
         }
         
         let ref = Firestore.firestore().collection("Users").document(chatInfo.uid).collection("Chats").document(chatInfo.chatID).collection("Messages")
-
+        
         var query: Query!
         
         if fromInterval == ""{
-            query = ref.whereField("Timestamp", isLessThanOrEqualTo: currentDate(asString: true, dateToUse: Date().adding(hours: 1), toFirestoreFormat: true).0 ?? "").order(by: "Timestamp", descending: true).limit(to: 15)
+            query = ref.whereField("Timestamp", isLessThanOrEqualTo: currentDate(asString: true, dateToUse: Date().adding(hours: 1), toFirestoreFormat: true).0 ?? "").whereField("Deleted", isEqualTo: false).order(by: "Timestamp", descending: true).limit(to: 15)
         }
         else{
-            query = ref.whereField("Timestamp", isLessThan: fromInterval).order(by: "Timestamp", descending: true).limit(to: 15)
+            query = ref.whereField("Timestamp", isLessThan: fromInterval).whereField("Deleted", isEqualTo: false).order(by: "Timestamp", descending: true).limit(to: 15)
         }
+        
+        query.getDocuments(completion: { snaps, error in
+            
+            if error != nil{
+                print(error?.localizedDescription ?? "")
+                return
+            }
+            else{
+                if let docs = snaps?.documents{
+                    if docs.isEmpty{
+                        completed(query)
+                        
+                        UIView.animate(withDuration: 0.2, animations: {
+                            self.tableView.alpha = 1.0
+                        })
+                    }
+                    else{
+                        
+                        let m = [TextMessage]()
+                        
+                        for (index, snapInfo) in docs.enumerated(){
+                            let msg = snapInfo["Message"] as? String
+                            guard let uid = snapInfo["UID"] as? String else{continue}
+                            guard let timestamp = snapInfo["Timestamp"] as? String else{continue}
+                            
+                            let isPic = snapInfo["isPic"] as? Bool
+                            let aspectRatio = snapInfo["Aspect Ratio"] as? CGFloat
+                            let estimatedHeight = snapInfo["Cell Height"] as? CGFloat
+                                
+                            if let same = self.messages.first(where: {$0.textID == snapInfo.documentID}){
+                                same.uid = uid
+                                same.isPic = isPic ?? false
+                                same.aspectRatio = aspectRatio
+                                same.timestamp = timestamp
+                                same.message = msg
+                                same.textID = snapInfo.documentID
+                                same.estimatedHeight = estimatedHeight
+                            }
+                            else{
+                                
+                                let message = TextMessage(uid: uid, message: msg, textID: snapInfo.documentID, isPic: isPic ?? false, dp: nil, fullname: nil, username: nil, timestamp: timestamp, dpID: nil, index: nil, messageImg: nil, aspectRatio: aspectRatio, estimatedHeight: estimatedHeight)
+                                
+                                self.messages.append(message)
+                                
+                                self.checkToMoveNameLblUp()
+                                
+                                if !fromInterval.isEmpty{
+                                    self.tableView.performBatchUpdates({
+                                        self.tableView.insertRows(at: [IndexPath(row: self.messages.count - 1, section: 0)], with: .none)
+                                    }, completion: { finished in
+                                        if finished{
+                                            if index == docs.count - 1{
+                                                completed(query)
+                                            }
+                                            else{
+                                                
+                                            }
+                                        }
+                                    })
+                                }
+                            }
+                        }
+                        if fromInterval.isEmpty{
+                            completed(query)
+                            UIView.animate(withDuration: 0.2, animations: {
+                                self.tableView.alpha = 1.0
+                            })
+                            self.tableView.reloadData()
+                            self.tableView.scrollToRow(at: IndexPath(row: 0, section: 0), at: .none, animated: false)
+
+                        }
+                    }
+                }
+            }
+        })
+    }
+    
+    func loadMessages(query: Query, completed: @escaping (Bool) -> ()){
         
         listener = query.addSnapshotListener(includeMetadataChanges: false, listener: { snapshot, error in
             
@@ -268,24 +385,25 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                 completed(true)
             }
             else{
-                if let snaps = snapshot?.documentChanges.reversed(){
+                if let snaps = snapshot?.documentChanges{
                     
                     if snaps.isEmpty{
+                        
                         completed(false)
                     }
                     else{
+                        print(snapshot?.metadata.isFromCache ?? false)
+                        
                         completed(true)
-                        for (index, snap) in snaps.enumerated(){ // LOADED DOCUMENTS FROM \(snapDocuments)
-                            
+                        for snap in snaps{ // LOADED DOCUMENTS FROM \(snapDocuments)
                             if snap.type == .added{
-                                
                                 let snapInfo = snap.document
                                 let msg = snapInfo["Message"] as? String
                                 guard let uid = snapInfo["UID"] as? String else{continue}
                                 guard let timestamp = snapInfo["Timestamp"] as? String else{continue}
                                 
                                 let isPic = snapInfo["isPic"] as? Bool
-                                let aspectRatio = snapInfo["Aspect"] as? CGFloat
+                                let aspectRatio = snapInfo["Aspect Ratio"] as? CGFloat
                                 let estimatedHeight = snapInfo["Cell Height"] as? CGFloat
                                     
                                 if let same = self.messages.first(where: {$0.textID == snapInfo.documentID}){
@@ -297,98 +415,77 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                                     same.textID = snapInfo.documentID
                                     same.estimatedHeight = estimatedHeight
                                     
-                                    guard let sameIndex = same.index else{continue}
-                                    self.tableView.alpha = 1.0
-                                    self.tableView.performBatchUpdates({
-                                        self.tableView.reloadRows(at: [IndexPath(row: sameIndex, section: 0)], with: .none)
-                                    }, completion: nil)
                                 }
                                 else{
-                                    
                                     let message = TextMessage(uid: uid, message: msg, textID: snapInfo.documentID, isPic: isPic ?? false, dp: nil, fullname: nil, username: nil, timestamp: timestamp, dpID: nil, index: nil, messageImg: nil, aspectRatio: aspectRatio, estimatedHeight: estimatedHeight)
-                                    self.messages.insert(message, at: index)
+                                    self.messages.insert(message, at: 0)
                                     
-                                    self.messages.sort(by: {$0.timestamp < $1.timestamp})
-                                    guard let realIndex = self.messages.firstIndex(where: {$0.textID == snapInfo.documentID}) else {
-                                        self.messages.removeAll(where: {$0.textID == snapInfo.documentID})
-                                        continue}
-                                    message.index = realIndex
+                                    self.checkToMoveDpDown()
+                                    
                                     self.tableView.performBatchUpdates({
-                                        self.tableView.insertRows(at: [IndexPath(row: realIndex, section: 0)], with: .automatic)
+                                    self.tableView.insertRows(at: [IndexPath(row: 0, section: 0)], with: .none)
                                     }, completion: { finished in
                                         if finished{
-                                            
-                                            if self.messages.count == snaps.count{
-                                                if realIndex == (self.messages.count) - 1{
-                                                    print(realIndex)
-                                                    self.tableView.scrollToRow(at: IndexPath(row: realIndex, section: 0), at: .bottom, animated: false)
-                                                    DispatchQueue.main.async {
-                                                        UIView.animate(withDuration: 0.1, animations: {
-                                                            self.tableView.alpha = 1.0
-                                                        }, completion: { finished in
-                                                            if finished{
-                                                            }
-                                                        })
-                                                    }
-                                                }
-                                                print("Done!")
+                                            if message.uid == userInfo.uid{
+                                                self.tableView.scrollToRow(at: IndexPath(row: 0, section: 0), at: .top, animated: true)
                                             }
                                             else{
-                                                if message.uid == userInfo.uid{
-                                                    guard let scrollIndex = self.messages.firstIndex(where: {$0.textID == message.textID}) else{return}
-                                                    if scrollIndex == self.messages.count - 1{
-                                                        self.tableView.scrollToRow(at: IndexPath(row: scrollIndex, section: 0), at: .bottom, animated: true)
-                                                    }
+                                                if self.tableView.indexPathsForVisibleRows?.contains(IndexPath(row: 0, section: 0)) ?? false{
+                                                    self.tableView.scrollToRow(at: IndexPath(row: 0, section: 0), at: .top, animated: true)
                                                 }
                                             }
                                         }
                                     })
                                 }
                             }
-                            else if snap.type == .removed{
+                            else if snap.type == .modified{
                                 
-                                if let index = self.messages.firstIndex(where: {$0.textID == snap.document.documentID}){
-                                    self.messages.remove(at: index)
-                                    self.cellHeights.removeValue(forKey: IndexPath(row: index, section: 0))
-                                    self.tableView.performBatchUpdates({
-                                        self.tableView.deleteRows(at: [IndexPath(row: index, section: 0)], with: .none)
-                                    }, completion: nil)
+                                switch snap.document["Deleted"]{
+                                    
+                                case let isDeleted as Bool:
+                                    if isDeleted{
+                                        fallthrough
+                                    }
+                                default:
+                                    if let index = self.messages.firstIndex(where: {$0.textID == snap.document.documentID}){
+                                        self.messages.remove(at: index)
+                                        self.tableView.performBatchUpdates({
+                                            self.tableView.deleteRows(at: [IndexPath(row: index, section: 0)], with: .fade)
+                                        }, completion: nil)
+                                    }
                                 }
                             }
                         }
                     }
+                }
+                else{
+                    
                 }
             }
         })
     }
     
   
-    
-    func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        
-        let actualPosition = scrollView.panGestureRecognizer.translation(in: scrollView.superview)
-        if (actualPosition.y > 0){
-            if tableView.scrolledToTop{
-                 if let last = self.messages.first{
-                    let interval = last.timestamp
-                    if !self.isLoading{
-                 
-                        self.isLoading = true
-                        DispatchQueue.main.async {
-                            self.loadMessages(fromInterval: interval){ hasMore in
-                                if hasMore{
-                                    print("fromScroll")
-                                    self.isLoading = false
-                                }
-                                else{
-                                }
-                            }
-                        }
-                    }
-                }
+    func checkToMoveDpDown(){
+        if let cell = self.tableView.cellForRow(at: IndexPath(row: 0, section: 0)){
+            if let imageView = (cell as? TextMessageCell)?.userImgView ?? (cell as? PicMessageCell)?.userImgView{
+                cell.addUserImage(index: 1, dp: imageView, textMsg: self.messages[1], chatVC: self)
             }
-        }else{
         }
+    }
+    
+    func checkToMoveNameLblUp(){
+        if let cell = self.tableView.cellForRow(at: IndexPath(row: self.messages.count - 2, section: 0)){
+            if let nameLbl = (cell as? TextMessageCell)?.nameLbl ?? (cell as? PicMessageCell)?.nameLbl{
+                cell.addLabel(index: self.messages.count - 2, nameLbl: nameLbl, textMsg: self.messages[self.messages.count - 2], chatVC: self)
+            }
+        }
+    }
+    
+    
+    func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
+        
+        
     }
     
     func scrollViewWillEndDragging(_ scrollView: UIScrollView, withVelocity velocity: CGPoint, targetContentOffset: UnsafeMutablePointer<CGPoint>) {
@@ -396,19 +493,44 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         if scrollView is UITableView{
             
             if(scrollView.contentSize.height > scrollView.bounds.height){
-                if(velocity.y > 0) {
+                if(velocity.y < 0) {
                     print("Hide")
                 } else {
                     print("Unhide")
                     if self.textView.isFirstResponder{
                         self.textView.resignFirstResponder()
                     }
+                    
                 }
             }
         }
     }
     
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        if tableView.contentOffset.y >= (tableView.contentSize.height - tableView.frame.size.height){
+            
+            print("fromScroll")
+            let last = self.messages.last
+            if let interval = last?.timestamp{
+                if !self.isLoadingTexts{
+                    self.isLoadingTexts = true
+                    self.load(fromInterval: interval){ query in
+                        self.loadMessages(query: query){ hasMore in
+                            if hasMore{
+                                self.isLoadingTexts = false
+                            }
+                            else{
+                                self.loadingHeaderView?.cp.isHidden = true
+                                self.tableView.tableFooterView = nil
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
  
+    
      
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         
@@ -427,14 +549,23 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
 
     func numberOfSections(in tableView: UITableView) -> Int {
         // #warning Incomplete implementation, return the number of sections
-        return 1
+        return self.messages.count
     }
+    
+    func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
+        
+        let label = UILabel.init(frame: CGRect(x: 0, y: 0, width: self.view.frame.width, height: 50))
+        label.text = "hey"
+        label.transform = CGAffineTransform(scaleX: 1, y: -1)
+
+        return label
+    }
+
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         // #warning Incomplete implementation, return the number of rows
-        return self.messages.count
+        return 1
     }
-
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         
@@ -492,14 +623,14 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                 if self.bottomBarHeight.constant > self.previousHeight + 30{
                     print("greater")
                     let difference = self.bottomBarHeight.constant - (self.previousHeight - 30)
-                    self.tableView.contentOffset.y += difference
+                    self.tableView.contentOffset.y -= difference
                     
                 }
                     
                 else if self.bottomBarHeight.constant < self.previousHeight + 30{
                     print("less")
                     let difference = (self.previousHeight + 30) - self.bottomBarHeight.constant
-                    self.tableView.contentOffset.y -= difference
+                    self.tableView.contentOffset.y += difference
                 }
             }
             self.previousHeight = self.bottomBarHeight.constant - 30
@@ -518,7 +649,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                     self.bottomBarHeight.constant = 100 + 30 + self.initialHeight
                     let difference = (self.initialHeight + 100) - self.previousHeight
                     print("Difference: \(difference)")
-                    self.tableView.contentOffset.y += difference
+                    self.tableView.contentOffset.y -= difference
                 }
             }
         }
@@ -602,7 +733,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
 extension UIScrollView {
     func scrollsToBottom(animated: Bool) {
         let bottomOffset = CGPoint(x: contentOffset.x,
-        y: contentSize.height - bounds.height + adjustedContentInset.bottom)
+                                   y: contentSize.height - bounds.height + adjustedContentInset.top)
         setContentOffset(bottomOffset, animated: animated)
     }
 }
@@ -613,12 +744,13 @@ extension UIScrollView {
         let topEdge = 0 - contentInset.top
         print("CO: \(contentOffset.y)")
         print("T: \(topEdge + self.bounds.height)")
-        return contentOffset.y <= topEdge + self.bounds.height / 2
+        return contentOffset.y == topEdge
     }
 
     var scrolledToBottom: Bool {
-        let bottomEdge = contentSize.height + contentInset.bottom - bounds.height
+        let bottomEdge = contentSize.height + contentInset.top - bounds.height
         return contentOffset.y >= bottomEdge
     }
 
 }
+

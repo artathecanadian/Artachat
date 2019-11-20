@@ -17,18 +17,24 @@ class PicMessageCell: UITableViewCell {
     
     @IBOutlet weak var textImgView: UIImageView!
     
-    @IBOutlet weak var skeletonView: SkeletonView!
+    @IBOutlet weak var dpSkeletonView: SkeletonView!
+    @IBOutlet weak var nameSkeletonView: SkeletonView!
+
+    @IBOutlet var dpMaskingViews: [UIView]!
+    @IBOutlet var nameMaskingViews: [UIView]!
+
     
-    @IBOutlet var maskingViews: [UIView]!
+    
     let circularProgress = CircularProgress(frame: CGRect(x: 0, y: 0, width: 60, height: 60))
 
     override func awakeFromNib() {
         super.awakeFromNib()
         
         self.selectionStyle = .none
-        if self.maskingViews != nil{
-            if let dpMask = self.maskingViews.first(where: {$0.accessibilityLabel == "Profile Picture Masking View"}){
-                
+        contentView.transform = CGAffineTransform(scaleX: 1, y: -1)
+
+        if self.dpMaskingViews != nil{
+            if let dpMask = self.dpMaskingViews.first{
                 dpMask.layer.cornerRadius = dpMask.frame.height / 2
                 dpMask.clipsToBounds = true
             }
@@ -40,7 +46,7 @@ class PicMessageCell: UITableViewCell {
         
         if !self.textImgView.subviews.contains(circularProgress){
             circularProgress.progressColor = (UIColor(named: "loadingColor") ?? UIColor(red: 0.4235, green: 0.7863, blue: 0.9882, alpha: 1)) /* #e0e0e0 */
-            circularProgress.trackColor = UIColor.label.withAlphaComponent(0.5)
+            circularProgress.trackColor = UIColor.systemFill
             circularProgress.translatesAutoresizingMaskIntoConstraints = false
             self.textImgView.addSubview(circularProgress)
             self.bringSubviewToFront(circularProgress)
@@ -62,7 +68,8 @@ class PicMessageCell: UITableViewCell {
     }
 
     override func layoutSubviews() {
-        
+        super.layoutSubviews()
+
         if userImgView != nil{
             userImgView.layer.cornerRadius = userImgView.frame.height / 2
             userImgView.clipsToBounds = true

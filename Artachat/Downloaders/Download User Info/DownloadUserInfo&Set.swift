@@ -10,6 +10,7 @@ import Foundation
 import UIKit
 import SDWebImage
 import Firebase
+import FirebaseFirestore
 
 extension UITableView{
 
@@ -139,11 +140,11 @@ extension UITableView{
         }
         
         guard let indices = sameIDs?.compactMap({$0.index}) ?? sameMsgIDs?.filter({$0.uid != userInfo.uid}).compactMap({$0.index}) else{return}
+        
         for index in indices{
             
             if let cell = self.cellForRow(at: IndexPath(row: index, section: 0)){
                 
-                cell.removeUserLoadingAnimation()
 
                 switch cell{
                 
@@ -151,18 +152,41 @@ extension UITableView{
                     c.fullName.text = fullname
                     c.username.text = "@" + (username ?? "null")
                     c.userImage.image = UIImage(data: imageToSet)
+                    c.removeUserLoadingAnimation()
+
                     
                 case let c as ChatWithPictureCell:
+                    
                     c.fullName.text = fullname
                     c.username.text = "@" + (username ?? "null")
                     c.userImage.image = UIImage(data: imageToSet)
+                    c.removeUserLoadingAnimation()
+
                 
                 case let c as PicMessageCell:
-                    c.nameLbl.text = fullname ?? username ?? "null"
-                    c.userImgView.image = UIImage(data: imageToSet)
+                    guard let messages = chatVC?.messages
+                        else{continue}
+                    guard messages.indices.contains(index)
+                        else{continue}
+                    let textMsg = messages[index]
+                    guard let chatVC = chatVC
+                        else{continue}
+                    c.addUserImage(index: index, dp: c.userImgView, textMsg: textMsg, chatVC: chatVC)
+                    c.addLabel(index: index, nameLbl: c.nameLbl, textMsg: textMsg, chatVC: chatVC)
+                    cell.removeLabelLoad()
+                    cell.removeDpLoad()
                 case let c as TextMessageCell:
-                    c.nameLbl.text = fullname ?? username ?? "null"
-                    c.userImgView.image = UIImage(data: imageToSet)
+                    guard let messages = chatVC?.messages
+                        else{continue}
+                    guard messages.indices.contains(index)
+                        else{continue}
+                    let textMsg = messages[index]
+                    guard let chatVC = chatVC
+                        else{continue}
+                    c.addUserImage(index: index, dp: c.userImgView, textMsg: textMsg, chatVC: chatVC)
+                    c.addLabel(index: index, nameLbl: c.nameLbl, textMsg: textMsg, chatVC: chatVC)
+                    cell.removeLabelLoad()
+                    cell.removeDpLoad()
                 default:
                     return
                 }
@@ -182,13 +206,27 @@ extension UITableViewCell{
             c.skeletonView.stopAnimating()
             c.skeletonView.layer.mask = nil
         }
-        else if let c = self as? TextMessageCell{
-            c.skeletonView.stopAnimating()
-            c.skeletonView.layer.mask = nil
+    }
+    
+    func removeLabelLoad(){
+        if let c = self as? TextMessageCell{
+            c.nameSkeletonView.stopAnimating()
+            c.nameSkeletonView.layer.mask = nil
         }
         else if let c = self as? PicMessageCell{
-            c.skeletonView.stopAnimating()
-            c.skeletonView.layer.mask = nil
+            c.nameSkeletonView.stopAnimating()
+            c.nameSkeletonView.layer.mask = nil
+        }
+    }
+    func removeDpLoad(){
+        if let c = self as? TextMessageCell{
+            c.dpSkeletonView.stopAnimating()
+            c.dpSkeletonView.layer.mask = nil
+        }
+        else if let c = self as? PicMessageCell{
+            c.dpSkeletonView.stopAnimating()
+            c.dpSkeletonView.layer.mask = nil
         }
     }
 }
+

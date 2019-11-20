@@ -34,6 +34,11 @@ class MapSpinnerView : UIView {
         animate()
     }
     
+    var isAnimating: Bool{
+        
+        return layer.animationKeys() != nil
+    }
+    
     private func setPath() {
         layer.path = UIBezierPath(ovalIn: bounds.insetBy(dx: layer.lineWidth / 2, dy: layer.lineWidth / 2)).cgPath
     }

@@ -13,8 +13,19 @@ class SkeletonView: UIView {
     var startLocations : [NSNumber] = [-1.0,-0.5, 0.0]
     var endLocations : [NSNumber] = [1.0,1.5, 2.0]
     
-    var gradientBackgroundColor : CGColor = UIColor.quaternarySystemFill.cgColor
-    var gradientMovingColor : CGColor = UIColor(named: "loadingColor")?.cgColor ?? UIColor(red: 0.4235, green: 0.7863, blue: 0.9882, alpha: 1).cgColor
+    var gradientBackgroundColor : UIColor = UIColor.quaternarySystemFill
+    var gradientMovingColor : UIColor = UIColor.systemFill
+        
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        
+        gradientLayer.colors?[0] = gradientBackgroundColor.cgColor
+        gradientLayer.colors?[1] = gradientMovingColor.cgColor
+        gradientLayer.colors?[2] = gradientBackgroundColor.cgColor
+
+        
+    }
+        
+        //UIColor(named: "loadingColor")?.cgColor ?? UIColor(red: 0.4235, green: 0.7863, blue: 0.9882, alpha: 1).cgColor
     
     var movingAnimationDuration : CFTimeInterval = 0.8
     var delayBetweenAnimationLoops : CFTimeInterval = 0.8
@@ -27,9 +38,9 @@ class SkeletonView: UIView {
         gradientLayer.startPoint = CGPoint(x: 0.0, y: 1.0)
         gradientLayer.endPoint = CGPoint(x: 1.0, y: 1.0)
         gradientLayer.colors = [
-            gradientBackgroundColor,
-            gradientMovingColor,
-            gradientBackgroundColor
+            gradientBackgroundColor.cgColor,
+            gradientMovingColor.cgColor,
+            gradientBackgroundColor.cgColor
         ]
         gradientLayer.locations = self.startLocations
         self.layer.addSublayer(gradientLayer)
