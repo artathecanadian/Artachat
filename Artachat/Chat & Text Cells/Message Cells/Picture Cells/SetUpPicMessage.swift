@@ -49,7 +49,7 @@ extension UITableView{
         userImgView?.image = nil
         
         if identifier == "picmsg"{
-            self.checkAndDownloadUserInfoForTextMsg(textMsg: textMsg, nameLbl: nameLbl!, dp: userImgView!, messages: chatVC.messages, chatVC: chatVC, cell: cell, index: indexPath.row)
+            self.checkAndDownloadUserInfoForTextMsg(textMsg: textMsg, nameLbl: nameLbl!, dp: userImgView!, messages: chatVC.allMessages, chatVC: chatVC, cell: cell, index: indexPath.row, section: indexPath.section)
         }
         
         self.checkAndDownloadMessageImage(msgInfo: textMsg, chatVC: chatVC, cell: cell, index: indexPath.row)

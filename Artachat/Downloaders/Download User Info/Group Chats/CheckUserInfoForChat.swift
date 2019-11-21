@@ -54,7 +54,7 @@ extension UITableView{
 
                     guard let downloader = feed?.downloader ?? friend?.downloader
                         else{return}
-                    self.beginDownloadingUserInfo(uid: user.uid, downloader: downloader, userVC: nil, feedVC: feed, friendVC: friend, chatVC: nil)
+                    self.beginDownloadingUserInfo(uid: user.uid, downloader: downloader, userVC: nil, feedVC: feed, friendVC: friend, chatVC: nil, section: 0)
                 }
             case .none:
                 break
@@ -82,7 +82,7 @@ extension UITableView{
             picCell?.skeletonView.startAnimating()
             if !userVC.downloadingProfiles.contains(user.uid){
                 userVC.downloadingProfiles.append(user.uid)
-                self.beginDownloadingUserInfo(uid: user.uid, downloader: userVC.downloader, userVC: userVC, feedVC: nil, friendVC: nil, chatVC: nil)
+                self.beginDownloadingUserInfo(uid: user.uid, downloader: userVC.downloader, userVC: userVC, feedVC: nil, friendVC: nil, chatVC: nil, section: 0)
             }
         }
     }

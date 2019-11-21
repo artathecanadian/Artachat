@@ -12,45 +12,51 @@ import UIKit
 extension UITableView{
     
     
-    func checkAndDownloadUserInfoForTextMsg(textMsg: TextMessage, nameLbl: UILabel, dp: UIImageView, messages: [TextMessage], chatVC: ChatVC, cell: UITableViewCell?, index: Int){
+    func checkAndDownloadUserInfoForTextMsg(textMsg: TextMessage, nameLbl: UILabel, dp: UIImageView, messages: [[TextMessage]], chatVC: ChatVC, cell: UITableViewCell?, index: Int, section: Int){
                 
-        cell?.addLabel(index: index, nameLbl: nameLbl, textMsg: textMsg, chatVC: chatVC)
+        cell?.addLabel(section: section, nameLbl: nameLbl, textMsg: textMsg, chatVC: chatVC, cell: cell)
 
-        cell?.addUserImage(index: index, dp: dp, textMsg: textMsg, chatVC: chatVC)
+        cell?.addUserImage(section: section, dp: dp, textMsg: textMsg, chatVC: chatVC)
 
         if textMsg.dp != nil{
             cell?.removeDpLoad()
             cell?.removeLabelLoad()
         }
         else{
-            
-            switch messages.contains(where: {$0.uid == textMsg.uid}){
-            case true:
-                let cachedUserInfo = messages.first(where: {$0.uid == textMsg.uid && $0.username != nil})
-                if let cachedUserImg = cachedUserInfo?.dp{
-                    textMsg.username = cachedUserInfo?.username
-                    textMsg.dp = cachedUserImg
-                    textMsg.fullname = cachedUserInfo?.fullname
-                    textMsg.dpID = cachedUserInfo?.dpID
-                    cell?.addLabel(index: index, nameLbl: nameLbl, textMsg: textMsg, chatVC: chatVC)
-                    cell?.addUserImage(index: index, dp: dp, textMsg: textMsg, chatVC: chatVC)
-                    cell?.removeLabelLoad()
-                    cell?.removeDpLoad()
+            switch messages.firstIndex(where: {$0.contains(where: {$0.uid == textMsg.uid})}){
+                
+            case let m:
+                guard let index = m else{
+                    
+                    fallthrough}
+                if let cachedUserInfo = messages[index].first(where: {$0.uid == textMsg.uid && $0.username != nil}){
+                    if let cachedUserImg = cachedUserInfo.dp{
+                        textMsg.username = cachedUserInfo.username
+                        textMsg.dp = cachedUserImg
+                        textMsg.fullname = cachedUserInfo.fullname
+                        textMsg.dpID = cachedUserInfo.dpID
+                        cell?.addLabel(section: section, nameLbl: nameLbl, textMsg: textMsg, chatVC: chatVC, cell: cell)
+                        cell?.addUserImage(section: section, dp: dp, textMsg: textMsg, chatVC: chatVC)
+                        cell?.removeLabelLoad()
+                        cell?.removeDpLoad()
+                    }
+                    else{
+                        fallthrough
+                    }
                 }
                 else{
                     fallthrough
                 }
-            case false:
-                
-                cell?.addLabelAnimations(messages: chatVC.messages, index: index, uid: textMsg.uid)
-                cell?.addPicAnimations(messages: chatVC.messages, index: index, uid: textMsg.uid)
+            default:
+                cell?.addLabelAnimations(allMessages: chatVC.allMessages, index: index, section: section, uid: textMsg.uid)
+                cell?.addPicAnimations(allMessages: chatVC.allMessages, index: index, section: section, uid: textMsg.uid)
 
                 
                 if !(chatVC.downloadingProfiles.contains(textMsg.uid)){
                     chatVC.downloadingProfiles.append(textMsg.uid)
                     guard let downloader = chatVC.downloader
                         else{return}
-                    self.beginDownloadingUserInfo(uid: textMsg.uid, downloader: downloader, userVC: nil, feedVC: nil, friendVC: nil, chatVC: chatVC)
+                    self.beginDownloadingUserInfo(uid: textMsg.uid, downloader: downloader, userVC: nil, feedVC: nil, friendVC: nil, chatVC: chatVC, section: section)
                 }
             }
         }
@@ -59,9 +65,9 @@ extension UITableView{
 
 extension UITableViewCell{
     
-    func addPicAnimations(messages: [TextMessage], index: Int, uid: String){
+    func addPicAnimations(allMessages: [[TextMessage]], index: Int, section: Int, uid: String){
         if index != 0{
-            if messages[index - 1].uid != uid{
+            if allMessages[section][index - 1].uid != uid{
                 //((self as? TextMessageCell)?.dpSkeletonView)
                 (((self as? TextMessageCell)?.dpSkeletonView) ?? ((self as? PicMessageCell)?.dpSkeletonView))?.startAnimating()
             }
@@ -74,9 +80,9 @@ extension UITableViewCell{
         }
     }
     
-    func addLabelAnimations(messages: [TextMessage], index: Int, uid: String){
-        if index != messages.count - 1{
-            if messages[index + 1].uid != uid{
+    func addLabelAnimations(allMessages: [[TextMessage]], index: Int, section: Int, uid: String){
+            if index != allMessages[section].count - 1{
+                if allMessages[section][index + 1].uid != uid{
                 
                 (((self as? TextMessageCell)?.nameSkeletonView) ?? ((self as? PicMessageCell)?.nameSkeletonView))?.startAnimating()
             }
@@ -87,34 +93,59 @@ extension UITableViewCell{
         else{
             (((self as? TextMessageCell)?.nameSkeletonView) ?? ((self as? PicMessageCell)?.nameSkeletonView))?.startAnimating()
         }
+    
     }
 
-    func addUserImage(index: Int, dp: UIImageView, textMsg: TextMessage, chatVC: ChatVC){
+    func addUserImage(section: Int, dp: UIImageView, textMsg: TextMessage, chatVC: ChatVC){
         
-        if index != 0{
-            if chatVC.messages[index - 1].uid != textMsg.uid{
-                dp.isHidden = false
-                dp.image = textMsg.dp
+        if let index = chatVC.allMessages[section].firstIndex(where: {$0.textID == textMsg.textID}){
+
+            if index != 0{
+                if chatVC.allMessages[section][index - 1].uid != textMsg.uid{
+                    dp.isHidden = false
+                    dp.image = textMsg.dp
+                }
+                else{
+                    dp.isHidden = true
+                }
             }
             else{
-                dp.isHidden = true
+                dp.image = textMsg.dp
+                dp.isHidden = false
             }
-        }
-        else{
-            dp.image = textMsg.dp
-            dp.isHidden = false
         }
     }
     
-    func addLabel(index: Int, nameLbl: UILabel, textMsg: TextMessage, chatVC: ChatVC){
+    func addLabel(section: Int, nameLbl: UILabel, textMsg: TextMessage, chatVC: ChatVC, cell: UITableViewCell?){
         
         let height = nameLbl.constraints.first(where: {$0.identifier == "Name Height"})
 
-        if index != chatVC.messages.count - 1{
-            if chatVC.messages[index + 1].uid != textMsg.uid{
+        if let index = chatVC.allMessages[section].firstIndex(where: {$0.textID == textMsg.textID}){
+            if index != chatVC.allMessages[section].count - 1{
+                if chatVC.allMessages[section][index + 1].uid != textMsg.uid{
+                    nameLbl.isHidden = false
+                    height?.constant = 20
+                    
+                    if textMsg.fullname != nil{
+                        nameLbl.text = textMsg.fullname
+                    }
+                    else if textMsg.username != nil{
+                        nameLbl.text = textMsg.username
+                    }
+                    else{
+                        //nameLbl.text = "null"
+                    }
+                }
+                else{
+                    nameLbl.isHidden = true
+                    height?.constant = 0
+                }
+            
+            }
+            else{
                 nameLbl.isHidden = false
                 height?.constant = 20
-                
+
                 if textMsg.fullname != nil{
                     nameLbl.text = textMsg.fullname
                 }
@@ -122,28 +153,11 @@ extension UITableViewCell{
                     nameLbl.text = textMsg.username
                 }
                 else{
-                    //nameLbl.text = "null"
+                    //nameLbl.text =
                 }
             }
-            else{
-                nameLbl.isHidden = true
-                height?.constant = 0
-            }
         }
-        else{
-            nameLbl.isHidden = false
-            height?.constant = 20
-
-            if textMsg.fullname != nil{
-                nameLbl.text = textMsg.fullname
-            }
-            else if textMsg.username != nil{
-                nameLbl.text = textMsg.username
-            }
-            else{
-                //nameLbl.text =
-            }
-        }
+        cell?.setNeedsLayout()
     }
 }
 

@@ -76,7 +76,7 @@ class PicMessageCell: UITableViewCell {
             userImgView.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
             userImgView.layer.borderWidth = userImgView.frame.height / 17.75
         }
-               
+        
         textImgView.layer.cornerRadius = 20
         textImgView.clipsToBounds = true
         textImgView.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor

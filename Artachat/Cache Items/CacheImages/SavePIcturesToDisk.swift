@@ -35,6 +35,8 @@ extension Data{
 
 extension String{
     
+    
+    
     func determineFolder() -> URL?{
         
         var  folder = String()

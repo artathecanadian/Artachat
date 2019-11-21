@@ -31,6 +31,7 @@ class TextMessageCell: UITableViewCell {
     @IBOutlet var nameMaskingViews: [UIView]!
     @IBOutlet var dpMaskingViews: [UIView]!
 
+    var originalTextViewBackgroundColor: UIColor!
     
     override func awakeFromNib() {
         super.awakeFromNib()
@@ -38,6 +39,7 @@ class TextMessageCell: UITableViewCell {
         
         self.selectionStyle = .none
         print(self.frame.width)
+        self.originalTextViewBackgroundColor = self.textViewBack.backgroundColor
         contentView.transform = CGAffineTransform(scaleX: 1, y: -1)
 
         if dpMaskingViews != nil{
@@ -83,11 +85,13 @@ class TextMessageCell: UITableViewCell {
         }
     }
     
+    //diff 45
+
     func adjustExpansionAndCNForText(){
         textViewBack.layer.cornerRadius = 20.0
         textViewBack.clipsToBounds = true
         if self.reuseIdentifier == "textmsg"{
-            self.textExpansionConstraint.constant = self.frame.width / 7.5
+            self.textExpansionConstraint.constant = self.frame.width / (375 / 55)
         }
         else{
             self.textExpansionConstraint.constant = self.frame.width / 3.75
@@ -96,10 +100,10 @@ class TextMessageCell: UITableViewCell {
     
     func checkForEmoji(text: String){
 
-        if text.unicodeScalars.contains(where: {$0.properties.isEmoji}){
+        if text.containsOnlyEmoji{
             textMsgView.font = UIFont.systemFont(ofSize: 40.0)
-            textViewBack.backgroundColor = UIColor.clear
            // textViewBack.layer.borderWidth = 0.0
+            self.textViewBack.backgroundColor = UIColor.clear
             textMsgView.textContainer.lineFragmentPadding = 0.0
             textMsgView.textContainerInset = .zero
             leftTextConstraint.constant = 0.0
@@ -110,7 +114,7 @@ class TextMessageCell: UITableViewCell {
         }
         else{
             textMsgView.font = UIFont.systemFont(ofSize: 14.0)
-            textViewBack.backgroundColor = UIColor.secondarySystemBackground
+            self.textViewBack.backgroundColor = self.originalTextViewBackgroundColor
             //textViewBack.layer.borderWidth = 1.5
             textMsgView.textContainer.lineFragmentPadding = 5.0
             textMsgView.textContainerInset = UIEdgeInsets(top: 8.0, left: 0.0, bottom: 8.0, right: 0.0)
@@ -138,4 +142,29 @@ class TextMessageCell: UITableViewCell {
         // Configure the view for the selected state
     }
     
+}
+
+extension Character {
+    
+    var isSimpleEmoji: Bool {
+        guard let firstProperties = unicodeScalars.first?.properties else {
+            return false
+        }
+        return unicodeScalars.count == 1 &&
+            (firstProperties.isEmojiPresentation ||
+                firstProperties.generalCategory == .otherSymbol)
+    }
+    var isCombinedIntoEmoji: Bool {
+        return unicodeScalars.count > 1 &&
+            unicodeScalars.contains { $0.properties.isJoinControl || $0.properties.isVariationSelector }
+    }
+    var isEmoji: Bool {
+        return isSimpleEmoji || isCombinedIntoEmoji
+    }
+}
+
+extension String {
+    var containsOnlyEmoji: Bool {
+        return !isEmpty && !contains { !$0.isEmoji }
+    }
 }

@@ -171,7 +171,9 @@ class UserVC: UITableViewController {
     }
 
     override func viewWillAppear(_ animated: Bool) {
-        
+        if downloader == nil{
+            downloader = SDWebImageDownloader.init(config: SDWebImageDownloaderConfig.default)
+        }
     }
     
    

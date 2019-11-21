@@ -561,7 +561,6 @@
 			isa = PBXGroup;
 			children = (
 				AA8FB743237CFFC800180991 /* ChatVC.swift */,
-				AA86F04323835479004BE5D3 /* LoadingHeaderView.swift */,
 			);
 			path = ChatView;
 			sourceTree = "<group>";
@@ -620,6 +619,7 @@
 				CEC2937F23617D1700AFEB94 /* UIViewMasking.swift */,
 				CE40D7422367EC3D00D9ECF6 /* MapSpinnerView.swift */,
 				CE40D74F2369BD9000D9ECF6 /* BouncingTitleRefreshControl.swift */,
+				AA86F04323835479004BE5D3 /* LoadingHeaderView.swift */,
 			);
 			path = LoadingIndicators;
 			sourceTree = "<group>";

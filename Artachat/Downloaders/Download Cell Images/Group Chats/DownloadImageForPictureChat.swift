@@ -16,25 +16,24 @@ extension UITableView{
     func checkAndDownloadChatImage(user: GroupChat, chatImg: UIImageView, vc: UIViewController, picID: String, cell: ChatWithPictureCell?, index: Int, type: String){
         
         guard var tokens = (vc as? FeedVC)?.tokens ?? (vc as? UserVC)?.tokens ?? (vc as? FriendVC)?.tokens
-            else {return}
+            else {
+                
+                return}
         guard let downloader = (vc as? FeedVC)?.downloader ?? (vc as? UserVC)?.downloader ?? (vc as? FriendVC)?.downloader
-            else {return}
-        guard let circularProgress = cell?.circularProgress
-        else {return}
+            else {
+                
+                return}
+        let circularProgress = cell?.circularProgress
 
         if let img = user.imageData{
-            circularProgress.removeFromSuperview()
-            if chatImg.image != UIImage(data: img){
-                chatImg.image = UIImage(data: img)
-            }
-            else{
-                return
-            }
+            circularProgress?.removeFromSuperview()
+            chatImg.image = UIImage(data: img)
         }
         else{
             cell?.setUpCircularProgress()
             if !tokens.contains(where: {$0 == picID}){
                 tokens.append(picID)
+                
                 self.downloadChatImage(picturechat: cell, followingUID: user.uid, picID: picID, chatImgView: chatImg, index: index, downloader: downloader, feedVC: vc as? FeedVC, friendVC: vc as? FriendVC, userVC: vc as? UserVC, type: type){
                     tokens.removeAll(where: {$0 == picID})
                 }
@@ -72,10 +71,10 @@ extension UITableView{
                         }
                         else{
                             if let imgData = data{
+                                completed()
                                 guard let chats = feedVC?.loadedchats ?? userVC?.loadedchats ?? friendVC?.loadedchats else{return}
                                 if let index = chats.firstIndex(where: {$0.chatID == picID}){
                                     if chats.indices.contains(index){
-                                        completed()
                                         chats[index].imageData = imgData
                                         imgData.checkDirectory(picID, type: type){
                                             if let cell = self.cellForRow(at: IndexPath(row: index, section: 0)) as? ChatWithPictureCell{

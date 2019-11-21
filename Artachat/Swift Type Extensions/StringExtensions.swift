@@ -95,5 +95,34 @@ extension String {
         
         return self.substring(from: start, to: to)
     }
+    
+    func getDayOfWeek(_ today:String) -> String? {
+        let formatter  = DateFormatter()
+        formatter.dateFormat = "YYYY-MM-dd, a hh:mm:ss"
+        formatter.timeZone = TimeZone(abbreviation: "UTC")
+            
+        guard let todayDate = formatter.date(from: today) else {
+            return nil }
+        
+        
+        formatter.dateStyle = .short
+        formatter.timeZone = TimeZone.current
+        
+        let l = formatter.string(from: todayDate)
+        
+        return l
+    }
+    
+    func getDateFromString(timezone: TimeZone) -> Date?{
+        
+        let formatter  = DateFormatter()
+        formatter.dateFormat = "YYYY-MM-dd"
+        formatter.timeZone = timezone
+            
+        guard let todayDate = formatter.date(from: self) else {return nil}
+        
+        return todayDate
+    }
 }
+
 

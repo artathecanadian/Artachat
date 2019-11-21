@@ -763,7 +763,7 @@ extension UIViewController{
     
     func loadUserInfo(){
         
-        UserDefaults.standard.set("vK39Da3RIGVGsgBgpdkj0CWdtdW2", forKey: "UID")
+        //UserDefaults.standard.set("vK39Da3RIGVGsgBgpdkj0CWdtdW2", forKey: "UID")
         //UserDefaults.standard.set("tl1oOs1NXdeHsium7ZygweBc7YO2", forKey: "UID")
 
         let uid = UserDefaults.standard.string(forKey: "UID")!

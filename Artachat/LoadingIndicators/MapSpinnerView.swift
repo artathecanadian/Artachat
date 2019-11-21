@@ -36,7 +36,7 @@ class MapSpinnerView : UIView {
     
     var isAnimating: Bool{
         
-        return layer.animationKeys() != nil
+        return !(layer.animationKeys()?.isEmpty ?? true)
     }
     
     private func setPath() {

@@ -9,7 +9,7 @@ import UIKit
 
 class LoadingHeaderView: UIView {
 
-    let cp = MapSpinnerView(frame: CGRect(x: 0, y: 0, width: 40, height: 40))
+    var cp: MapSpinnerView! = MapSpinnerView(frame: CGRect(x: 0, y: 0, width: 40, height: 40))
     
     override func awakeFromNib() {
         super.awakeFromNib()

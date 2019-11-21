@@ -243,7 +243,6 @@ class FriendVC: UITableViewController, UINavigationControllerDelegate {
 
     
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        
         return self.loadedchats.count
     }
        
@@ -310,6 +309,11 @@ class FriendVC: UITableViewController, UINavigationControllerDelegate {
         }
     }
     
+    override func viewWillAppear(_ animated: Bool) {
+        if self.downloader == nil{
+            self.downloader = SDWebImageDownloader.init(config: SDWebImageDownloaderConfig.default)
+        }
+    }
 
 
     override func viewDidDisappear(_ animated: Bool) {

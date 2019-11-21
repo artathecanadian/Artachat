@@ -40,7 +40,7 @@
                                 <nil key="highlightedColor"/>
                             </label>
                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="night.png" adjustsImageSizeForAccessibilityContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="lLA-pB-Y4C">
-                                <rect key="frame" x="55" y="25" width="159" height="159"/>
+                                <rect key="frame" x="55" y="25" width="154" height="154"/>
                                 <color key="backgroundColor" systemColor="secondarySystemBackgroundColor" red="0.94901960780000005" green="0.94901960780000005" blue="0.96862745100000003" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                 <constraints>
                                     <constraint firstAttribute="height" secondItem="lLA-pB-Y4C" secondAttribute="width" multiplier="1:1" id="3Y3-xT-mQe"/>
@@ -72,7 +72,7 @@
                                 <rect key="frame" x="70" y="5" width="194" height="20"/>
                                 <subviews>
                                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="fh9-mn-Uri" userLabel="Name Label Masking View">
-                                        <rect key="frame" x="0.0" y="5" width="50" height="5"/>
+                                        <rect key="frame" x="0.0" y="7.5" width="50" height="5"/>
                                         <accessibility key="accessibilityConfiguration" label="Name Label Masking View"/>
                                         <constraints>
                                             <constraint firstAttribute="width" constant="50" id="MUR-Ii-hNh"/>
@@ -82,7 +82,7 @@
                                 </subviews>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="20" id="5F7-Jl-MsS"/>
-                                    <constraint firstItem="fh9-mn-Uri" firstAttribute="top" secondItem="Ydf-HO-aex" secondAttribute="top" constant="5" id="7bd-pj-QM5"/>
+                                    <constraint firstItem="fh9-mn-Uri" firstAttribute="top" secondItem="Ydf-HO-aex" secondAttribute="top" constant="7.5" id="7bd-pj-QM5"/>
                                     <constraint firstItem="fh9-mn-Uri" firstAttribute="leading" secondItem="Ydf-HO-aex" secondAttribute="leading" id="RH4-H0-Iwm"/>
                                 </constraints>
                             </view>
@@ -93,7 +93,7 @@
                             <constraint firstItem="Ydf-HO-aex" firstAttribute="top" secondItem="Gtj-GE-Q77" secondAttribute="top" constant="5" id="FE3-zj-XSX"/>
                             <constraint firstAttribute="bottom" secondItem="C6V-kc-z0o" secondAttribute="bottom" id="Kyu-tz-PWc"/>
                             <constraint firstItem="1BO-U1-piv" firstAttribute="top" secondItem="Gtj-GE-Q77" secondAttribute="top" constant="5" id="QpU-3F-QsI"/>
-                            <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="lLA-pB-Y4C" secondAttribute="trailing" constant="50" id="QyA-OP-cbn"/>
+                            <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="lLA-pB-Y4C" secondAttribute="trailing" constant="55" id="QyA-OP-cbn"/>
                             <constraint firstItem="lLA-pB-Y4C" firstAttribute="top" secondItem="1BO-U1-piv" secondAttribute="bottom" id="Sp4-Lb-dFl"/>
                             <constraint firstAttribute="trailing" secondItem="lLA-pB-Y4C" secondAttribute="trailing" priority="999" constant="50" id="TVu-wE-1qb"/>
                             <constraint firstItem="4kH-oq-6Ae" firstAttribute="leading" secondItem="Gtj-GE-Q77" secondAttribute="leading" constant="10" id="Ylu-bo-Yej"/>

@@ -30,6 +30,8 @@ extension UITableView{
     }
 
     func setTimeDifference(user: GroupChat, timeToUse: String?, type: String, vc: UIViewController) -> String{
+        
+        
         switch type{
         case "active":
             switch user.activeTimeDiff{

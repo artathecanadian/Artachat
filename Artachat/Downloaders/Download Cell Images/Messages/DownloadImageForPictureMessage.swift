@@ -81,14 +81,18 @@ extension UITableView{
                         }
                         else{
                             if image != nil{
-                                let messages = chatVC.messages
-                                if let index = messages.firstIndex(where: {$0.textID == picID}){
-                                    if messages.indices.contains(index){
-                                        completed()
-                                        messages[index].messageImg = image
-                                        if let cell = self.cellForRow(at: IndexPath(row: index, section: 0)) as? PicMessageCell{
-                                            cell.textImgView.image = image
-                                            cell.circularProgress.removeFromSuperview()
+                                completed()
+                                let messages = chatVC.allMessages
+                                if let section = messages.firstIndex(where: {$0.contains(where: {$0.textID == picID})}){
+                                    if let index = messages[section].firstIndex(where: {$0.textID == picID}){
+                                        if messages.indices.contains(section){
+                                            if messages[section].indices.contains(index){
+                                                messages[section][index].messageImg = image
+                                                if let cell = self.cellForRow(at: IndexPath(row: index, section: section)) as? PicMessageCell{
+                                                    cell.textImgView.image = image
+                                                    cell.circularProgress.removeFromSuperview()
+                                                }
+                                            }
                                         }
                                     }
                                 }

@@ -48,7 +48,7 @@ extension UITableView{
         }
         
         if identifier == "textmsg"{
-            self.checkAndDownloadUserInfoForTextMsg(textMsg: textMsg, nameLbl: nameLbl!, dp: userImgView!, messages: chatVC.messages, chatVC: chatVC, cell: cell, index: indexPath.row)
+            self.checkAndDownloadUserInfoForTextMsg(textMsg: textMsg, nameLbl: nameLbl!, dp: userImgView!, messages: chatVC.allMessages, chatVC: chatVC, cell: cell, index: indexPath.row, section: indexPath.section)
         }
         
         guard let message = textMsg.message else{return cell!}
