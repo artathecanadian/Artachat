@@ -106,11 +106,6 @@ class FriendVC: UITableViewController, UINavigationControllerDelegate {
                 })
             }
         }
-        else{
-            if sender.isRefreshing{
-                sender.endRefreshing()
-            }
-        }
     }
     
     func setInfo(username: String?, fullname: String?, dpID: String?, data: Data?, notifID: String?, bio: String?){
@@ -294,7 +289,10 @@ class FriendVC: UITableViewController, UINavigationControllerDelegate {
                     if !self.isLoading{
                         self.isLoading = true
                         self.getChats(fromInterval: interval){_,_ in
-                             self.isLoading = false
+                            self.isLoading = false
+                            if self.refreshControl?.isRefreshing ?? true{
+                                self.refreshControl?.endRefreshing()
+                            }
                         }
                     }
                 }

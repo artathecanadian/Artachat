@@ -415,16 +415,11 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
                 self.downloadChats(){
                     self.isLoading = false
-                    if sender.isRefreshing{
-                        sender.endRefreshing()
-                    }
+                    sender.endRefreshing()
                 }
             }
         }
         else{
-            if sender.isRefreshing{
-                sender.endRefreshing()
-            }
         }
     }
     
@@ -498,9 +493,6 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         //self.tableView.refreshControl = refresher
         self.tableView.addSubview(refresher)
 
-        //backgroundView.addSubview(spinner)
-        //spinner.animate()
-        
         let image = userInfo.dp
         
         self.setupUI(image: image!)
@@ -572,6 +564,9 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
                         self.isLoading = true
                         self.getChats(fromInterval: interval){_,_ in
                              self.isLoading = false
+                            if self.refreshControl?.isRefreshing ?? true{
+                                self.refreshControl?.endRefreshing()
+                            }
                         }
                     }
                 }

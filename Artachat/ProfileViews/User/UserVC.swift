@@ -87,11 +87,6 @@ class UserVC: UITableViewController {
                 })
             }
         }
-        else{
-            if sender.isRefreshing{
-                sender.endRefreshing()
-            }
-        }
     }
     
     func downloadChats(completed: @escaping DownloadComplete){
@@ -191,6 +186,9 @@ class UserVC: UITableViewController {
                         self.isLoading = true
                         self.getChats(fromInterval: interval){_,_ in
                              self.isLoading = false
+                            if self.refreshControl?.isRefreshing ?? true{
+                                self.refreshControl?.endRefreshing()
+                            }
                         }
                     }
                 }
