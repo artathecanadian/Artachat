@@ -600,10 +600,10 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         //REMOVE LATER
         
         if fromInterval == ""{
-            query = Firestore.firestore().collectionGroup("Chats").whereField("UID", in: myFollowing).whereField("Timestamp", isLessThanOrEqualTo: searchDate).limit(to: 1).order(by: "Timestamp", descending: true)
+            query = Firestore.firestore().collectionGroup("Chats").whereField("UID", in: myFollowing).whereField("Timestamp", isLessThanOrEqualTo: searchDate).limit(to: 8).order(by: "Timestamp", descending: true)
         }
         else{
-            query = Firestore.firestore().collectionGroup("Chats").whereField("UID", in: myFollowing).whereField("Timestamp", isLessThan: fromInterval).limit(to: 1).order(by: "Timestamp", descending: true)
+            query = Firestore.firestore().collectionGroup("Chats").whereField("UID", in: myFollowing).whereField("Timestamp", isLessThan: fromInterval).limit(to: 8).order(by: "Timestamp", descending: true)
         }
         
         query.getDocuments(completion: { (snapDocuments, err) in
