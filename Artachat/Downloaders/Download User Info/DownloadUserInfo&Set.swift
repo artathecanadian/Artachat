@@ -126,7 +126,7 @@ extension UITableView{
                 //feedVC?.removeFile(withName: "CachedFeedChats")
                 loadedChats.saveAllObjects(type: "FeedChats", name: "Chats")
             }
-            self.setForChat(sameIDs: sameIDs, fullname: fullname, username: username, imageToSet: imageToSet)
+            self.setForChat(uid: uid, fullname: fullname, username: username, imageToSet: imageToSet, userVC: userVC, friendVC: friendVC, feedVC: feedVC)
         }
         
         NotAllUserCellInfoLoaded:
@@ -138,11 +138,11 @@ extension UITableView{
                 //userVC?.removeFile(withName: "Chats")
                 loadedChats.saveAllObjects(type: "Chats", name: "Chats")
             }
-            self.setForChat(sameIDs: sameIDs, fullname: fullname, username: username, imageToSet: imageToSet)
+            self.setForChat(uid: uid, fullname: fullname, username: username, imageToSet: imageToSet, userVC: userVC, friendVC: friendVC, feedVC: feedVC)
         }
         
         if friendVC != nil{
-            self.setForChat(sameIDs: sameIDs, fullname: fullname, username: username, imageToSet: imageToSet)
+            self.setForChat(uid: uid, fullname: fullname, username: username, imageToSet: imageToSet, userVC: userVC, friendVC: friendVC, feedVC: feedVC)
         }
         
         if chatVC != nil{
@@ -150,30 +150,33 @@ extension UITableView{
         }
     }
     
-    func setForChat(sameIDs: [GroupChat]?, fullname: String?, username: String?, imageToSet: Data){
+    func setForChat(uid: String, fullname: String?, username: String?, imageToSet: Data, userVC: UserVC?, friendVC: FriendVC?, feedVC: FeedVC?){
         
-        if let indices = self.indexPathsForVisibleRows{
+        if let chats = userVC?.loadedchats ?? friendVC?.loadedchats ?? feedVC?.loadedchats{
             
-            for index in indices{
-                
-                if let cell = self.cellForRow(at: index){
+            if let indices = self.indexPathsForVisibleRows{
+                for index in indices{
+                    if chats[index.row].uid == uid{
+                        if let cell = self.cellForRow(at: index){
 
-                    switch cell{
-                    
-                    case let c as ChatWithTextCell:
-                        c.fullName.text = fullname
-                        c.username.text = "@" + (username ?? "null")
-                        c.userImage.image = UIImage(data: imageToSet)
-                        c.removeUserLoadingAnimation()
+                            switch cell{
+                            
+                            case let c as ChatWithTextCell:
+                                c.fullName.text = fullname
+                                c.username.text = "@" + (username ?? "null")
+                                c.userImage.image = UIImage(data: imageToSet)
+                                c.removeUserLoadingAnimation()
 
-                    case let c as ChatWithPictureCell:
-                        
-                        c.fullName.text = fullname
-                        c.username.text = "@" + (username ?? "null")
-                        c.userImage.image = UIImage(data: imageToSet)
-                        c.removeUserLoadingAnimation()
-                    default:
-                        continue
+                            case let c as ChatWithPictureCell:
+                                
+                                c.fullName.text = fullname
+                                c.username.text = "@" + (username ?? "null")
+                                c.userImage.image = UIImage(data: imageToSet)
+                                c.removeUserLoadingAnimation()
+                            default:
+                                continue
+                            }
+                        }
                     }
                 }
             }
@@ -186,7 +189,7 @@ extension UITableView{
         
         if let indexes = self.indexPathsForVisibleRows{
             for index in indexes{
-                if chatVC?.allMessages[index.section].contains(where: {$0.uid == uid}) ?? false{
+                if chatVC?.allMessages[index.section][index.row].uid == uid{
                     if let cell = self.cellForRow(at: index){
                         switch cell{
                         

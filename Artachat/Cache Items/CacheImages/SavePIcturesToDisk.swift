@@ -27,6 +27,8 @@ extension Data{
             try self.write(to: imageURL)
             return true
         } catch {
+            print(error)
+            
             return false
         }
     }
@@ -60,7 +62,9 @@ extension String{
         }
         let paths = NSSearchPathForDirectoriesInDomains(.documentDirectory, .userDomainMask, true)
         guard let documentsDirectory = paths.first
-            else {return nil}
+            else {
+                
+                return nil}
         let docURL = URL(fileURLWithPath: documentsDirectory)
         let dataPath = docURL.appendingPathComponent(folder)
         if !FileManager.default.fileExists(atPath: dataPath.relativePath) {

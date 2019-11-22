@@ -213,18 +213,20 @@ class FriendVC: UITableViewController, UINavigationControllerDelegate {
                             let activeTime = snap["Active"] as? String
                             let uid = snap["UID"] as! String
                             let caption = snap["Caption"] as? String
+                            let imageHeight = snap["Image Height"] as? CGFloat
+                            let imageWidth = snap["Image Width"] as? CGFloat
                             
                             switch caption{
                                 
                             case .some:
                                 if isPic == false{
-                                    self.loadedchats.append(GroupChat(uid: uid, isPic: false, picID: nil, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil, timestampDiff: nil, fromCache: false))
+                                    self.loadedchats.append(GroupChat(uid: uid, isPic: false, picID: nil, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil, timestampDiff: nil, fromCache: false, imageHeight: imageHeight))
                                 }
                                 else{
                                    fallthrough
                                 }
                             case .none:
-                                self.loadedchats.append(GroupChat(uid: self.friendInfo.uid, isPic: true, picID: snap.documentID, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil,  timestampDiff: nil, fromCache: false))
+                                self.loadedchats.append(GroupChat(uid: self.friendInfo.uid, isPic: true, picID: snap.documentID, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil,  timestampDiff: nil, fromCache: false, imageHeight: imageHeight))
                             }
                             self.tableView.performBatchUpdates({
                                 self.tableView.insertRows(at: [IndexPath(row: self.loadedchats.count - 1, section: 0)], with: .automatic)
@@ -256,7 +258,8 @@ class FriendVC: UITableViewController, UINavigationControllerDelegate {
     }
     
     override func tableView(_ tableView: UITableView, estimatedHeightForRowAt indexPath: IndexPath) -> CGFloat {
-        return cellHeights[indexPath] ?? 70.0
+        return self.view.frame.height
+
     }
     
 

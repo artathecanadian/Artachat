@@ -45,8 +45,11 @@ class GroupChat: Codable, Equatable{
     var activeTimeDiff: String! = nil
     var timestampDiff: String! = nil
     var fromCache = Bool()
+    var imageHeight: CGFloat?
+    var isPortrait: Bool?
+
     
-    init(uid: String, isPic: Bool, picID: String?, chatCaption: String?, fullName: String?, username: String?, imageData: Data?, userImage: Data?, chatID: String, userImageID: String?, timestamp: String!, isActive: Bool!, index: Int!, activeTime: String!, activeTimeDiff: String!, timestampDiff: String!, fromCache: Bool) {
+    init(uid: String, isPic: Bool, picID: String?, chatCaption: String?, fullName: String?, username: String?, imageData: Data?, userImage: Data?, chatID: String, userImageID: String?, timestamp: String!, isActive: Bool!, index: Int!, activeTime: String!, activeTimeDiff: String!, timestampDiff: String!, fromCache: Bool, imageHeight: CGFloat?, isPortrait: Bool?) {
         
         self.uid = uid
         self.isPic = isPic
@@ -64,10 +67,12 @@ class GroupChat: Codable, Equatable{
         self.activeTimeDiff = activeTimeDiff
         self.timestampDiff = timestampDiff
         self.fromCache = fromCache
+        self.imageHeight = imageHeight
+        self.isPortrait = isPortrait
     }
     
     convenience init() {
-        self.init(uid: "", isPic: false, picID: nil, chatCaption: nil, fullName: nil, username: "", imageData: defaultDP!.jpegData(compressionQuality: 0.5)!, userImage: nil, chatID: "", userImageID: nil, timestamp: nil, isActive: nil, index: nil, activeTime: nil, activeTimeDiff: nil, timestampDiff: nil, fromCache: false)
+        self.init(uid: "", isPic: false, picID: nil, chatCaption: nil, fullName: nil, username: "", imageData: defaultDP!.jpegData(compressionQuality: 0.5)!, userImage: nil, chatID: "", userImageID: nil, timestamp: nil, isActive: nil, index: nil, activeTime: nil, activeTimeDiff: nil, timestampDiff: nil, fromCache: false, imageHeight: nil, isPortrait: nil)
     }
     
 }
@@ -158,6 +163,7 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         button.layer.borderWidth = 2
         button.addTarget(self, action: #selector(segueToProfile(_:)), for: .touchUpInside)
         button.setImage(userInfo.dp, for: .normal)
+        button.imageView?.contentMode = .scaleAspectFill
         button.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             button.heightAnchor.constraint(equalToConstant: heightToSet),
@@ -378,12 +384,15 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         else{
             let cell = tableView.dequeueReusableCell(withIdentifier: "search", for: indexPath) as? SearchUserTableViewCell
             let user = self.loadedUsers[indexPath.row]
+            cell?.userImageView.image = nil
+
             if let dp = user.dp{
-                cell?.spinner.removeFromSuperview()
+                cell?.spinner.isHidden = true
                 cell?.userImageView.image = dp
             }
             else{
-                //cell?.spinner.animate()
+                cell?.spinner.isHidden = false
+                cell?.spinner.animate()
             }
             cell?.usernameLbl.text = "@" + user.username
             cell?.fullnameLbl.text = user.fullName
@@ -456,6 +465,8 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
     
     
     
+    var myFollowing = userInfo.userFollowing ?? []
+
  
     
     override func viewDidLoad() {
@@ -495,6 +506,23 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         self.setupUI(image: image!)
         self.navigationItem.titleView = FeedVC.searchBar
         
+        
+        //UserDefaults.standard.set("vK39Da3RIGVGsgBgpdkj0CWdtdW2", forKey: "UID") //Arta
+        //UserDefaults.standard.set("tl1oOs1NXdeHsium7ZygweBc7YO2", forKey: "UID") //Arvin
+        //UserDefaults.standard.set("te7lsnwiPUMyj85O4Q5Tkvuu3VH3", forKey: "UID") //Dad
+        
+        if userInfo.uid == "vK39Da3RIGVGsgBgpdkj0CWdtdW2"{
+            myFollowing.append("tl1oOs1NXdeHsium7ZygweBc7YO2") //Arta
+            myFollowing.append("te7lsnwiPUMyj85O4Q5Tkvuu3VH3")
+        }
+        else if userInfo.uid == "tl1oOs1NXdeHsium7ZygweBc7YO2"{ //Arvin
+            myFollowing.append("vK39Da3RIGVGsgBgpdkj0CWdtdW2")
+            myFollowing.append("te7lsnwiPUMyj85O4Q5Tkvuu3VH3")
+        }
+        else if userInfo.uid == "te7lsnwiPUMyj85O4Q5Tkvuu3VH3"{ //Dad
+            myFollowing.append("vK39Da3RIGVGsgBgpdkj0CWdtdW2")
+            myFollowing.append("tl1oOs1NXdeHsium7ZygweBc7YO2")
+        }
         
         
         
@@ -566,97 +594,88 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         else{
             
         }
-        
-        
-        /*
-         QUERY COMMENTS:
-         - ORDERING THE "Timestamp" VALUE BY THE EARLIEST TIME
-         - STARTING FROM THE LOCAL \(fromInterval) VAR
-         - RETRIEVING DOCUMENT SNAPSHOTS IN THE \(snapDocuments) VAR
-         - IF THERE IS AN ERROR, IT WILL BE IN THE \(err) VAR
-         - A COMMENT WILL EITHER BE A PICTURE OR TEXT, NOT BOTH
-         */
+
         guard let searchDate = currentDate(asString: true, dateToUse: Date(), toFirestoreFormat: true).0 else{return}
-        var myFollowing = userInfo.userFollowing
         var query: Query! = nil
         //REMOVE LATER
         
-        if myFollowing == nil{
-            myFollowing = [String]()
-           
+        if fromInterval == ""{
+            query = Firestore.firestore().collectionGroup("Chats").whereField("UID", in: myFollowing).whereField("Timestamp", isLessThanOrEqualTo: searchDate).limit(to: 1).order(by: "Timestamp", descending: true)
         }
-        myFollowing?.append("tl1oOs1NXdeHsium7ZygweBc7YO2")
-        //
-        for followingUID in myFollowing ?? []{
+        else{
+            query = Firestore.firestore().collectionGroup("Chats").whereField("UID", in: myFollowing).whereField("Timestamp", isLessThan: fromInterval).limit(to: 1).order(by: "Timestamp", descending: true)
+        }
+        
+        query.getDocuments(completion: { (snapDocuments, err) in
             
-            print(followingUID)
-            if fromInterval == ""{
-                query = Firestore.firestore().collection("Users").document(followingUID).collection("Chats").whereField("Timestamp", isLessThanOrEqualTo: searchDate).limit(to: 8).order(by: "Timestamp", descending: true)
+            if err != nil {
+                print("Error getting documents: \(err!)")
+                completed(false, nil)
+                return
             }
-            else{
-                query = Firestore.firestore().collection("Users").document(followingUID).collection("Chats").whereField("Timestamp", isLessThan: fromInterval).limit(to: 8).order(by: "Timestamp", descending: true)
+            else if snapDocuments?.isEmpty ?? true{
+                completed(false, nil)
             }
-            
-            query.getDocuments(completion: { (snapDocuments, err) in
-                
-                if err != nil {
-                    print("Error getting documents: \(err!)")
-                    completed(false, nil)
-                    return
-                }
-                else if snapDocuments?.isEmpty ?? true{
-                    completed(false, nil)
-                }
-                else {
-                    switch fromInterval{
-                    case "":
-                        if self.currentchatsJSON == snapDocuments?.documents{
-                            completed(false, nil)
-                            return
-                        }
-                        else{
-                            self.downloader.cancelAllDownloads()
-                            fallthrough
-                        }
-                    default:
-                        guard let snaps = snapDocuments?.documents else {return}
-                        completed(true, snaps)
-                        for (index, snap) in snaps.enumerated(){ // LOADED DOCUMENTS FROM \(snapDocuments)
-                            if !self.loadedchats.contains(where: {$0.chatID == snap.documentID}){
-                                let timestamp = snap["Timestamp"] as? String
-                                let isPic = snap["Picture"] as? Bool
-                                let activeTime = snap["Active"] as? String
-                                let uid = snap["UID"] as! String
-                                let caption = snap["Caption"] as? String
-                                
-                                switch caption{
-                                    
-                                case .some:
-                                    if isPic == false{
-                                        self.loadedchats.append(GroupChat(uid: uid, isPic: false, picID: nil, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil, timestampDiff: nil, fromCache: false))
-                                    }
-                                    else{
-                                       fallthrough
-                                    }
-                                case .none:
-                                    self.loadedchats.append(GroupChat(uid: followingUID, isPic: true, picID: snap.documentID, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil,  timestampDiff: nil, fromCache: false))
-                                }
+            else {
+                switch fromInterval{
+                case "":
+                    if self.currentchatsJSON == snapDocuments?.documents{
+                        completed(false, nil)
+                        return
+                    }
+                    else{
+                        self.downloader.cancelAllDownloads()
+                        fallthrough
+                    }
+                default:
+                    guard let snaps = snapDocuments?.documents else {return}
+                    completed(true, snaps)
+                    for (index, snap) in snaps.enumerated(){ // LOADED DOCUMENTS FROM \(snapDocuments)
+                        if !self.loadedchats.contains(where: {$0.chatID == snap.documentID}){
+                            let timestamp = snap["Timestamp"] as? String
+                            let isPic = snap["Picture"] as? Bool
+                            let activeTime = snap["Active"] as? String
+                            let uid = snap["UID"] as! String
+                            let caption = snap["Caption"] as? String
+                            
+                            let imageHeight = snap["Image Height"] as? CGFloat
+                            let imageWidth = snap["Image Width"] as? CGFloat
 
-                                    
-                                
-                                self.tableView.performBatchUpdates({
-                                    self.tableView.insertRows(at: [IndexPath(row: self.loadedchats.count - 1, section: 0)], with: .none)
-                                }, completion: { finished in
-                                    if finished{
-                                       
-                                    }
-                                })
+                            var localImageHeight: CGFloat?
+                            
+                            if (imageWidth ?? 0) > self.view.frame.width{
+                                let aspectDifference = self.view.frame.width / (imageWidth ?? 0)
+                                localImageHeight = (imageHeight ?? 0) * aspectDifference
                             }
+                            else if (imageWidth ?? 0) < self.view.frame.width{
+                                let aspectDifference = (imageWidth ?? 0) / self.view.frame.width
+                                localImageHeight = (imageHeight ?? 0) * aspectDifference
+                            }
+                            
+                            switch caption{
+                                
+                            case .some:
+                                if isPic == false{
+                                    self.loadedchats.append(GroupChat(uid: uid, isPic: false, picID: nil, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil, timestampDiff: nil, fromCache: false, imageHeight: nil))
+                                }
+                                else{
+                                   fallthrough
+                                }
+                            case .none:
+                                self.loadedchats.append(GroupChat(uid: uid, isPic: true, picID: snap.documentID, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil,  timestampDiff: nil, fromCache: false, imageHeight: localImageHeight))
+                            }
+                            self.tableView.performBatchUpdates({
+                                self.tableView.insertRows(at: [IndexPath(row: self.loadedchats.count - 1, section: 0)], with: .none)
+                            }, completion: { finished in
+                                if finished{
+                                   
+                                }
+                            })
                         }
                     }
                 }
-            })
-        }
+            }
+        })
     }
    
     
@@ -670,15 +689,10 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         }
     }
     
-    override func tableView(_ tableView: UITableView, estimatedHeightForRowAt indexPath: IndexPath) -> CGFloat {
-        
-        if tableView == self.tableView{
-            return cellHeights[indexPath] ?? 70.0
-        }
-        else{
-            return 70
-        }
-    }
+
+    
+    
+    
     
     //LOAD COMMENTER'S PROFILE PICTURE INTO THE COMMENT CELL
     
@@ -763,8 +777,9 @@ extension UIViewController{
     
     func loadUserInfo(){
         
-        //UserDefaults.standard.set("vK39Da3RIGVGsgBgpdkj0CWdtdW2", forKey: "UID")
-        //UserDefaults.standard.set("tl1oOs1NXdeHsium7ZygweBc7YO2", forKey: "UID")
+        //UserDefaults.standard.set("vK39Da3RIGVGsgBgpdkj0CWdtdW2", forKey: "UID") //Arta
+        //UserDefaults.standard.set("tl1oOs1NXdeHsium7ZygweBc7YO2", forKey: "UID") //Arvin
+        //UserDefaults.standard.set("te7lsnwiPUMyj85O4Q5Tkvuu3VH3", forKey: "UID") //Dad
 
         let uid = UserDefaults.standard.string(forKey: "UID")!
         userInfo.uid = uid

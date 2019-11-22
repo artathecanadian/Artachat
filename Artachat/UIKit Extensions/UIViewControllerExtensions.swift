@@ -143,6 +143,7 @@ extension UIViewController{
     }
 }
 
+/*
 extension QuerySnapshot{
     
     func convertchatDocToArray(followingUID: String) -> [GroupChat]{
@@ -153,22 +154,26 @@ extension QuerySnapshot{
             let timestamp = snap["Timestamp"] as? String
             let isPic = snap["Picture"] as? Bool
             let activeTime = snap["Active"] as? String
+            let imageHeight = snap["Image Height"] as? CGFloat
+            let imageWidth = snap["Image Width"] as? CGFloat
             
             if let caption = snap["Caption"] as? String{
                 
                 if isPic ?? false{
-                    array.append(GroupChat(uid: followingUID, isPic: true, picID: snap.documentID, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil,  timestampDiff: nil, fromCache: false))
+                    array.append(GroupChat(uid: followingUID, isPic: true, picID: snap.documentID, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil,  timestampDiff: nil, fromCache: false, aspectRatio: aspectRatio))
                 }
                 else{
-                    array.append(GroupChat(uid: followingUID, isPic: false, picID: nil, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil, timestampDiff: nil, fromCache: false))
+                    array.append(GroupChat(uid: followingUID, isPic: false, picID: nil, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil, timestampDiff: nil, fromCache: false, aspectRatio: aspectRatio))
                 }
             }
             else{
                 if let picID = snap["Picture"] as? String{
-                    array.append(GroupChat(uid: followingUID, isPic: true, picID: picID, chatCaption: nil, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil, timestampDiff: nil, fromCache: false))
+                    array.append(GroupChat(uid: followingUID, isPic: true, picID: picID, chatCaption: nil, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil, timestampDiff: nil, fromCache: false, aspectRatio: aspectRatio))
                 }
             }
         }
         return array
     }
+ 
 }
+*/

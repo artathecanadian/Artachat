@@ -32,7 +32,8 @@ class ChatWithPictureCell: UITableViewCell {
     @IBOutlet weak var chatCaption: UITextView!
     let circularProgress = CircularProgress(frame: CGRect(x: 0, y: 0, width: 80, height: 80))
 
-
+    @IBOutlet weak var imageHeightConstraint: NSLayoutConstraint!
+    
     
     override func awakeFromNib() {
         super.awakeFromNib()

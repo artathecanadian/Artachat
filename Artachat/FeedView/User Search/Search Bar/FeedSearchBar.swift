@@ -19,7 +19,7 @@ extension FeedVC{
         search.searchBarStyle = .default
         search.keyboardType = .alphabet
         search.tintColor = UIColor(named: "LoadingColor")
-        search.placeholder = "Search People"
+        search.placeholder = "Search"
         search.searchTextField.font = UIFont(name: "ArialRoundedMTBold", size: 18)
         search.searchTextField.adjustsFontSizeToFitWidth = true
         search.isTranslucent = false

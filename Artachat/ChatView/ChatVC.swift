@@ -59,7 +59,6 @@ class TextMessage: Equatable{
 class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITextViewDelegate {
 
     var chatInfo = GroupChat()
-    var messages = [TextMessage]()
     var listener: ListenerRegistration?
     var downloadingProfiles = [String]()
     var downloader: SDWebImageDownloader? = SDWebImageDownloader.init(config: SDWebImageDownloaderConfig.default)
@@ -142,12 +141,10 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         super.viewDidLayoutSubviews()
         textViewBack.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
         textViewBack.layer.borderWidth = 1.5
-        self.loadingHeaderView?.cp.animate()
         
     }
     
     override func viewWillDisappear(_ animated: Bool) {
-        print(self.messages.count)
         
     }
     
@@ -211,8 +208,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         self.textView.text.removeAll()
         self.textViewDidChange(self.textView)
 
-        let message = TextMessage(uid: userInfo.uid, message: text, textID: "", isPic: false, dp: userInfo.dp, fullname: userInfo.fullName, username: userInfo.username, timestamp: date ?? "", dpID: userInfo.dpID, index: self.messages.count - 1, messageImg: nil, aspectRatio: nil, estimatedHeight: nil, date: date?.getDayOfWeek(date ?? ""))
-
+        let message = TextMessage(uid: userInfo.uid, message: text, textID: "", isPic: false, dp: userInfo.dp, fullname: userInfo.fullName, username: userInfo.username, timestamp: date ?? "", dpID: userInfo.dpID, index: nil, messageImg: nil, aspectRatio: nil, estimatedHeight: nil, date: date?.getDayOfWeek(date ?? ""))
         
         self.insertRow(message: message){
             var doc: DocumentReference!
@@ -325,10 +321,10 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         }
     }
     
-    func group(initial: Bool, completed: @escaping DownloadComplete){
+    func group(messages: [TextMessage], initial: Bool, completed: @escaping DownloadComplete){
         
 
-        let grouped = Dictionary(grouping: self.messages, by: {(element) -> String in
+        let grouped = Dictionary(grouping: messages, by: {(element) -> String in
             return (element.date ?? "")
         })
 
@@ -427,6 +423,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                         })
                     }
                     else{
+                        var messages: [TextMessage] = [TextMessage]()
                         
                         for snapInfo in docs{
                             
@@ -458,16 +455,15 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                                 
                                 let message = TextMessage(uid: uid, message: msg, textID: snapInfo.documentID, isPic: isPic ?? false, dp: nil, fullname: nil, username: nil, timestamp: timestamp, dpID: nil, index: nil, messageImg: nil, aspectRatio: aspectRatio, estimatedHeight: estimatedHeight, date: date)
                                 
-                                self.messages.append(message)
+                                messages.append(message)
                                 
                             }
                         }
                         //REMAINING SECTION APPENDED
                        
-                        self.group(initial: true){
+                        self.group(messages: messages, initial: true){
                             completed(query)
                         }
-                        self.messages.removeAll()
                         if fromInterval.isEmpty{
                             UIView.animate(withDuration: 0.2, animations: {
                                 self.tableView.alpha = 1.0
@@ -498,8 +494,9 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                         print(snapshot?.metadata.isFromCache ?? false)
                         
                         completed(true)
+                        var messages: [TextMessage] = [TextMessage]()
                         
-                        for (index, snap) in snaps.enumerated(){ // LOADED DOCUMENTS FROM \(snapDocuments)
+                        for snap in snaps{ // LOADED DOCUMENTS FROM \(snapDocuments)
                             if snap.type == .added{
                                 let snapInfo = snap.document
                                 let msg = snapInfo["Message"] as? String
@@ -527,22 +524,30 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                                 else{
                                     let message = TextMessage(uid: uid, message: msg, textID: snapInfo.documentID, isPic: isPic ?? false, dp: nil, fullname: nil, username: nil, timestamp: timestamp, dpID: nil, index: nil, messageImg: nil, aspectRatio: aspectRatio, estimatedHeight: estimatedHeight, date: date)
                                     
-                                    self.messages.append(message)
+                                    messages.append(message)
                                     
                                     if fromInterval.isEmpty{
-                                        if self.allMessages[0].contains(where: {$0.date == message.date}){
-                                            self.allMessages[0].insert(message, at: 0)
-                                            self.checkToMoveDpDown()
-                                            self.tableView.performBatchUpdates({
-                                                self.tableView.insertRows(at: [IndexPath(row: 0, section: 0)], with: .none)
-                                            }, completion: nil)
-                                        
-                                        }
-                                        else{
-                                            self.allMessages.insert(self.messages, at: 0)
+                                        if self.allMessages.isEmpty{
+                                            self.allMessages.insert(messages, at: 0)
                                             self.tableView.performBatchUpdates({
                                                 self.tableView.insertSections(IndexSet(integer: 0), with: .none)
                                             }, completion: nil)
+                                        }
+                                        else{
+                                            if self.allMessages[0].contains(where: {$0.date == message.date}){
+                                                self.allMessages[0].insert(message, at: 0)
+                                                self.checkToMoveDpDown()
+                                                self.tableView.performBatchUpdates({
+                                                    self.tableView.insertRows(at: [IndexPath(row: 0, section: 0)], with: .none)
+                                                }, completion: nil)
+                                            
+                                            }
+                                            else{
+                                                self.allMessages.insert(messages, at: 0)
+                                                self.tableView.performBatchUpdates({
+                                                    self.tableView.insertSections(IndexSet(integer: 0), with: .none)
+                                                }, completion: nil)
+                                            }
                                         }
                                                
                                         if message.uid == userInfo.uid{
@@ -556,28 +561,26 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                                     }
                                 }
                             }
-                            else if snap.type == .modified{
-                                
+                            if snap.type == .modified{
                                 switch snap.document["Deleted"]{
-                                    
                                 case let isDeleted as Bool:
                                     if isDeleted{
                                         fallthrough
                                     }
                                 default:
-                                    if let index = self.messages.firstIndex(where: {$0.textID == snap.document.documentID}){
-                                        self.messages.remove(at: index)
-                                        self.tableView.performBatchUpdates({
-                                            self.tableView.deleteRows(at: [IndexPath(row: index, section: 0)], with: .fade)
-                                        }, completion: nil)
+                                    if let section = self.allMessages.firstIndex(where: {$0.contains(where: {$0.textID == snap.document.documentID})}){
+                                        
+                                        if let index = self.allMessages[section].firstIndex(where: {$0.textID == snap.document.documentID}){
+                                            self.allMessages[section].remove(at: index)
+                                            self.tableView.performBatchUpdates({
+                                                self.tableView.deleteRows(at: [IndexPath(row: index, section: section)], with: .fade)
+                                            }, completion: nil)
+                                        }
                                     }
                                 }
                             }
                         }
                     }
-                }
-                else{
-                    
                 }
             }
         })
@@ -602,18 +605,15 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
     func scrollViewWillEndDragging(_ scrollView: UIScrollView, withVelocity velocity: CGPoint, targetContentOffset: UnsafeMutablePointer<CGPoint>) {
         
         if scrollView is UITableView{
-            
-            if(scrollView.contentSize.height > scrollView.bounds.height){
-                if(velocity.y < 0) {
-                    print("Hide")
-                    
-                } else {
-                    print("Unhide")
-                    if self.textView.isFirstResponder{
-                        self.textView.resignFirstResponder()
-                    }
-                    
+            if(velocity.y < 0) {
+                print("Hide")
+                
+            } else {
+                print("Unhide")
+                if self.textView.isFirstResponder{
+                    self.textView.resignFirstResponder()
                 }
+                
             }
         }
     }

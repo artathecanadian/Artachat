@@ -16,13 +16,11 @@ extension UITableView{
     func checkAndDownloadChatImage(user: GroupChat, chatImg: UIImageView, vc: UIViewController, picID: String, cell: ChatWithPictureCell?, index: Int, type: String){
         
         guard var tokens = (vc as? FeedVC)?.tokens ?? (vc as? UserVC)?.tokens ?? (vc as? FriendVC)?.tokens
-            else {
-                
-                return}
+            else {return}
         guard let downloader = (vc as? FeedVC)?.downloader ?? (vc as? UserVC)?.downloader ?? (vc as? FriendVC)?.downloader
-            else {
-                
-                return}
+            else {return}
+        
+      
         let circularProgress = cell?.circularProgress
 
         if let img = user.imageData{

@@ -19,7 +19,7 @@
                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="WHU-qu-bNs" customClass="SkeletonView" customModule="Artachat" customModuleProvider="target">
                         <rect key="frame" x="0.0" y="0.0" width="375" height="50"/>
                         <subviews>
-                            <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="2QG-vh-wfA">
+                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="2QG-vh-wfA">
                                 <rect key="frame" x="10" y="12.5" width="35" height="35"/>
                                 <constraints>
                                     <constraint firstAttribute="width" secondItem="2QG-vh-wfA" secondAttribute="height" multiplier="1:1" id="lo3-th-E3Q"/>
@@ -39,7 +39,7 @@
                                 <color key="textColor" systemColor="secondaryLabelColor" red="0.23529411759999999" green="0.23529411759999999" blue="0.26274509800000001" alpha="0.59999999999999998" colorSpace="custom" customColorSpace="sRGB"/>
                                 <nil key="highlightedColor"/>
                             </label>
-                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Q7a-SJ-aV6" userLabel="Profile Picture Masking View">
+                            <view contentMode="scaleAspectFill" translatesAutoresizingMaskIntoConstraints="NO" id="Q7a-SJ-aV6" userLabel="Profile Picture Masking View">
                                 <rect key="frame" x="10" y="12.5" width="35" height="35"/>
                                 <accessibility key="accessibilityConfiguration" label="Profile Picture Masking View"/>
                                 <constraints>

@@ -38,7 +38,7 @@ extension Array where Iterator.Element == GroupChat{
                     guard let picID = chat.picID else{fallthrough}
                     if let imgData = vc.loadImage(withName: picID, type: imgType ?? "")?.jpegData(compressionQuality: 1.0){
                         
-                        let gc = GroupChat(uid: chat.uid, isPic: chat.isPic, picID: chat.picID, chatCaption: chat.chatCaption, fullName: chat.fullName, username: chat.username, imageData: imgData, userImage: chat.userImage, chatID: chat.chatID, userImageID: chat.userImageID, timestamp: chat.timestamp, isActive: chat.isActive, index: chat.index, activeTime: chat.activeTime, activeTimeDiff: chat.activeTimeDiff,  timestampDiff: chat.timestampDiff, fromCache: true)
+                        let gc = GroupChat(uid: chat.uid, isPic: chat.isPic, picID: chat.picID, chatCaption: chat.chatCaption, fullName: chat.fullName, username: chat.username, imageData: imgData, userImage: chat.userImage, chatID: chat.chatID, userImageID: chat.userImageID, timestamp: chat.timestamp, isActive: chat.isActive, index: chat.index, activeTime: chat.activeTime, activeTimeDiff: chat.activeTimeDiff,  timestampDiff: chat.timestampDiff, fromCache: true, imageHeight: chat.imageHeight)
 
                         self.append(gc)
                         gc.imageData = imgData
@@ -52,7 +52,7 @@ extension Array where Iterator.Element == GroupChat{
                     
                 case false:
                     
-                    self.append(GroupChat(uid: chat.uid, isPic: chat.isPic, picID: chat.picID, chatCaption: chat.chatCaption, fullName: chat.fullName, username: chat.username, imageData: chat.imageData, userImage: chat.userImage, chatID: chat.chatID, userImageID: chat.userImageID, timestamp: chat.timestamp, isActive: chat.isActive, index: chat.index, activeTime: chat.activeTime, activeTimeDiff: chat.activeTimeDiff,  timestampDiff: chat.timestampDiff, fromCache: true))
+                    self.append(GroupChat(uid: chat.uid, isPic: chat.isPic, picID: chat.picID, chatCaption: chat.chatCaption, fullName: chat.fullName, username: chat.username, imageData: chat.imageData, userImage: chat.userImage, chatID: chat.chatID, userImageID: chat.userImageID, timestamp: chat.timestamp, isActive: chat.isActive, index: chat.index, activeTime: chat.activeTime, activeTimeDiff: chat.activeTimeDiff,  timestampDiff: chat.timestampDiff, fromCache: true, imageHeight: chat.imageHeight))
                     completed(count)
 
                 }
