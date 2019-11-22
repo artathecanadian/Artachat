@@ -20,6 +20,14 @@ extension UITableView{
         guard let downloader = (vc as? FeedVC)?.downloader ?? (vc as? UserVC)?.downloader ?? (vc as? FriendVC)?.downloader
             else {return}
         
+        cell?.imageHeightConstraint.constant = user.imageHeight ?? vc.view.frame.width
+
+        if user.isPortrait ?? false{
+            chatImg.contentMode = .scaleAspectFill
+        }
+        else{
+            chatImg.contentMode = .scaleAspectFit
+        }
       
         let circularProgress = cell?.circularProgress
 

@@ -647,22 +647,24 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
                                 let aspectDifference = self.view.frame.width / (imageWidth ?? 0)
                                 localImageHeight = (imageHeight ?? 0) * aspectDifference
                             }
+                                
                             else if (imageWidth ?? 0) < self.view.frame.width{
                                 let aspectDifference = (imageWidth ?? 0) / self.view.frame.width
                                 localImageHeight = (imageHeight ?? 0) * aspectDifference
                             }
                             
+                            
                             switch caption{
                                 
                             case .some:
                                 if isPic == false{
-                                    self.loadedchats.append(GroupChat(uid: uid, isPic: false, picID: nil, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil, timestampDiff: nil, fromCache: false, imageHeight: nil))
+                                    self.loadedchats.append(GroupChat(uid: uid, isPic: false, picID: nil, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil, timestampDiff: nil, fromCache: false, imageHeight: nil, isPortrait: nil))
                                 }
                                 else{
                                    fallthrough
                                 }
                             case .none:
-                                self.loadedchats.append(GroupChat(uid: uid, isPic: true, picID: snap.documentID, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil,  timestampDiff: nil, fromCache: false, imageHeight: localImageHeight))
+                                self.loadedchats.append(GroupChat(uid: uid, isPic: true, picID: snap.documentID, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil,  timestampDiff: nil, fromCache: false, imageHeight: localImageHeight, isPortrait: imageWidth?.isLess(than: imageHeight ?? 0)))
                             }
                             self.tableView.performBatchUpdates({
                                 self.tableView.insertRows(at: [IndexPath(row: self.loadedchats.count - 1, section: 0)], with: .none)
@@ -690,7 +692,9 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
     }
     
 
-    
+    override func tableView(_ tableView: UITableView, estimatedHeightForRowAt indexPath: IndexPath) -> CGFloat {
+        return cellHeights[indexPath] ?? 100
+    }
     
     
     

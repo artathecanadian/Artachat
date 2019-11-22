@@ -9,11 +9,11 @@
     <objects>
         <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner"/>
         <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
-        <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" selectionStyle="blue" hidesAccessoryWhenEditing="NO" indentationLevel="1" indentationWidth="0.0" reuseIdentifier="TextGroupChat" rowHeight="215" id="h2D-66-LsD" customClass="ChatWithTextCell" customModule="Artachat" customModuleProvider="target">
-            <rect key="frame" x="0.0" y="0.0" width="375" height="215"/>
+        <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" selectionStyle="blue" hidesAccessoryWhenEditing="NO" indentationLevel="1" indentationWidth="0.0" reuseIdentifier="TextGroupChat" rowHeight="170" id="h2D-66-LsD" customClass="ChatWithTextCell" customModule="Artachat" customModuleProvider="target">
+            <rect key="frame" x="0.0" y="0.0" width="375" height="170"/>
             <autoresizingMask key="autoresizingMask"/>
             <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="h2D-66-LsD" id="aAM-7t-73W">
-                <rect key="frame" x="0.0" y="0.0" width="375" height="215"/>
+                <rect key="frame" x="0.0" y="0.0" width="375" height="170"/>
                 <autoresizingMask key="autoresizingMask"/>
                 <subviews>
                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="WHU-qu-bNs" customClass="SkeletonView" customModule="Artachat" customModuleProvider="target">
@@ -87,22 +87,21 @@
                         </constraints>
                     </view>
                     <view autoresizesSubviews="NO" clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="hEg-c2-g9i">
-                        <rect key="frame" x="0.0" y="50" width="375" height="165"/>
+                        <rect key="frame" x="0.0" y="50" width="375" height="120"/>
                         <subviews>
                             <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="15" translatesAutoresizingMaskIntoConstraints="NO" id="WmK-bZ-tH3">
-                                <rect key="frame" x="10" y="0.0" width="355" height="165"/>
+                                <rect key="frame" x="10" y="0.0" width="355" height="120"/>
                                 <subviews>
                                     <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="20" translatesAutoresizingMaskIntoConstraints="NO" id="eQy-zr-4PI">
-                                        <rect key="frame" x="0.0" y="0.0" width="355" height="149.5"/>
+                                        <rect key="frame" x="0.0" y="0.0" width="355" height="104.5"/>
                                         <subviews>
-                                            <textView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" verticalHuggingPriority="1000" bounces="NO" scrollEnabled="NO" editable="NO" textAlignment="natural" selectable="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Lem-aB-1se">
-                                                <rect key="frame" x="0.0" y="0.0" width="355" height="79.5"/>
-                                                <string key="text">hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey hey </string>
+                                            <textView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" verticalHuggingPriority="1000" bounces="NO" scrollEnabled="NO" editable="NO" text="&quot;Caption&quot;" textAlignment="natural" selectable="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Lem-aB-1se">
+                                                <rect key="frame" x="0.0" y="0.0" width="355" height="34.5"/>
                                                 <fontDescription key="fontDescription" type="system" pointSize="17"/>
                                                 <textInputTraits key="textInputTraits" autocapitalizationType="sentences"/>
                                             </textView>
                                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="DIF-Aa-3jr">
-                                                <rect key="frame" x="0.0" y="99.5" width="355" height="50"/>
+                                                <rect key="frame" x="0.0" y="54.5" width="355" height="50"/>
                                                 <subviews>
                                                     <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="O9e-8U-yLT">
                                                         <rect key="frame" x="5" y="0.0" width="110" height="50"/>
@@ -162,7 +161,7 @@
                                         </constraints>
                                     </stackView>
                                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="PWh-m5-Syg">
-                                        <rect key="frame" x="0.0" y="164.5" width="355" height="0.5"/>
+                                        <rect key="frame" x="0.0" y="119.5" width="355" height="0.5"/>
                                         <color key="backgroundColor" red="0.75406885150000003" green="0.75408679249999999" blue="0.75407713649999997" alpha="0.5" colorSpace="custom" customColorSpace="sRGB"/>
                                         <constraints>
                                             <constraint firstAttribute="height" constant="0.5" id="7SH-6c-9mS"/>
@@ -209,7 +208,7 @@
                 <outletCollection property="maskingViews" destination="CqN-d0-r8G" collectionClass="NSMutableArray" id="PuX-8U-FV3"/>
                 <outletCollection property="maskingViews" destination="SNh-B6-JCy" collectionClass="NSMutableArray" id="LnY-hu-laU"/>
             </connections>
-            <point key="canvasLocation" x="361.59420289855075" y="114.17410714285714"/>
+            <point key="canvasLocation" x="361.59420289855075" y="99.107142857142847"/>
         </tableViewCell>
     </objects>
     <resources>
