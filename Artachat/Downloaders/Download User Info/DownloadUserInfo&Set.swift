@@ -53,36 +53,30 @@ extension UITableView{
                 let fullName = document!["Full Name"] as? String
                 let bio = document?["Bio"] as? String
                 let notifID = document?["Notification ID"] as? String
-                switch downloadingPersonalDP{
-                    
-                case true:
-                    if uid == userInfo?.uid{
-                        if dpUID == userInfo?.dpID && userInfo?.dp != nil{
-                            completed(fullName, username, dpUID, notifID, bio, userInfo?.dp?.jpegData(compressionQuality: 0.5) ?? defaultData)
-                            return
-                        }
-                        else{ fallthrough }
+     
+                ref.downloadURL(completion: { url, error in
+                    if error != nil{
+                        print(error?.localizedDescription ?? "")
+                        completed(fullName, username, dpUID, notifID, bio, defaultData)
                     }
-                    else{ fallthrough }
-                case false:
-                    ref.downloadURL(completion: { url, error in
-                        if error != nil{
-                            print(error?.localizedDescription ?? "")
-                            completed(fullName, username, dpUID, notifID, bio, defaultData)
+                    else{
+                        
+                        var options = SDWebImageOptions(arrayLiteral: [.scaleDownLargeImages, .continueInBackground])
+                        
+                        if downloadingPersonalDP{
+                            options.insert(.refreshCached)
                         }
-                        else{
-                            downloader?.requestImage(with: url, options: [.scaleDownLargeImages, .continueInBackground], context: nil, progress: nil, completed: { (image, data, error, finished) in
-                                if error != nil{
-                                    print(error?.localizedDescription ?? "") //LOCALIZED DESCRIPTION OF ERROR
-                                    completed(fullName, username, dpUID, notifID, bio, defaultData)
-                                }
-                                else{
-                                    completed(fullName, username, dpUID, notifID, bio, image?.jpegData(compressionQuality: 0.5) ?? defaultData)
-                                }
-                            })
-                        }
-                    })
-                }
+                        downloader?.requestImage(with: url, options: options, context: nil, progress: nil, completed: { (image, data, error, finished) in
+                            if error != nil{
+                                print(error?.localizedDescription ?? "") //LOCALIZED DESCRIPTION OF ERROR
+                                completed(fullName, username, dpUID, notifID, bio, defaultData)
+                            }
+                            else{
+                                completed(fullName, username, dpUID, notifID, bio, image?.jpegData(compressionQuality: 0.5) ?? defaultData)
+                            }
+                        })
+                    }
+                })
             }
         }
     }

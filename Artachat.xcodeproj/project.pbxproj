@@ -24,6 +24,9 @@
 		AA8FB74C237F314D00180991 /* SetUpPicMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA8FB74B237F314D00180991 /* SetUpPicMessage.swift */; };
 		AA8FB750237FF71800180991 /* UserPicMessageCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = AA8FB74E237FF71800180991 /* UserPicMessageCell.xib */; };
 		AA8FB754237FFD5F00180991 /* UserTextMessageCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = AA8FB752237FFD5F00180991 /* UserTextMessageCell.xib */; };
+		AAE8F0032388978F00A7B016 /* PhotosCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAE8F0012388978F00A7B016 /* PhotosCell.swift */; };
+		AAE8F0042388978F00A7B016 /* PhotosCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = AAE8F0022388978F00A7B016 /* PhotosCell.xib */; };
+		AAE8F0062388A3D200A7B016 /* CollectionViewLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAE8F0052388A3D200A7B016 /* CollectionViewLayout.swift */; };
 		CE01A66E2360DF0B004438D8 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE01A66D2360DF0B004438D8 /* AppDelegate.swift */; };
 		CE01A6702360DF0B004438D8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE01A66F2360DF0B004438D8 /* SceneDelegate.swift */; };
 		CE01A6722360DF0B004438D8 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE01A6712360DF0B004438D8 /* ViewController.swift */; };
@@ -132,6 +135,9 @@
 		AA8FB74B237F314D00180991 /* SetUpPicMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetUpPicMessage.swift; sourceTree = "<group>"; };
 		AA8FB74E237FF71800180991 /* UserPicMessageCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = UserPicMessageCell.xib; sourceTree = "<group>"; };
 		AA8FB752237FFD5F00180991 /* UserTextMessageCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = UserTextMessageCell.xib; sourceTree = "<group>"; };
+		AAE8F0012388978F00A7B016 /* PhotosCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotosCell.swift; sourceTree = "<group>"; };
+		AAE8F0022388978F00A7B016 /* PhotosCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = PhotosCell.xib; sourceTree = "<group>"; };
+		AAE8F0052388A3D200A7B016 /* CollectionViewLayout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CollectionViewLayout.swift; sourceTree = "<group>"; };
 		AF5B4AC14288DBF7D0201FC2 /* Pods_Artachat.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Artachat.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		CACB9C7056B872496D668E30 /* Pods_Artachat_ArtachatUITests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Artachat_ArtachatUITests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		CE01A66A2360DF0B004438D8 /* Artachat.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Artachat.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -561,6 +567,9 @@
 			isa = PBXGroup;
 			children = (
 				AA8FB743237CFFC800180991 /* ChatVC.swift */,
+				AAE8F0012388978F00A7B016 /* PhotosCell.swift */,
+				AAE8F0052388A3D200A7B016 /* CollectionViewLayout.swift */,
+				AAE8F0022388978F00A7B016 /* PhotosCell.xib */,
 			);
 			path = ChatView;
 			sourceTree = "<group>";
@@ -779,6 +788,7 @@
 				CE776D8523642BF7005BED2A /* noFollowers.png in Resources */,
 				CE776D7F23642BF7005BED2A /* blank.png in Resources */,
 				CE776D8923642BF7005BED2A /* mask.png in Resources */,
+				AAE8F0042388978F00A7B016 /* PhotosCell.xib in Resources */,
 				AA8FB750237FF71800180991 /* UserPicMessageCell.xib in Resources */,
 				CE776D8623642BF7005BED2A /* arrowBtn.png in Resources */,
 				CE01A6752360DF0B004438D8 /* Main.storyboard in Resources */,
@@ -925,6 +935,7 @@
 				CEB5D938236D196000D5A129 /* GetPicturesFromDisk.swift in Sources */,
 				CE01A6A02360E19D004438D8 /* MainPageViewController.swift in Sources */,
 				CE01A6722360DF0B004438D8 /* ViewController.swift in Sources */,
+				AAE8F0032388978F00A7B016 /* PhotosCell.swift in Sources */,
 				AA0D94F82380F7E6006508E2 /* DownloadImageForPictureMessage.swift in Sources */,
 				AA0D94EA2380C52C006508E2 /* DownloadUserInfo&Set.swift in Sources */,
 				AA0D94D62380C1AD006508E2 /* FeedSearchTable.swift in Sources */,
@@ -947,6 +958,7 @@
 				AA86F04423835479004BE5D3 /* LoadingHeaderView.swift in Sources */,
 				CE69721E236C1E14004177B9 /* SetUpTimeDifferences.swift in Sources */,
 				CE69721A236C1D5C004177B9 /* SetUpPictureChat.swift in Sources */,
+				AAE8F0062388A3D200A7B016 /* CollectionViewLayout.swift in Sources */,
 				CEB5D93A236D196F00D5A129 /* SavePIcturesToDisk.swift in Sources */,
 				CEB5D93E236E722F00D5A129 /* ProfileHeaderView.swift in Sources */,
 				CE01A6A82360E724004438D8 /* CircularProgress.swift in Sources */,

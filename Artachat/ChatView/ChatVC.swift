@@ -10,6 +10,7 @@ import UIKit
 import Firebase
 import SDWebImage
 import FirebaseFirestore
+import Photos
 
 class TextMessage: Equatable{
     
@@ -56,7 +57,7 @@ class TextMessage: Equatable{
     }
 }
 
-class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITextViewDelegate {
+class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITextViewDelegate, UICollectionViewDelegate, UICollectionViewDataSource {
 
     var chatInfo = GroupChat()
     var listener: ListenerRegistration?
@@ -65,6 +66,8 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
     var tokens = [String]()
     var cellHeights: [IndexPath: CGFloat] = [:]
     var allMessages = [[TextMessage]]()
+    var images = [PHAsset]()
+
 
     @IBOutlet weak var textViewBack: UIView!
     @IBOutlet weak var textView: UITextView!
@@ -110,6 +113,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         textViewBack.clipsToBounds = true
         self.tableView.tableFooterView = self.loadingHeaderView
         self.loadingHeaderView?.cp.isHidden = true
+        
 
         self.navigationItem.title = chatInfo.chatCaption
         
@@ -134,6 +138,12 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         }
     }
     
+    override func viewWillAppear(_ animated: Bool) {
+
+    }
+    
+    
+    
     var isLoadingTexts = false
     var spinner: MapSpinnerView!
     
@@ -141,6 +151,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         super.viewDidLayoutSubviews()
         textViewBack.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
         textViewBack.layer.borderWidth = 1.5
+        //self.textView.becomeFirstResponder()
         
     }
     
@@ -155,6 +166,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
     
     override func viewDidAppear(_ animated: Bool) {
 
+        self.textView.becomeFirstResponder()
     }
     
     func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
@@ -179,12 +191,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         
     @objc func appAppeared(_ notification: Notification){
           
-        NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillShowNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillShow), name: UIResponder.keyboardWillShowNotification, object: nil)
-        
-        NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillHideNotification, object: nil)
-          NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillHide), name: UIResponder.keyboardWillHideNotification, object: nil)
-        
+    
         self.loadingHeaderView?.cp.animate()
 
     }
@@ -192,51 +199,89 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
     @objc func appDisappeared(_ notification: Notification){
            
 
-        NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillShowNotification, object: nil)
-        NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillHideNotification, object: nil)
-        
         
     }
     
+    var selectedImage: UIImage?
+    
+    @IBOutlet weak var openPhotosBtn: UIButton!
+    
     @IBAction func sendText(_ sender: UIButton){
-        sender.isEnabled = false
         let date = self.currentDate(asString: true, dateToUse: Date(), toFirestoreFormat: true).0
         
-        guard let text = self.textView.text else{return}
-                
+        var message: TextMessage!
         
-        self.textView.text.removeAll()
-        self.textViewDidChange(self.textView)
+        
+        if !self.textView.text.isEmpty{
+            guard let text = self.textView.text else{return}
+                    
+            self.textView.text.removeAll()
+            self.textViewDidChange(self.textView)
 
-        let message = TextMessage(uid: userInfo.uid, message: text, textID: "", isPic: false, dp: userInfo.dp, fullname: userInfo.fullName, username: userInfo.username, timestamp: date ?? "", dpID: userInfo.dpID, index: nil, messageImg: nil, aspectRatio: nil, estimatedHeight: nil, date: date?.getDayOfWeek(date ?? ""))
+            message = TextMessage(uid: userInfo.uid, message: text, textID: "", isPic: false, dp: userInfo.dp, fullname: userInfo.fullName, username: userInfo.username, timestamp: date ?? "", dpID: userInfo.dpID, index: nil, messageImg: nil, aspectRatio: nil, estimatedHeight: nil, date: date?.getDayOfWeek(date ?? ""))
+            
+        }
+        else{
+            
+            if let img = self.selectedImage{
+                self.selectedImage = nil
+                self.sendPicBtn?.isHidden = true
+                if !self.cameraRollCollectionView.isHidden{
+                    self.animatehideCameraRoll()
+                }
+                message = TextMessage(uid: userInfo.uid, message: nil, textID: "", isPic: true, dp: userInfo.dp, fullname: userInfo.fullName, username: userInfo.username, timestamp: date ?? "", dpID: userInfo.dpID, index: nil, messageImg: img, aspectRatio: img.size.height / img.size.width, estimatedHeight: nil, date: date?.getDayOfWeek(date ?? ""))
+                
+                
+            }
+        }
         
         self.insertRow(message: message){
-            var doc: DocumentReference!
-
+            let newMessageRef: DocumentReference! = Firestore.firestore().collection("Users").document(self.chatInfo.uid).collection("Chats").document(self.chatInfo.chatID).collection("Messages").document()
+            
             if let index = self.allMessages[0].firstIndex(where: {$0.textID == message.textID}){
                 self.tableView.scrollToRow(at: IndexPath(row: index, section: 0), at: .top, animated: true)
-
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    
                     if let cell = self.tableView.cellForRow(at: IndexPath(row: index, section: 0)){
                         
-                        let data = [
-                            "Timestamp" : date ?? "",
-                            "Message" : text,
-                            "UID" : userInfo.uid,
-                            "isPic" : false,
-                            "Deleted" : false,
-                            "Cell Height" : cell.frame.height] as [String : Any]
+                        var data = [
+                               "Timestamp" : date ?? "",
+                               "UID" : userInfo.uid,
+                               "Deleted" : false,
+                               "Cell Height" : cell.frame.height] as [String : Any]
                         
-                        doc = Firestore.firestore().collection("Users").document(self.chatInfo.uid).collection("Chats").document(self.chatInfo.chatID).collection("Messages").addDocument(data: data, completion: { error in
+                        switch message.isPic{
+                        case true:
                             
-                            if error != nil{
-                                print(error?.localizedDescription ?? "")
+                            
+                            data["Aspect Ratio"] = message.aspectRatio
+                            data["isPic"] = true
+                            
+                            if let c = cell as? PicMessageCell{
+                                UIView.animate(withDuration: 0.8, delay: 0, options: [.autoreverse, .repeat], animations: {
+                                    c.textImgView.alpha = 0.80
+                                }, completion: nil)
+                                self.uploadPhoto(image: message.messageImg!, picID: newMessageRef.documentID, completed: { success in
+                                    if success{
+                                        self.uploadText(newMessageRef: newMessageRef, data: data, cell: c)
+                                    }
+                                })
                             }
-                            else{
-                                print(doc.documentID)
+                        default:
+                            if let text = message.message{
+                                data["Message"] = text
+                                data["isPic"] = false
                             }
-                        })
-                        self.allMessages[0][index].textID = doc.documentID
+                            
+                            if let c = cell as? TextMessageCell{
+                                
+                                UIView.animate(withDuration: 0.8, delay: 0, options: [.autoreverse, .repeat], animations: {
+                                    c.textViewBack.alpha = 0.80
+                                }, completion: nil)
+                                self.uploadText(newMessageRef: newMessageRef, data: data, cell: c)
+                            }
+                        }
+                        self.allMessages[0][index].textID = newMessageRef.documentID
                         self.allMessages[0][index].estimatedHeight = cell.frame.height
                     }
                 }
@@ -244,6 +289,25 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         }
     }
     
+    func uploadText(newMessageRef: DocumentReference, data: [String : Any], cell: UITableViewCell){
+        newMessageRef.setData(data, completion: { error in
+            if error != nil{
+                print(error?.localizedDescription ?? "")
+            }
+            else{
+                if let textImgView = (cell as? PicMessageCell)?.textImgView{
+                    textImgView.layer.removeAllAnimations()
+                    textImgView.alpha = 1.0
+                }
+                
+                if let textMsgView = (cell as? TextMessageCell)?.textViewBack{
+                    textMsgView.layer.removeAllAnimations()
+                    textMsgView.alpha = 1.0
+                }
+            }
+        })
+        
+    }
     
     func insertRow(message: TextMessage, completed: @escaping DownloadComplete){
         
@@ -285,15 +349,14 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
             if let keyboardFrame: NSValue = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue {
                 let keyboardRectangle = keyboardFrame.cgRectValue
                 let keyboardHeight = keyboardRectangle.height
+                self.keyBoardHeight = keyboardHeight
                 UIView.animate(withDuration: 0.2, animations: {
-                    self.sendTextBtn.alpha = 1.0
-                    self.sendTextBtn.isHidden = false
                     self.bottomBar.transform = CGAffineTransform(translationX: 0, y: -(keyboardHeight - bottomPadding))
                     self.tableView.contentOffset.y -= keyboardHeight - bottomPadding
                     self.tableView.contentInset.top = keyboardHeight - bottomPadding
                     self.tableView.verticalScrollIndicatorInsets.top = keyboardHeight - bottomPadding
                     if !self.tableView.visibleCells.isEmpty{
-                        self.tableView.scrollToRow(at: IndexPath(row: 0, section: 0), at: .none, animated: true)
+                        self.tableView.scrollToRow(at: IndexPath(row: 0, section: 0), at: .top, animated: true)
                     }
                 }, completion: { finished in
                     if finished{}
@@ -303,22 +366,286 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         }
     }
     
+    lazy var cameraRollCollectionView: UICollectionView = {
+        
+        let collectionView = UICollectionView.init(frame: CGRect(x: 0, y: self.view.frame.height - self.keyBoardHeight, width: self.view.frame.width, height: self.keyBoardHeight), collectionViewLayout: CollectionViewLayout())
+        
+        collectionView.delegate = self
+        collectionView.dataSource = self
+        collectionView.register(UINib(nibName: "PhotosCell", bundle: nil), forCellWithReuseIdentifier: "PhotosCell")
+        collectionView.isScrollEnabled = true
+        collectionView.alwaysBounceVertical = true
+        collectionView.backgroundColor = .systemBackground
+        
+        var spinner = MapSpinnerView.init(frame: CGRect(x: 0, y: 0, width: 40, height: 40))
+        self.view.addSubview(collectionView)
+        let view = UIView.init(frame: collectionView.frame)
+        collectionView.backgroundView = view
+        view.addSubview(spinner)
+        spinner.center.x = view.center.x
+        spinner.center.y = (collectionView.visibleSize.height / 2)
+        spinner.animate()
+        collectionView.isHidden = true
+        
+        return collectionView
+    }()
     
+    func numberOfSections(in collectionView: UICollectionView) -> Int {
+        return 1
+    }
+    
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+        return self.images.count
+    }
+    
+    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        
+        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "PhotosCell", for: indexPath) as? PhotosCell
+        cell?.photoImageView.clipsToBounds = true
+        cell?.photoImageView.image = nil
+        
+        
+        
+        self.downloadImage(targetSize: CGSize(width: 120, height: 120), asset: self.images[indexPath.item], completed: { image in
+            DispatchQueue.main.async {
+                cell?.photoImageView.image = image
+            }
+        })
+ 
+        
+        return cell!
+    }
+    
+    func downloadImage(targetSize: CGSize, asset: PHAsset, completed: @escaping (UIImage?) -> ()){
+        
+        let manager = PHImageManager.default()
+        
+        manager.requestImage(for: asset,
+                         
+        targetSize: targetSize,
+        contentMode: .aspectFill,
+        
+        options: nil) { (result, _) in
+            completed(result)
+        }
+    }
+    
+    func checkPhotosAccess(completed: @escaping DownloadComplete) {
+        switch PHPhotoLibrary.authorizationStatus() {
+        case .denied:
+            
+            print("Denied, request permission from settings")
+            UserDefaults.standard.set(false, forKey: "AuthPhoto")
+            completed()
+        case .restricted:
+            print("Restricted, device owner must approve")
+            UserDefaults.standard.set(false, forKey: "AuthPhoto")
+            completed()
+            
+        case .authorized:
+            
+            print("Authorized, proceed")
+            UserDefaults.standard.set(true, forKey: "AuthPhoto")
+            completed()
+            
+        case .notDetermined:
+            PHPhotoLibrary.requestAuthorization({ status in
+                if status == .authorized  {
+                    print("Permission granted, proceed")
+                    UserDefaults.standard.set(true, forKey: "AuthPhoto")
+                    if UserDefaults.standard.synchronize(){
+                        completed()
+                    }
+                    
+                } else {
+                    print("Permission denied")
+                    UserDefaults.standard.set(false, forKey: "AuthPhoto")
+                    completed()
+                    
+                }
+            })
+        @unknown default:
+            return
+        }
+    }
+    
+    func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {
+        if let cell = collectionView.cellForItem(at: indexPath) as? PhotosCell{
+            cell.photoImageView.alpha = 1.0
+        }
+    }
+    
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        
+        let asset = self.images[indexPath.item]
+        self.downloadImage(targetSize: CGSize(width: asset.pixelWidth, height: asset.pixelHeight), asset: asset, completed: { image in
+            
+            if let selectedIndexes = collectionView.indexPathsForSelectedItems?.filter({$0 != indexPath}){
+                for index in selectedIndexes{
+                    collectionView.deselectItem(at: index, animated: true)
+                }
+            }
+            
+            if let img = image{
+                self.selectedImage = img
+                self.sendPicBtn?.isHidden = false
+            }
+            else{
+                return
+            }
+        })
+    }
+    
+    lazy var sendPicBtn: UIButton? = {
+        
+        let button = UIButton.init(frame: CGRect(x: 0, y: 0, width: 60, height: 60))
+        button.backgroundColor = .white
+        button.layer.cornerRadius = button.frame.height / 2
+        button.clipsToBounds = true
+        button.setImage(UIImage(named: "SendIcon"), for: .normal)
+        button.center.x = self.cameraRollCollectionView.center.x
+        button.center.y = self.view.frame.height - 60
+        button.tintColor = UIColor(named: "LoadingColor")
+        button.addTarget(self, action: #selector(self.sendText(_:)), for: .touchUpInside)
+        self.view.addSubview(button)
+        return button
+    }()
+    
+    func uploadPhoto(image: UIImage, picID: String, completed: @escaping (Bool) -> ()){
+        
+        
+        let ref = Storage.storage().reference().child(self.chatInfo.uid + "/" + "CHAT-" + self.chatInfo.chatID + "/" + "Messages" + "/" + "TEXT-" + picID + ".jpg")
+        
+        if let uploadData = image.jpegData(compressionQuality: 0.6){
+            ref.putData(uploadData, metadata: nil, completion:{ (metaData, error) in
+                if error != nil{
+                    print(error?.localizedDescription ?? "no error")
+                    completed(false)
+                    return
+                }else{
+                    completed(true)
+                    return
+                }
+            })
+        }
+    }
+    
+    var keyBoardHeight: CGFloat = 0
+    
+    @IBAction func showCameraRoll(_ sender: UIButton){
+        
+        
+        
+        if self.cameraRollCollectionView.isHidden{
+            
+            sender.tintColor = .systemTeal
+
+            let bottomPadding = self.view.safeAreaInsets.bottom
+            
+            NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillShowNotification, object: nil)
+            NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillHideNotification, object: nil)
+                      
+            
+            UIView.setAnimationsEnabled(false)
+            self.textView.resignFirstResponder()
+            UIView.setAnimationsEnabled(true)
+    
+
+                self.bottomBar.transform = CGAffineTransform(translationX: 0, y: -(self.keyBoardHeight - bottomPadding))
+                self.tableView.contentOffset.y = -(self.keyBoardHeight - bottomPadding)
+                self.tableView.contentInset.top = self.keyBoardHeight - bottomPadding
+                self.tableView.verticalScrollIndicatorInsets.top = self.keyBoardHeight - bottomPadding
+            
+            
+            
+            self.cameraRollCollectionView.isHidden = false
+            self.cameraRollCollectionView.alpha = 0.0
+            
+            UIView.animate(withDuration: 0.2, animations: {
+                self.cameraRollCollectionView.alpha = 1.0
+            }, completion: { finished in
+                if finished{
+                    
+                    self.checkPhotosAccess{
+                        if UserDefaults.standard.bool(forKey: "AuthPhoto"){
+                            self.getImages()
+                        }
+                        else{
+                            self.presentCameraSettings()
+                        }
+                    }
+                }
+            })
+        }
+        else{
+            UIView.setAnimationsEnabled(false)
+            self.textView.becomeFirstResponder()
+            UIView.setAnimationsEnabled(true)
+            self.hidePhotosCollectionView()
+        }
+    }
+    
+    func getImages() {
+        
+        self.images.removeAll()
+        
+        let assets = PHAsset.fetchAssets(with: PHAssetMediaType.image, options: nil)
+        assets.enumerateObjects({ (object, count, stop) in
+            // self.cameraAssets.add(object)
+            self.images.append(object)
+        })
+        
+        //In order to get latest image first, we just reverse the array
+        self.images.reverse()
+        
+        self.cameraRollCollectionView.reloadData()
+    }
+
+    func presentCameraSettings() {
+        let alertController = UIAlertController(
+            title:
+            "Sorry!",
+            message:
+            "Photo Library Access must be enabled from settings in order to use this feature",
+            preferredStyle: .alert)
+        
+        alertController.addAction(UIAlertAction(title: "Cancel", style: .default))
+        alertController.addAction(UIAlertAction(title: "Settings", style: .cancel) { _ in
+            if let url = URL(string: UIApplication.openSettingsURLString) {
+                UIApplication.shared.open(url, options: self.convertToUIApplicationOpenExternalURLOptionsKeyDictionary([:]), completionHandler: { _ in
+                    // Handle
+                })
+            }
+        })
+        self.present(alertController, animated: true)
+    }
+    
+    fileprivate func convertToUIApplicationOpenExternalURLOptionsKeyDictionary(_ input: [String: Any]) -> [UIApplication.OpenExternalURLOptionsKey: Any] {
+        return Dictionary(uniqueKeysWithValues: input.map { key, value in (UIApplication.OpenExternalURLOptionsKey(rawValue: key), value)})
+    }
+    
+    func textViewDidBeginEditing(_ textView: UITextView) {
+        
+        if !self.cameraRollCollectionView.isHidden{
+            self.hidePhotosCollectionView()
+        }
+    }
+    
+    func hidePhotosCollectionView(){
+        self.cameraRollCollectionView.isHidden = true
+        self.openPhotosBtn.tintColor = UIColor(named: "LoadingColor")
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillShow), name: UIResponder.keyboardWillShowNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillHide), name: UIResponder.keyboardWillHideNotification, object: nil)
+    }
     
     @objc func keyboardWillHide(_ notification: Notification) {
         
-        if textView.isFirstResponder{
-            textView.scrollRangeToVisible(NSRange(location: 0, length: 0))
-            UIView.animate(withDuration: 0.2, animations: {
-                
-                if self.textView.text.isEmpty{
-                    self.sendTextBtn.isEnabled = false
-                }
-                self.bottomBar.transform = CGAffineTransform.identity
-                self.tableView.contentInset.top = 0
-                self.tableView.verticalScrollIndicatorInsets.top = 0
-            })
-        }
+        textView.scrollRangeToVisible(NSRange(location: 0, length: 0))
+        UIView.animate(withDuration: 0.2, animations: {
+            self.bottomBar.transform = CGAffineTransform.identity
+            self.tableView.contentInset.top = 0
+            self.tableView.verticalScrollIndicatorInsets.top = 0
+        })
     }
     
     func group(messages: [TextMessage], initial: Bool, completed: @escaping DownloadComplete){
@@ -613,9 +940,25 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                 if self.textView.isFirstResponder{
                     self.textView.resignFirstResponder()
                 }
-                
+                if !self.cameraRollCollectionView.isHidden{
+                    self.animatehideCameraRoll()
+                }
             }
         }
+    }
+    
+    func animatehideCameraRoll(){
+        UIView.animate(withDuration: 0.2, animations: {
+            self.cameraRollCollectionView.transform = CGAffineTransform(translationX: 0, y: self.view.frame.height - self.cameraRollCollectionView.frame.minY)
+            self.bottomBar.transform = CGAffineTransform.identity
+            self.tableView.contentInset.top = 0
+            self.tableView.verticalScrollIndicatorInsets.top = 0
+        }, completion: { finished in
+            if finished{
+                self.hidePhotosCollectionView()
+                self.cameraRollCollectionView.transform = .identity
+            }
+        })
     }
     
 
@@ -655,8 +998,8 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         }, completion: nil)
       
     }
-
-    override func viewDidDisappear(_ animated: Bool) {
+    
+    deinit {
         self.listener?.remove()
         self.downloader?.invalidateSessionAndCancel(true)
         self.downloader = nil
@@ -821,10 +1164,34 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
             }
         }
         if self.textView.text.isEmpty{
-            self.sendTextBtn.isEnabled = false
+
+            if self.openPhotosBtn.isHidden{
+                self.openPhotosBtn.isHidden = false
+                self.sendTextBtn.isHidden = true
+
+                self.openPhotosBtn.alpha = 0.0
+                UIView.animate(withDuration: 0.25, animations: {
+                    self.openPhotosBtn.alpha = 1.0
+                }, completion: { finished in
+                    if finished{
+                    }
+                })
+            }
+
         }
         else{
-            self.sendTextBtn.isEnabled = true
+
+            if self.sendTextBtn.isHidden{
+                self.sendTextBtn.isHidden = false
+                self.openPhotosBtn.isHidden = true
+                self.sendTextBtn.alpha = 0.0
+                UIView.animate(withDuration: 0.25, animations: {
+                    self.sendTextBtn.alpha = 1.0
+                }, completion: { finished in
+                    if finished{
+                    }
+                })
+            }
         }
         bottomBar.setNeedsLayout()
         bottomBar.layoutIfNeeded()

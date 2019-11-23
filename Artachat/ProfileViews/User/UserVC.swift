@@ -39,15 +39,9 @@ class UserVC: UITableViewController {
         }
     }
     
-    
-    @objc func newchat(_ sender: UIBarButtonItem){
-        
-        self.performSegue(withIdentifier: "newchat", sender: nil)
-    }
-    
+
     var downloadingProfiles = [String]()
     var header: ProfileHeaderView?
-    
     
     
     @objc func refresh(_ sender: BouncingTitleRefreshControl){
@@ -115,6 +109,8 @@ class UserVC: UITableViewController {
     }
     
     
+    
+    
     @IBAction func unwindToFeed(segue:  UIStoryboardSegue) {
         
     }
@@ -132,32 +128,75 @@ class UserVC: UITableViewController {
         
         //tableView.allowsSelection = false
 
-        self.navigationController?.navigationBar.layer.shadowColor = nil
-        
         let refresher = BouncingTitleRefreshControl(title: "artachat")
         refresher.addTarget(self, action: #selector(self.refresh(_:)), for: UIControl.Event.valueChanged)
         
         tableView.register(UINib(nibName: "ChatWithPictureCell", bundle: nil), forCellReuseIdentifier: "PictureGroupChat")
         tableView.register(UINib(nibName: "ChatWithTextCell", bundle: nil), forCellReuseIdentifier: "TextGroupChat")
-
+        
         self.header = self.tableView.loadUserHeaderFromNib()
         
         self.tableView.addSubview(refresher)
-        self.navigationController?.navigationBar.setBackgroundImage(UIImage(), for: UIBarMetrics.default)
-        self.navigationController?.navigationBar.shadowImage = UIImage()
 
-        
         if let imageData = (userInfo.dp)?.jpegData(compressionQuality: 1.0){
             self.header?.setUpInfo(username: userInfo.username, fullname: userInfo.fullName, bio: userInfo.bio, notifID: userInfo.notifID, dpUID: nil, data: imageData, actionBtnTitle: "Edit Profile")
         }
      
         self.loadedchats.checkAndLoadChats(vc: self, type: "Chats") { _ in
-            DispatchQueue.main.async {
+            DispatchQueue(label: "refresh").async {
                 if self.loadedchats.isEmpty{
                     self.refresh(refresher)
                 }
             }
         }
+        if self.navigationController?.viewControllers.first == self{
+                //Clicked on profile button
+            self.navigationController?.navigationBar.layer.shadowColor = nil
+            self.navigationController?.navigationBar.setBackgroundImage(UIImage(), for: UIBarMetrics.default)
+            self.navigationController?.navigationBar.shadowImage = UIImage()
+            self.navigationItem.setRightBarButton(self.downBtn, animated: true)
+        }
+        else{
+            //From Search
+            
+        }
+    }
+    
+    override func viewDidAppear(_ animated: Bool) {
+        
+        if self.navigationController?.viewControllers.first == self{
+                //Clicked on profile button
+            
+            UIView.animate(withDuration: 0.2, animations: {
+                (self.downBtn?.customView?.subviews.first as? UIButton)?.transform = CGAffineTransform(scaleX: 1, y: -1)
+            })
+        }
+    }
+    
+    lazy var downBtn: UIBarButtonItem? = {
+        
+        guard let navigationBar = self.navigationController?.navigationBar else { return nil }
+
+        let heightToSet = navigationBar.frame.height - 5
+
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: heightToSet + 10, height: heightToSet))
+        
+        let button = UIButton(frame: CGRect(x: 0, y: 0, width: heightToSet + 10, height: heightToSet))
+
+        view.addSubview(button)
+        button.center = view.center
+        
+        button.addTarget(self, action: #selector(backToFeed(_:)), for: .touchUpInside)
+        button.setImage(UIImage(systemName: "chevron.up"), for: .normal)
+        button.imageView?.contentMode = .scaleToFill
+        
+        return UIBarButtonItem(customView: view)
+        
+    }()
+    
+    @objc func backToFeed(_ sender: UIButton){
+        
+        self.performSegue(withIdentifier: "ToFeed", sender: nil)
     }
     
     override func viewDidDisappear(_ animated: Bool) {

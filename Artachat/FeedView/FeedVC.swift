@@ -313,7 +313,17 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
                                 let bio = document["Bio"] as? String
                                 let dpLink = document["ProfilePicID"] as? String
                                 let notifID = document["Notification ID"] as? String
+                                
                                 let user = UserInfo(uid: uid, dp: nil, dpID: dpLink ?? "nil", username: username ?? "null", fullName: fullname ?? "null", bio: bio ?? "", notifID: notifID ?? "", userFollowing: nil)
+
+                                if uid == userInfo.uid{
+                                    user.dp = userInfo.dp
+                                    user.dpID = userInfo.dpID
+                                    self.loadedUsers.append(user)
+                                    FeedVC.searchTable.reloadData()
+                                    continue
+                                }
+                                
                                 self.loadedUsers.append(user)
                                 FeedVC.searchTable.reloadData()
                                 let ref = Storage.storage().reference()
@@ -324,7 +334,7 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
                                     }
                                     else{
                                         
-                                        self.downloader.requestImage(with: url, options: .scaleDownLargeImages, context: nil, progress: nil, completed: { (image, data, error, finished) in
+                                        self.downloader.requestImage(with: url, options: [.scaleDownLargeImages, .refreshCached], context: nil, progress: nil, completed: { (image, data, error, finished) in
                                             if error != nil{
                                                 print(error?.localizedDescription ?? "")
                                                 return
@@ -731,7 +741,12 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         }
         else if tableView == FeedVC.searchTable{
             self.selectedUser = self.loadedUsers[indexPath.row]
-            self.performSegue(withIdentifier: "ToFriend", sender: nil)
+            if selectedUser?.uid == userInfo.uid{
+                self.performSegue(withIdentifier: "toProfileFromSearch", sender: nil)
+            }
+            else{
+                self.performSegue(withIdentifier: "ToFriend", sender: nil)
+            }
         }
     }
     
