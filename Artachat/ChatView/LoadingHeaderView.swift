@@ -28,8 +28,6 @@ class LoadingHeaderView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         
-        cp.frame.size.height = self.frame.height - 10
-        cp.frame.size.width = cp.frame.height
         cp.center = self.center
     }
     /*

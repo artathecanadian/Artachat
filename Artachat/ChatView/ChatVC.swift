@@ -101,8 +101,8 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
 
         NotificationCenter.default.addObserver(self, selector: #selector(appAppeared(_:)), name: UIApplication.didBecomeActiveNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(appDisappeared(_:)), name: UIApplication.didEnterBackgroundNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillShow), name: UIResponder.keyboardWillShowNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillHide), name: UIResponder.keyboardWillHideNotification, object: nil)
+        
+        self.setKeyBoardNotifs()
 
         self.initialWidth = textView.frame.width
         self.initialHeight = textView.frame.height
@@ -113,7 +113,6 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         textViewBack.clipsToBounds = true
         self.tableView.tableFooterView = self.loadingHeaderView
         self.loadingHeaderView?.cp.isHidden = true
-        
 
         self.navigationItem.title = chatInfo.chatCaption
         
@@ -145,7 +144,6 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
     
     
     var isLoadingTexts = false
-    var spinner: MapSpinnerView!
     
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
@@ -192,8 +190,13 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
     @objc func appAppeared(_ notification: Notification){
           
     
-        self.loadingHeaderView?.cp.animate()
-
+        if let view = cameraRollCollectionView.backgroundView{
+            view.addViewSpinner(centerX: view.center.x, centerY: (cameraRollCollectionView.visibleSize.height / 2), width: 40, height: 40)
+        }
+        
+        if let header = self.loadingHeaderView{
+            header.addViewSpinner(centerX: header.center.x, centerY: header.center.y, width: 40, height: 40)
+        }
     }
     
     @objc func appDisappeared(_ notification: Notification){
@@ -225,7 +228,6 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
             
             if let img = self.selectedImage{
                 self.selectedImage = nil
-                self.sendPicBtn?.isHidden = true
                 if !self.cameraRollCollectionView.isHidden{
                     self.animatehideCameraRoll()
                 }
@@ -377,18 +379,21 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         collectionView.alwaysBounceVertical = true
         collectionView.backgroundColor = .systemBackground
         
-        var spinner = MapSpinnerView.init(frame: CGRect(x: 0, y: 0, width: 40, height: 40))
-        self.view.addSubview(collectionView)
+
         let view = UIView.init(frame: collectionView.frame)
         collectionView.backgroundView = view
-        view.addSubview(spinner)
-        spinner.center.x = view.center.x
-        spinner.center.y = (collectionView.visibleSize.height / 2)
-        spinner.animate()
+        
+     
+        view.addViewSpinner(centerX: view.center.x, centerY: (collectionView.visibleSize.height / 2), width: 40, height: 40)
+        
+        self.view.addSubview(collectionView)
+        
         collectionView.isHidden = true
         
         return collectionView
     }()
+    
+    
     
     func numberOfSections(in collectionView: UICollectionView) -> Int {
         return 1
@@ -404,19 +409,22 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         cell?.photoImageView.clipsToBounds = true
         cell?.photoImageView.image = nil
         
+        let options = PHImageRequestOptions()
+        options.deliveryMode = .opportunistic
+        options.version = .current
         
-        
-        self.downloadImage(targetSize: CGSize(width: 120, height: 120), asset: self.images[indexPath.item], completed: { image in
-            DispatchQueue.main.async {
-                cell?.photoImageView.image = image
-            }
-        })
- 
+        if let layout = collectionView.collectionViewLayout as? CollectionViewLayout{
+            self.downloadImage(options: options, targetSize: CGSize(width: layout.itemSize.width * 2, height: layout.itemSize.height * 2), asset: self.images[indexPath.item], completed: { image in
+                DispatchQueue.main.async {
+                    cell?.photoImageView.image = image
+                }
+            })
+        }
         
         return cell!
     }
     
-    func downloadImage(targetSize: CGSize, asset: PHAsset, completed: @escaping (UIImage?) -> ()){
+    func downloadImage(options: PHImageRequestOptions?, targetSize: CGSize, asset: PHAsset, completed: @escaping (UIImage?) -> ()){
         
         let manager = PHImageManager.default()
         
@@ -425,28 +433,28 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         targetSize: targetSize,
         contentMode: .aspectFill,
         
-        options: nil) { (result, _) in
+        options: options) { (result, _) in
             completed(result)
         }
     }
     
-    func checkPhotosAccess(completed: @escaping DownloadComplete) {
+    func checkPhotosAccess(completed: @escaping (PHAuthorizationStatus, Bool) -> ()) {
         switch PHPhotoLibrary.authorizationStatus() {
         case .denied:
             
             print("Denied, request permission from settings")
             UserDefaults.standard.set(false, forKey: "AuthPhoto")
-            completed()
+            completed(.denied, false)
         case .restricted:
             print("Restricted, device owner must approve")
             UserDefaults.standard.set(false, forKey: "AuthPhoto")
-            completed()
+            completed(.restricted, false)
             
         case .authorized:
             
             print("Authorized, proceed")
             UserDefaults.standard.set(true, forKey: "AuthPhoto")
-            completed()
+            completed(.authorized, false)
             
         case .notDetermined:
             PHPhotoLibrary.requestAuthorization({ status in
@@ -454,14 +462,13 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                     print("Permission granted, proceed")
                     UserDefaults.standard.set(true, forKey: "AuthPhoto")
                     if UserDefaults.standard.synchronize(){
-                        completed()
+                        completed(.authorized, true)
                     }
                     
                 } else {
                     print("Permission denied")
                     UserDefaults.standard.set(false, forKey: "AuthPhoto")
-                    completed()
-                    
+                    completed(.denied, true)
                 }
             })
         @unknown default:
@@ -475,25 +482,52 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         }
     }
     
+    func collectionView(_ collectionView: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
+        
+        if collectionView.indexPathsForSelectedItems?.contains(indexPath) ?? false{
+            collectionView.deselectItem(at: indexPath, animated: true)
+            self.collectionView(collectionView, didDeselectItemAt: indexPath)
+            self.sendPicBtn?.isHidden = true
+            self.selectedImage = nil
+
+            return false
+        }
+        else{
+            
+            return true
+        }
+    }
+    
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         
         let asset = self.images[indexPath.item]
-        self.downloadImage(targetSize: CGSize(width: asset.pixelWidth, height: asset.pixelHeight), asset: asset, completed: { image in
-            
-            if let selectedIndexes = collectionView.indexPathsForSelectedItems?.filter({$0 != indexPath}){
-                for index in selectedIndexes{
-                    collectionView.deselectItem(at: index, animated: true)
+        
+        let options = PHImageRequestOptions()
+        options.deliveryMode = .highQualityFormat
+        options.isSynchronous = true
+        options.resizeMode = .exact
+        options.version = .current
+
+        
+        DispatchQueue.global(qos: .background).sync {
+            self.downloadImage(options: options, targetSize: CGSize(width: asset.pixelWidth, height: asset.pixelHeight), asset: asset, completed: { image in
+                
+                DispatchQueue.main.async {
+                    if let selectedIndexes = collectionView.indexPathsForSelectedItems?.filter({$0 != indexPath}){
+                        for index in selectedIndexes{
+                            collectionView.deselectItem(at: index, animated: true)
+                        }
+                    }
+                    if let img = image{
+                        self.selectedImage = img
+                        self.sendPicBtn?.isHidden = false
+                    }
+                    else{
+                        return
+                    }
                 }
-            }
-            
-            if let img = image{
-                self.selectedImage = img
-                self.sendPicBtn?.isHidden = false
-            }
-            else{
-                return
-            }
-        })
+            })
+        }
     }
     
     lazy var sendPicBtn: UIButton? = {
@@ -557,27 +591,47 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                 self.tableView.verticalScrollIndicatorInsets.top = self.keyBoardHeight - bottomPadding
             
             
-            
             self.cameraRollCollectionView.isHidden = false
+            (self.cameraRollCollectionView.backgroundView?.subviews.first as? MapSpinnerView)?.isHidden = false
+
             self.cameraRollCollectionView.alpha = 0.0
+            
             
             UIView.animate(withDuration: 0.2, animations: {
                 self.cameraRollCollectionView.alpha = 1.0
             }, completion: { finished in
                 if finished{
                     
-                    self.checkPhotosAccess{
-                        if UserDefaults.standard.bool(forKey: "AuthPhoto"){
+                    self.checkPhotosAccess{ status, firstTime in
+                        
+                        if status == .authorized{
+                            (self.cameraRollCollectionView.backgroundView?.subviews.first as? MapSpinnerView)?.isHidden = true
                             self.getImages()
                         }
                         else{
-                            self.presentCameraSettings()
+                            if firstTime{
+                                self.hideCameraRollAndSwitchToKeyboard()
+                            }
+                            else{
+                                if status == .restricted{
+                                    self.hideCameraRollAndSwitchToKeyboard()
+                                }
+                                else{
+                                    self.presentCameraSettings()
+                                }
+                            }
                         }
                     }
                 }
             })
         }
         else{
+            self.hideCameraRollAndSwitchToKeyboard()
+        }
+    }
+    
+    func hideCameraRollAndSwitchToKeyboard(){
+        DispatchQueue.main.async {
             UIView.setAnimationsEnabled(false)
             self.textView.becomeFirstResponder()
             UIView.setAnimationsEnabled(true)
@@ -609,7 +663,12 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
             "Photo Library Access must be enabled from settings in order to use this feature",
             preferredStyle: .alert)
         
-        alertController.addAction(UIAlertAction(title: "Cancel", style: .default))
+        alertController.addAction(UIAlertAction(title: "Cancel", style: .default) { _ in
+            UIView.setAnimationsEnabled(false)
+            self.textView.becomeFirstResponder()
+            UIView.setAnimationsEnabled(true)
+            self.hidePhotosCollectionView()
+        })
         alertController.addAction(UIAlertAction(title: "Settings", style: .cancel) { _ in
             if let url = URL(string: UIApplication.openSettingsURLString) {
                 UIApplication.shared.open(url, options: self.convertToUIApplicationOpenExternalURLOptionsKeyDictionary([:]), completionHandler: { _ in
@@ -617,7 +676,10 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                 })
             }
         })
-        self.present(alertController, animated: true)
+        
+        DispatchQueue.main.async {
+            self.present(alertController, animated: true)
+        }
     }
     
     fileprivate func convertToUIApplicationOpenExternalURLOptionsKeyDictionary(_ input: [String: Any]) -> [UIApplication.OpenExternalURLOptionsKey: Any] {
@@ -634,6 +696,14 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
     func hidePhotosCollectionView(){
         self.cameraRollCollectionView.isHidden = true
         self.openPhotosBtn.tintColor = UIColor(named: "LoadingColor")
+        self.sendPicBtn?.isHidden = true
+        self.images.removeAll()
+        self.selectedImage = nil
+        self.cameraRollCollectionView.reloadData()
+        self.setKeyBoardNotifs()
+    }
+    
+    func setKeyBoardNotifs(){
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillShow), name: UIResponder.keyboardWillShowNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillHide), name: UIResponder.keyboardWillHideNotification, object: nil)
     }
@@ -721,9 +791,6 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         
         var query: Query!
         
-        self.loadingHeaderView?.cp.animate()
-        self.loadingHeaderView?.cp.isHidden = false
-
         if fromInterval == ""{
             query = ref.whereField("Timestamp", isLessThanOrEqualTo: currentDate(asString: true, dateToUse: Date().adding(hours: 1), toFirestoreFormat: true).0 ?? "").whereField("Deleted", isEqualTo: false).order(by: "Timestamp", descending: true).limit(to: 15)
         }
@@ -1297,5 +1364,20 @@ extension UIView{
         blurEffectView.frame = self.bounds
         blurEffectView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         self.insertSubview(blurEffectView, at: 0)
+    }
+    
+    func addViewSpinner(centerX: CGFloat, centerY: CGFloat, width: CGFloat, height: CGFloat){
+        
+        if let oldSpinner = self.subviews.first(where: {$0.isKind(of: MapSpinnerView.self)}){
+            oldSpinner.removeFromSuperview()
+        }
+        
+        let spinner = MapSpinnerView.init(frame: CGRect(x: 0, y: 0, width: width, height: height))
+
+        self.addSubview(spinner)
+        
+        spinner.center.x = centerX
+        spinner.center.y = centerY
+        spinner.animate()
     }
 }

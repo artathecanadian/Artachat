@@ -10,7 +10,7 @@ import UIKit
 
 class CollectionViewLayout: UICollectionViewFlowLayout {
 
-    let innerSpace: CGFloat = 1.0
+    let innerSpace: CGFloat = 0.5
     let numberOfCellsOnRow: CGFloat = 3
     override init() {
         super.init()

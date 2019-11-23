@@ -143,7 +143,7 @@ class UserVC: UITableViewController {
         }
      
         self.loadedchats.checkAndLoadChats(vc: self, type: "Chats") { _ in
-            DispatchQueue(label: "refresh").async {
+            DispatchQueue.main.async {
                 if self.loadedchats.isEmpty{
                     self.refresh(refresher)
                 }

@@ -47,7 +47,7 @@
                                 </constraints>
                             </imageView>
                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="C6V-kc-z0o" customClass="SkeletonView" customModule="Artachat" customModuleProvider="target">
-                                <rect key="frame" x="10" y="144" width="35" height="35"/>
+                                <rect key="frame" x="10" y="141.5" width="35" height="35"/>
                                 <subviews>
                                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="FbO-j7-8xw" userLabel="Profile Picture Masking View">
                                         <rect key="frame" x="0.0" y="0.0" width="35" height="35"/>
@@ -91,7 +91,7 @@
                         <constraints>
                             <constraint firstItem="lLA-pB-Y4C" firstAttribute="leading" secondItem="4kH-oq-6Ae" secondAttribute="trailing" constant="10" id="2OB-Uk-Wgn"/>
                             <constraint firstItem="Ydf-HO-aex" firstAttribute="top" secondItem="Gtj-GE-Q77" secondAttribute="top" constant="5" id="FE3-zj-XSX"/>
-                            <constraint firstAttribute="bottom" secondItem="C6V-kc-z0o" secondAttribute="bottom" id="Kyu-tz-PWc"/>
+                            <constraint firstAttribute="bottom" secondItem="C6V-kc-z0o" secondAttribute="bottom" constant="2.5" id="Kyu-tz-PWc"/>
                             <constraint firstItem="1BO-U1-piv" firstAttribute="top" secondItem="Gtj-GE-Q77" secondAttribute="top" constant="5" id="QpU-3F-QsI"/>
                             <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="lLA-pB-Y4C" secondAttribute="trailing" constant="55" id="QyA-OP-cbn"/>
                             <constraint firstItem="lLA-pB-Y4C" firstAttribute="top" secondItem="1BO-U1-piv" secondAttribute="bottom" id="Sp4-Lb-dFl"/>
