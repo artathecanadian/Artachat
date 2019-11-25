@@ -59,19 +59,19 @@ class UserVC: UITableViewController {
                 self.downloader?.cancelAllDownloads()
                 self.tableView.downloadUserInfo(uid: userInfo.uid, downloadingPersonalDP: true, downloader: self.downloader, userInfo: userInfo, completed: { fullName, username, dpID, notifID, bio, data in
                     
-                    userInfo.username.removeAll()
-                    userInfo.fullName.removeAll()
-                    userInfo.bio.removeAll()
-                    userInfo.notifID.removeAll()
-                    if dpID != userInfo.dpID{
-                        userInfo.dpID.removeAll()
+                    if let data = data{
+                        userInfo.username.removeAll()
+                        userInfo.fullName.removeAll()
+                        userInfo.bio.removeAll()
+                        userInfo.notifID.removeAll()
+                        if dpID != userInfo.dpID{
+                            userInfo.dpID.removeAll()
+                        }
+                        self.header?.setUpInfo(username: username, fullname: fullName, bio: bio, notifID: notifID, dpUID: dpID, data: data, actionBtnTitle: "Edit Profile")
+                        
+                        self.setUserInfo(username: username, fullname: fullName, data: data, bio: bio, notifID: notifID, dpUID: dpID)
                     }
                     
-                    self.header?.setUpInfo(username: username, fullname: fullName, bio: bio, notifID: notifID, dpUID: dpID, data: data, actionBtnTitle: "Edit Profile")
-                    
-                    self.setUserInfo(username: username, fullname: fullName, data: data, bio: bio, notifID: notifID, dpUID: dpID)
-                    
-                   
                     self.downloadChats(){
                         self.isLoading = false
                         if sender.isRefreshing{
@@ -188,7 +188,8 @@ class UserVC: UITableViewController {
         
         button.addTarget(self, action: #selector(backToFeed(_:)), for: .touchUpInside)
         button.setImage(UIImage(systemName: "chevron.up"), for: .normal)
-        button.imageView?.contentMode = .scaleToFill
+        let configuration = UIImage.SymbolConfiguration.init(pointSize: 17, weight: UIImage.SymbolWeight.black, scale: UIImage.SymbolScale.large)
+        button.setPreferredSymbolConfiguration(configuration, forImageIn: .normal)
         
         return UIBarButtonItem(customView: view)
         

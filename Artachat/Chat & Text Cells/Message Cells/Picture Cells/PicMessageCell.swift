@@ -22,7 +22,6 @@ class PicMessageCell: UITableViewCell {
 
     @IBOutlet var dpMaskingViews: [UIView]!
     @IBOutlet var nameMaskingViews: [UIView]!
-
     
     
     let circularProgress = CircularProgress(frame: CGRect(x: 0, y: 0, width: 60, height: 60))
@@ -90,4 +89,11 @@ class PicMessageCell: UITableViewCell {
         // Configure the view for the selected state
     }
     
+    override func prepareForReuse() {
+        if self.textImgView.subviews.contains(circularProgress){
+            circularProgress.setProgressWithAnimation(duration: 0, value: 0, from: 0, finished: true){
+                
+            }
+        }
+    }
 }

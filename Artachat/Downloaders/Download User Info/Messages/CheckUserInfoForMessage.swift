@@ -17,10 +17,26 @@ extension UITableView{
         cell?.addLabel(section: section, nameLbl: nameLbl, textMsg: textMsg, chatVC: chatVC, cell: cell)
 
         cell?.addUserImage(section: section, dp: dp, textMsg: textMsg, chatVC: chatVC)
+        
+        if textMsg.uid == chatVC.chatInfo.uid{
+            
+            textMsg.username = chatVC.chatInfo.username
+            textMsg.fullname = chatVC.chatInfo.fullName
+            nameLbl.text = chatVC.chatInfo.fullName ?? chatVC.chatInfo.username
+            
+            if let data = chatVC.chatInfo.userImage{
+                let userImage = UIImage(data: data)
+                textMsg.dp = userImage
+                textMsg.dpID = chatVC.chatInfo.userImageID
+                dp.image = userImage
+            }
+        }
 
+        if textMsg.username != nil || textMsg.fullname != nil{
+            cell?.removeLabelLoad()
+        }
         if textMsg.dp != nil{
             cell?.removeDpLoad()
-            cell?.removeLabelLoad()
         }
         else{
             switch messages.firstIndex(where: {$0.contains(where: {$0.uid == textMsg.uid})}){

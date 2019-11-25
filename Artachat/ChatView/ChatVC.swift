@@ -11,6 +11,7 @@ import Firebase
 import SDWebImage
 import FirebaseFirestore
 import Photos
+import AVFoundation
 
 class TextMessage: Equatable{
     
@@ -57,7 +58,7 @@ class TextMessage: Equatable{
     }
 }
 
-class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITextViewDelegate, UICollectionViewDelegate, UICollectionViewDataSource {
+class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITextViewDelegate, UICollectionViewDelegate, UICollectionViewDataSource, AVCapturePhotoCaptureDelegate {
 
     var chatInfo = GroupChat()
     var listener: ListenerRegistration?
@@ -68,8 +69,8 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
     var allMessages = [[TextMessage]]()
     var images = [PHAsset]()
 
-
-    @IBOutlet weak var textViewBack: UIView!
+    @IBOutlet weak var bottomBarInnerView: UIView!
+    
     @IBOutlet weak var textView: UITextView!
     
     @IBOutlet weak var bottomBar: UIView!
@@ -79,6 +80,36 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
 
     @IBOutlet weak var sendTextBtn: UIButton!
     var loadingHeaderView: LoadingHeaderView?
+    
+    var captureSession: AVCaptureSession?
+    var videoPreviewLayer: AVCaptureVideoPreviewLayer?
+    var output: AVCapturePhotoOutput?
+    var frontCamera: AVCaptureDevice?
+    var rearCamera: AVCaptureDevice?
+    var currentCameraPosition: CameraPosition?
+    var frontCameraInput: AVCaptureDeviceInput?
+    var rearCameraInput: AVCaptureDeviceInput?
+    var flashMode = AVCaptureDevice.FlashMode.off
+    var photoCaptureCompletionBlock: ((UIImage?, Error?) -> Void)?
+    var camPos = "Back"
+    let minimumZoom: CGFloat = 1.0
+    let maximumZoom: CGFloat = 3.0
+    var lastZoomFactor: CGFloat = 1.0
+     
+
+    enum CameraControllerError: Swift.Error {
+        case captureSessionAlreadyRunning
+        case captureSessionIsMissing
+        case inputsAreInvalid
+        case invalidOperation
+        case noCamerasAvailable
+        case unknown
+    }
+    
+    public enum CameraPosition {
+        case front
+        case rear
+    }
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -109,8 +140,8 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         self.textViewDidChange(self.textView)
         self.setPlaceholder(textView: textView, textColor: .secondaryLabel)
        
-        textViewBack.layer.cornerRadius = textViewBack.frame.height / 2
-        textViewBack.clipsToBounds = true
+        bottomBarInnerView.layer.cornerRadius = bottomBarInnerView.frame.height / 2
+        bottomBarInnerView.clipsToBounds = true
         self.tableView.tableFooterView = self.loadingHeaderView
         self.loadingHeaderView?.cp.isHidden = true
 
@@ -147,8 +178,8 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
     
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        textViewBack.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
-        textViewBack.layer.borderWidth = 1.5
+        bottomBarInnerView.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
+        bottomBarInnerView.layer.borderWidth = 1.5
         //self.textView.becomeFirstResponder()
         
     }
@@ -158,7 +189,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
     }
     
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        textViewBack.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
+        bottomBarInnerView.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
     }
     
     
@@ -208,6 +239,12 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
     var selectedImage: UIImage?
     
     @IBOutlet weak var openPhotosBtn: UIButton!
+    
+    @IBOutlet weak var openCameraBtn: UIButton!
+    
+    
+    
+    
     
     @IBAction func sendText(_ sender: UIButton){
         let date = self.currentDate(asString: true, dateToUse: Date(), toFirestoreFormat: true).0
@@ -261,7 +298,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                             
                             if let c = cell as? PicMessageCell{
                                 UIView.animate(withDuration: 0.8, delay: 0, options: [.autoreverse, .repeat], animations: {
-                                    c.textImgView.alpha = 0.80
+                                    c.textImgView.alpha = 0.60
                                 }, completion: nil)
                                 self.uploadPhoto(image: message.messageImg!, picID: newMessageRef.documentID, completed: { success in
                                     if success{
@@ -278,7 +315,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                             if let c = cell as? TextMessageCell{
                                 
                                 UIView.animate(withDuration: 0.8, delay: 0, options: [.autoreverse, .repeat], animations: {
-                                    c.textViewBack.alpha = 0.80
+                                    c.textViewBack.alpha = 0.60
                                 }, completion: nil)
                                 self.uploadText(newMessageRef: newMessageRef, data: data, cell: c)
                             }
@@ -345,25 +382,26 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
     @objc func keyboardWillShow(_ notification: Notification) {
 
         let bottomPadding = self.view.safeAreaInsets.bottom
-        
-        
+
         if textView.isFirstResponder{
             if let keyboardFrame: NSValue = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue {
-                let keyboardRectangle = keyboardFrame.cgRectValue
-                let keyboardHeight = keyboardRectangle.height
-                self.keyBoardHeight = keyboardHeight
-                UIView.animate(withDuration: 0.2, animations: {
-                    self.bottomBar.transform = CGAffineTransform(translationX: 0, y: -(keyboardHeight - bottomPadding))
-                    self.tableView.contentOffset.y -= keyboardHeight - bottomPadding
-                    self.tableView.contentInset.top = keyboardHeight - bottomPadding
-                    self.tableView.verticalScrollIndicatorInsets.top = keyboardHeight - bottomPadding
-                    if !self.tableView.visibleCells.isEmpty{
-                        self.tableView.scrollToRow(at: IndexPath(row: 0, section: 0), at: .top, animated: true)
-                    }
-                }, completion: { finished in
-                    if finished{}
-                })
-                
+                if (notification.userInfo?[UIResponder.keyboardIsLocalUserInfoKey] as? Bool ?? true){
+                    let keyboardRectangle = keyboardFrame.cgRectValue
+                    let keyboardHeight = keyboardRectangle.height
+                    self.keyBoardHeight = keyboardHeight
+                    UIView.animate(withDuration: 0.2, animations: {
+                        self.bottomBar.transform = CGAffineTransform(translationX: 0, y: -(keyboardHeight - bottomPadding))
+                        
+                        if self.tableView.contentInset.top == 0{
+                            self.tableView.contentOffset.y -= keyboardHeight - bottomPadding
+                        }
+                        self.tableView.contentInset.top = keyboardHeight - bottomPadding
+                        self.tableView.verticalScrollIndicatorInsets.top = keyboardHeight - bottomPadding
+                        
+                    }, completion: { finished in
+                        if finished{}
+                    })
+                }
             }
         }
     }
@@ -476,13 +514,13 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         }
     }
     
-    func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {
+    internal func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {
         if let cell = collectionView.cellForItem(at: indexPath) as? PhotosCell{
             cell.photoImageView.alpha = 1.0
         }
     }
     
-    func collectionView(_ collectionView: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
+    internal func collectionView(_ collectionView: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
         
         if collectionView.indexPathsForSelectedItems?.contains(indexPath) ?? false{
             collectionView.deselectItem(at: indexPath, animated: true)
@@ -498,7 +536,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         }
     }
     
-    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+    internal func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         
         let asset = self.images[indexPath.item]
         
@@ -530,7 +568,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         }
     }
     
-    lazy var sendPicBtn: UIButton? = {
+    fileprivate lazy var sendPicBtn: UIButton? = {
         
         let button = UIButton.init(frame: CGRect(x: 0, y: 0, width: 60, height: 60))
         button.backgroundColor = .white
@@ -539,13 +577,14 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         button.setImage(UIImage(named: "SendIcon"), for: .normal)
         button.center.x = self.cameraRollCollectionView.center.x
         button.center.y = self.view.frame.height - 60
-        button.tintColor = UIColor(named: "LoadingColor")
+        button.tintColor = .cyan
         button.addTarget(self, action: #selector(self.sendText(_:)), for: .touchUpInside)
+        button.setRadiusWithShadow()
         self.view.addSubview(button)
         return button
     }()
     
-    func uploadPhoto(image: UIImage, picID: String, completed: @escaping (Bool) -> ()){
+    fileprivate func uploadPhoto(image: UIImage, picID: String, completed: @escaping (Bool) -> ()){
         
         
         let ref = Storage.storage().reference().child(self.chatInfo.uid + "/" + "CHAT-" + self.chatInfo.chatID + "/" + "Messages" + "/" + "TEXT-" + picID + ".jpg")
@@ -564,11 +603,447 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         }
     }
     
-    var keyBoardHeight: CGFloat = 0
+    fileprivate var keyBoardHeight: CGFloat = 0
     
-    @IBAction func showCameraRoll(_ sender: UIButton){
+    
+    
+    @IBAction func openCamera(_ sender: UIButton) {
+        
+    NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillShowNotification, object: nil)
+    NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillHideNotification, object: nil)
+        
+        UIView.setAnimationsEnabled(false)
+        self.textView.resignFirstResponder()
+        UIView.setAnimationsEnabled(true)
+        
+        self.cameraView.isHidden = false
+        self.cameraView.frame.origin.y = self.bottomBar.frame.maxY
+        
+        self.cameraView.cameraMenuBarView.isHidden = false
+        self.cameraView.cameraMenuBarView.alpha = 0.0
+
+        UIView.animate(withDuration: 0.2, animations: {
+            self.cameraView.cameraMenuBarView.alpha = 1.0
+        }, completion: { finished in
+            self.navigationController?.setNavigationBarHidden(true, animated: true)
+
+            if finished{
+                UIView.animate(withDuration: 0.2, animations: {
+                    self.bottomBar.transform = self.bottomBar.transform.translatedBy(x: 0, y: -(self.view.frame.height - self.view.safeAreaInsets.bottom - self.view.safeAreaInsets.top - self.bottomBar.frame.height + self.bottomBar.transform.ty))
+                    self.cameraView.frame.origin.y = 0
+                    
+                }, completion: { finished in
+                    if finished{
+
+                        self.tableView.contentInset.top = 0
+
+                        if let button = self.cameraView.cameraMenuBarView.subviews.first as? UIButton{
+                            UIView.animate(withDuration: 0.5, animations: {
+                                button.transform = CGAffineTransform(scaleX: 1, y: -1)
+                            })
+                        }
+                        self.checkCameraAccess(completed: { status, firstTime in
+                            if status == .authorized{
+                                self.setUpCam()
+                            }
+                            else{
+                                if firstTime{
+                                    //self.hideCameraRollAndSwitchToKeyboard()
+                                }
+                                else{
+                                    if status == .restricted{
+                                        //self.hideCameraRollAndSwitchToKeyboard()
+                                    }
+                                    else{
+                                        self.presentCameraSettings()
+                                    }
+                                }
+                            }
+                        })
+                    }
+                })
+            }
+        })
+    }
+    
+    func presentCameraSettings() {
+        let alertController = UIAlertController(title: "Sorry!",
+                                                message: "Camera Access must be enabled from settings in order to use this feature",
+                                                preferredStyle: .alert)
+        alertController.addAction(UIAlertAction(title: "Cancel", style: .default))
+        alertController.addAction(UIAlertAction(title: "Settings", style: .cancel) { _ in
+            if let url = URL(string: UIApplication.openSettingsURLString) {
+                UIApplication.shared.open(url, options: self.convertToUIApplicationOpenExternalURLOptionsKeyDictionary([:]), completionHandler: { _ in
+                    // Handle
+                })
+            }
+        })
+        present(alertController, animated: true)
+    }
+    
+    @objc func takePicture(_ sender: UIButton){
+        
+        let settings = AVCapturePhotoSettings()
+        settings.flashMode = self.flashMode
+        self.output?.capturePhoto(with: settings, delegate: self)
+    }
+    
+    func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
+        
+        if let data = photo.fileDataRepresentation(){
+            if let image = UIImage(data: data){
+                self.add(image: image)
+            }
+        }
+    }
+    
+    func add(image: UIImage){
+        
+        captureSession?.removeInput((captureSession?.inputs.first)!)
+        videoPreviewLayer?.removeFromSuperlayer()
+        captureSession?.stopRunning()
+        
+        switch camPos{
+        case "Front":
+            let image = UIImage(cgImage: image.cgImage!, scale: image.scale, orientation: .leftMirrored)
+            self.selectedImage = image
+            cameraView.capture(image: image)
+        default:
+            self.selectedImage = image
+            cameraView.capture(image: image)
+        }
+    }
+    
+    @objc func rotateCamera(_ sender: Any){
+        do {
+            try rotateCameraViews()
+        }
+        catch {
+            print(error)
+        }
+    }
+    
+    @objc func saveToCameraRoll(_ sender: UIButton){
+        
+        //hideBtn(sender, shown: true)
+        guard let image = cameraView.displayImage.image else{return}
+
+       // let activity = UIActivityIndicatorView()
+       // activity.style = UIActivityIndicatorView.Style.whiteLarge
+       // activity.translatesAutoresizingMaskIntoConstraints = false
+        //displayImage.addSubview(activity)
+        //activity.centerXAnchor.constraint(equalTo: sender.centerXAnchor).isActive = true
+        //activity.centerYAnchor.constraint(equalTo: sender.centerYAnchor).isActive = true
+        //sender.isEnabled = false
+        //activity.setRadiusWithShadow()
+        //activity.startAnimating()
+        PHPhotoLibrary.shared().performChanges({
+            PHAssetChangeRequest.creationRequestForAsset(from: image)
+        }, completionHandler: { success, error in
+            if success {
+                // Saved successfully!
+                DispatchQueue.main.async {
+                    //activity.stopAnimating()
+                    //activity.removeFromSuperview()
+                    //self.hideBtn(sender, shown: false)
+                }
+            }
+            else if error != nil {
+                // Save photo failed with error
+                print(error?.localizedDescription ?? "")
+            }
+            else {
+                // Save photo failed with no error
+            }
+        })
+    }
+    
+    @objc func retakeImage(_ sender: UIButton){
+        self.cameraView.resetDisplayImage()
+        self.setUpCam()
+    }
+    
+    func rotateCameraViews() throws {
+        
+        guard let currentCameraPosition = currentCameraPosition, let captureSession = self.captureSession, captureSession.isRunning else {
+            throw CameraControllerError.captureSessionIsMissing }
+        captureSession.beginConfiguration()
+        func rotateCameraToFront() throws {
+            self.frontCameraInput = try AVCaptureDeviceInput(device: frontCamera!)
+            captureSession.removeInput(rearCameraInput!)
+            if captureSession.canAddInput(self.frontCameraInput!) {
+                captureSession.addInput(self.frontCameraInput!)
+                self.currentCameraPosition = .front
+            }
+            else { throw CameraControllerError.invalidOperation }
+        }
+        
+        func rotateCameraToRear() throws {
+            self.rearCameraInput = try AVCaptureDeviceInput(device: rearCamera!)
+            captureSession.removeInput(frontCameraInput!)
+            if captureSession.canAddInput(self.rearCameraInput!) {
+                captureSession.addInput(self.rearCameraInput!)
+                self.currentCameraPosition = .rear
+            }
+            else { throw CameraControllerError.invalidOperation }
+        }
+        switch currentCameraPosition {
+        case .front:
+            camPos = "Back"
+            try rotateCameraToRear()
+        case .rear:
+            camPos = "Front"
+            try rotateCameraToFront()
+        }
+        captureSession.commitConfiguration()
+    }
+    
+    @objc func changeFlash(_ sender: UIButton){
+        guard let camPos = currentCameraPosition else{return}
+        switch camPos{
+        case .front:
+            switch frontCamera?.hasFlash{
+            case true:
+                if flashMode == .on {
+                    flashMode = .off
+                    sender.setImage(UIImage(systemName: "bolt.slash.fill"), for: .normal)
+                }
+                else if flashMode == .off{
+                    flashMode = .on
+                    sender.setImage(UIImage(systemName: "bolt.fill"), for: .normal)
+                }
+            default:
+                return
+            }
+        case .rear:
+            if flashMode == .on {
+                flashMode = .off
+                sender.setImage(UIImage(systemName: "bolt.slash.fill"), for: .normal)
+            }
+            else if flashMode == .off{
+                flashMode = .on
+                sender.setImage(UIImage(systemName: "bolt.fill"), for: .normal)
+            }
+        }
+    }
+    
+    @objc func useImage(_ sender: UIButton){
+        
+        self.hideCameraAnimate(){
+            self.cameraView.resetDisplayImage()
+            self.sendText(sender)
+        }
+        
+    }
+    
+    func hideCameraAnimate(completed: @escaping DownloadComplete){
+        self.navigationController?.setNavigationBarHidden(false, animated: true)
+
+        UIView.animate(withDuration: 0.2, animations: {
+            self.bottomBar.transform = .identity
+            self.cameraView.frame.origin.y = self.view.frame.height
+        }, completion: { finished in
+            if finished{
+                DispatchQueue.global(qos: .background).sync {
+                    self.captureSession?.stopRunning()
+                }
+                self.cameraView.isHidden = true
+                self.cameraView.cameraMenuBarView.isHidden = true
+                self.cameraView.cameraMenuBarView.alpha = 0.0
+                self.bottomBar.isHidden = false
+                self.bottomBar.alpha = 1.0
+                if let button = self.cameraView.cameraMenuBarView.subviews.first as? UIButton{
+                    button.transform = .identity
+                }
+                self.setKeyBoardNotifs()
+                self.videoPreviewLayer?.removeFromSuperlayer()
+                self.videoPreviewLayer = nil
+                self.rearCameraInput = nil
+                self.output = nil
+                completed()
+            }
+        })
+    }
+    
+    
+    @objc func zoomCamera(_ sender: UIPinchGestureRecognizer) {
+        guard let device = rearCameraInput?.device else { return }
+        func minMaxZoom(_ factor: CGFloat) -> CGFloat {
+            return min(min(max(factor, minimumZoom), maximumZoom), device.activeFormat.videoMaxZoomFactor)
+        }
+        func update(scale factor: CGFloat) {
+            do {
+                try device.lockForConfiguration()
+                defer { device.unlockForConfiguration() }
+                device.videoZoomFactor = factor
+            } catch {
+                print("\(error.localizedDescription)")
+            }
+        }
+        let newScaleFactor = minMaxZoom(sender.scale * lastZoomFactor)
+        switch sender.state {
+        case .began: fallthrough
+        case .changed: update(scale: newScaleFactor)
+        case .ended:
+            lastZoomFactor = minMaxZoom(newScaleFactor)
+            update(scale: lastZoomFactor)
+        default: break
+        }
+    }
+    
+    lazy var cameraView: CameraView = {
+        
+        let view = CameraView.init(frame: CGRect(x: 0, y: self.bottomBar.frame.maxY, width: self.view.frame.width, height: self.view.frame.height))
+        self.view.addSubview(view)
+        view.dismissBtn.addTarget(self, action: #selector(closeCamera(_:)), for: .touchUpInside)
+        view.captureBtn.addTarget(self, action: #selector(takePicture(_:)), for: .touchUpInside)
+        view.rotateBtn.addTarget(self, action: #selector(rotateCamera(_:)), for: .touchUpInside)
+        view.flashBtn.addTarget(self, action: #selector(changeFlash(_:)), for: .touchUpInside)
+        view.pincher.addTarget(self, action: #selector(zoomCamera(_:)))
+        view.doubleTapGesture.addTarget(self, action: #selector(rotateCamera(_:)))
+        view.dragGesture.addTarget(self, action: #selector(closeCamera(_:)))
+        view.bottomBar.frame.size.height = view.bottomBar.frame.height + self.view.safeAreaInsets.bottom
+        view.bottomBar.frame.origin.y = view.frame.height - (view.bottomBar.frame.height)
         
         
+        return view
+    }()
+    
+    func setUpCam(){
+        
+        DispatchQueue.main.async {
+            //self.camSwitch.isEnabled = true
+            //self.flashBtn.isEnabled = true
+        }
+        
+        prepare {(error) in
+            if let error = error {
+                print(error)
+            }
+            try? self.displayPreview(on: self.cameraView)
+        }
+    }
+    
+    @objc func closeCamera(_ sender: Any){
+        
+        self.hideCameraAnimate {
+            //sender.
+        }
+    }
+    
+    func displayPreview(on view: UIView) throws {
+        guard let captureSession = self.captureSession, captureSession.isRunning else {
+            
+            throw CameraControllerError.captureSessionIsMissing }
+        self.videoPreviewLayer = AVCaptureVideoPreviewLayer(session: captureSession)
+        self.videoPreviewLayer?.videoGravity = AVLayerVideoGravity.resizeAspectFill
+        self.videoPreviewLayer?.connection?.videoOrientation = .portrait
+        view.layer.insertSublayer(videoPreviewLayer!, at: 0)
+        self.videoPreviewLayer?.frame = view.layer.bounds
+    }
+    
+    func prepare(completionHandler: @escaping (Error?) -> Void) {
+        
+        func createCaptureSession() { self.captureSession = AVCaptureSession() }
+        
+        func configureCaptureDevices() throws {
+            let session = AVCaptureDevice.DiscoverySession(deviceTypes: [.builtInDualCamera, .builtInDualWideCamera, .builtInTelephotoCamera, .builtInTripleCamera, .builtInTrueDepthCamera, .builtInUltraWideCamera, .builtInWideAngleCamera], mediaType: AVMediaType.video, position: .unspecified)
+            let cameras = (session.devices.compactMap { $0 })
+            for camera in cameras {
+                if camera.position == .front {
+                    self.frontCamera = camera
+                }
+                
+                if camera.position == .back {
+                    self.rearCamera = camera
+                    
+                    try camera.lockForConfiguration()
+                    camera.focusMode = .continuousAutoFocus
+                    camera.unlockForConfiguration()
+                }
+            }
+            
+            }
+        func configureDeviceInputs() throws {
+            guard let captureSession = self.captureSession else {throw CameraControllerError.captureSessionIsMissing}
+            if(camPos == "Back"){
+                let rearCamera = self.rearCamera
+                self.rearCameraInput = try AVCaptureDeviceInput(device: rearCamera!)
+                if captureSession.canAddInput(self.rearCameraInput!) { captureSession.addInput(self.rearCameraInput!) }
+                self.currentCameraPosition = .rear
+            }
+            else if(camPos == "Front"){
+                let frontCamera = self.frontCamera
+                    self.frontCameraInput = try AVCaptureDeviceInput(device: frontCamera!)
+                    if captureSession.canAddInput(self.frontCameraInput!) { captureSession.addInput(self.frontCameraInput!) }
+                    else { throw CameraControllerError.inputsAreInvalid }
+                    self.currentCameraPosition = .front
+            }
+            else { throw CameraControllerError.noCamerasAvailable }
+        }
+        func configurePhotoOutput() throws {
+            
+            guard let captureSession = self.captureSession else {throw CameraControllerError.captureSessionIsMissing }
+            self.output = AVCapturePhotoOutput()
+            self.output!.setPreparedPhotoSettingsArray([AVCapturePhotoSettings(format: [AVVideoCodecKey : AVVideoCodecType.jpeg])], completionHandler: nil)
+            if captureSession.canAddOutput(self.output!) { captureSession.addOutput(self.output!) }
+            if(!(self.captureSession?.isRunning)!){
+                DispatchQueue.global(qos: .background).sync {
+                    self.captureSession?.startRunning()
+                }
+            }
+        }
+        DispatchQueue(label: "prepare").async {
+            do {
+                createCaptureSession()
+                try configureCaptureDevices()
+                try configureDeviceInputs()
+                try configurePhotoOutput()
+            }
+            catch {
+                DispatchQueue.main.async {
+                    completionHandler(error)
+                }
+                return
+            }
+            DispatchQueue.main.async {
+                completionHandler(nil)
+            }
+        }
+    }
+    
+    
+    func checkCameraAccess(completed: @escaping (AVAuthorizationStatus, Bool) -> ()) {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .denied:
+            print("Denied, request permission from settings")
+            completed(.denied, false)
+            //presentCameraSettings()
+        case .restricted:
+            print("Restricted, device owner must approve")
+            UserDefaults.standard.set(false, forKey: "AuthCam")
+        case .authorized:
+            print("Authorized, proceed")
+            completed(.authorized, false)
+            //setUpCam()
+        case .notDetermined:
+            AVCaptureDevice.requestAccess(for: .video) { success in
+                if success {
+                    print("Permission granted, proceed")
+                    completed(.authorized, true)
+                    //self.setUpCam()
+                } else {
+                    print("Permission denied")
+                    completed(.denied, true)
+                }
+            }
+        @unknown default:
+            return
+        }
+    }
+    
+    
+    @IBAction fileprivate func showCameraRoll(_ sender: UIButton){
         
         if self.cameraRollCollectionView.isHidden{
             
@@ -579,16 +1054,17 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
             NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillShowNotification, object: nil)
             NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillHideNotification, object: nil)
                       
-            
             UIView.setAnimationsEnabled(false)
             self.textView.resignFirstResponder()
             UIView.setAnimationsEnabled(true)
+            self.tableView.isScrollEnabled = false
     
-
-                self.bottomBar.transform = CGAffineTransform(translationX: 0, y: -(self.keyBoardHeight - bottomPadding))
-                self.tableView.contentOffset.y = -(self.keyBoardHeight - bottomPadding)
-                self.tableView.contentInset.top = self.keyBoardHeight - bottomPadding
-                self.tableView.verticalScrollIndicatorInsets.top = self.keyBoardHeight - bottomPadding
+            self.bottomBar.transform = CGAffineTransform(translationX: 0, y: -(self.keyBoardHeight - bottomPadding))
+            
+            self.tableView.isScrollEnabled = true
+            
+            self.tableView.contentInset.top = self.keyBoardHeight - bottomPadding
+            self.tableView.verticalScrollIndicatorInsets.top = self.keyBoardHeight - bottomPadding
             
             
             self.cameraRollCollectionView.isHidden = false
@@ -617,7 +1093,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                                     self.hideCameraRollAndSwitchToKeyboard()
                                 }
                                 else{
-                                    self.presentCameraSettings()
+                                    self.presentCameraRollSettings()
                                 }
                             }
                         }
@@ -630,7 +1106,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         }
     }
     
-    func hideCameraRollAndSwitchToKeyboard(){
+    fileprivate func hideCameraRollAndSwitchToKeyboard(){
         DispatchQueue.main.async {
             UIView.setAnimationsEnabled(false)
             self.textView.becomeFirstResponder()
@@ -639,7 +1115,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         }
     }
     
-    func getImages() {
+    fileprivate func getImages() {
         
         self.images.removeAll()
         
@@ -655,7 +1131,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         self.cameraRollCollectionView.reloadData()
     }
 
-    func presentCameraSettings() {
+    func presentCameraRollSettings() {
         let alertController = UIAlertController(
             title:
             "Sorry!",
@@ -710,12 +1186,14 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
     
     @objc func keyboardWillHide(_ notification: Notification) {
         
-        textView.scrollRangeToVisible(NSRange(location: 0, length: 0))
-        UIView.animate(withDuration: 0.2, animations: {
-            self.bottomBar.transform = CGAffineTransform.identity
-            self.tableView.contentInset.top = 0
-            self.tableView.verticalScrollIndicatorInsets.top = 0
-        })
+        if (notification.userInfo?[UIResponder.keyboardIsLocalUserInfoKey] as? Bool ?? true){
+            textView.scrollRangeToVisible(NSRange(location: 0, length: 0))
+            UIView.animate(withDuration: 0.2, animations: {
+                self.bottomBar.transform = CGAffineTransform.identity
+                self.tableView.contentInset.top = 0
+                self.tableView.verticalScrollIndicatorInsets.top = 0
+            })
+        }
     }
     
     func group(messages: [TextMessage], initial: Bool, completed: @escaping DownloadComplete){
@@ -1059,10 +1537,6 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
      
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         
-       
-        tableView.performBatchUpdates({
-            tableView.reloadRows(at: [indexPath], with: .fade)
-        }, completion: nil)
       
     }
     
@@ -1079,7 +1553,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         return self.allMessages.count
     }
     
-    func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
+    func dateLblView(section: Int) -> UIView{
         
         let view = UIView.init(frame: CGRect(x: 0, y: 0, width: self.view.frame.width, height: 30))
         let sView = UIView(frame: view.frame)
@@ -1117,8 +1591,13 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         sView.center = view.center
         sView.layer.cornerRadius = sView.frame.height / 2
         sView.clipsToBounds = true
-        sView.addBackgroundBlur()
+        sView.addBackgroundBlur(blurEffect: UIBlurEffect(style: UIBlurEffect.Style.systemUltraThinMaterial))
         return view
+    }
+    
+    func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
+        
+        return self.dateLblView(section: section)
     }
     
     @objc func scrollToSection(_ sender: UIButton){
@@ -1193,24 +1672,24 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
             print("reducing")
             textView.isScrollEnabled = false
             let size = textView.sizeThatFits(CGSize(width: self.initialWidth, height: CGFloat.greatestFiniteMagnitude)).height
-            self.bottomBarHeight.constant = size + 30
+            self.bottomBarHeight.constant = size + 50
             
             DispatchQueue.main.async {
                 
-                if self.bottomBarHeight.constant > self.previousHeight + 30{
+                if self.bottomBarHeight.constant > self.previousHeight + 50{
                     print("greater")
-                    let difference = self.bottomBarHeight.constant - (self.previousHeight - 30)
+                    let difference = self.bottomBarHeight.constant - (self.previousHeight - 50)
                     self.tableView.contentOffset.y -= difference
                     
                 }
                     
-                else if self.bottomBarHeight.constant < self.previousHeight + 30{
+                else if self.bottomBarHeight.constant < self.previousHeight + 50{
                     print("less")
                     let difference = (self.previousHeight + 30) - self.bottomBarHeight.constant
                     self.tableView.contentOffset.y += difference
                 }
             }
-            self.previousHeight = self.bottomBarHeight.constant - 30
+            self.previousHeight = self.bottomBarHeight.constant - 50
             
         }
         else{
@@ -1223,7 +1702,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
             if !textView.isScrollEnabled{
                 DispatchQueue.main.async {
                     textView.isScrollEnabled = true
-                    self.bottomBarHeight.constant = 100 + 30 + self.initialHeight
+                    self.bottomBarHeight.constant = 100 + 50 + self.initialHeight
                     let difference = (self.initialHeight + 100) - self.previousHeight
                     print("Difference: \(difference)")
                     self.tableView.contentOffset.y -= difference
@@ -1358,8 +1837,7 @@ extension UIScrollView {
 
 extension UIView{
     
-    func addBackgroundBlur(){
-        let blurEffect = UIBlurEffect(style: UIBlurEffect.Style.systemUltraThinMaterial)
+    func addBackgroundBlur(blurEffect: UIBlurEffect){
         let blurEffectView = UIVisualEffectView(effect: blurEffect)
         blurEffectView.frame = self.bounds
         blurEffectView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -1379,5 +1857,223 @@ extension UIView{
         spinner.center.x = centerX
         spinner.center.y = centerY
         spinner.animate()
+    }
+}
+
+class CameraView: UIView{
+    
+    
+    var flashBtn: UIButton!
+    var dismissBtn: UIButton!
+    var useBtn: UIButton!
+    var saveToCameraRollBtn: UIButton!
+    var retakeBtn: UIButton!
+    var captureBtn: UIButton!
+    var rotateBtn: UIButton!
+    let pincher = UIPinchGestureRecognizer()
+    
+    
+    
+    let doubleTapGesture: UITapGestureRecognizer = {
+        
+        let gesture = UITapGestureRecognizer()
+        gesture.numberOfTapsRequired = 2
+        gesture.numberOfTouchesRequired = 1
+        
+        return gesture
+    }()
+    
+    let dragGesture: UIScreenEdgePanGestureRecognizer = {
+        
+        let gesture = UIScreenEdgePanGestureRecognizer()
+        gesture.edges = .top
+        gesture.minimumNumberOfTouches = 1
+        gesture.maximumNumberOfTouches = 1
+        
+        return gesture
+    }()
+    
+    let configuration = UIImage.SymbolConfiguration.init(pointSize: 22, weight: UIImage.SymbolWeight.black, scale: UIImage.SymbolScale.large)
+
+    lazy var cameraMenuBarView: UIView = {
+        
+        guard let statusBarBeight = UIApplication.shared.windows.first?.windowScene?.statusBarManager?.statusBarFrame.height else{return UIView()}
+
+        let view = UIView.init(frame: CGRect(x: 0, y: statusBarBeight, width: self.frame.width, height: 60))
+        view.backgroundColor = UIColor.clear
+        self.dismissBtn = UIButton.init(frame: CGRect(x: 0, y: 0, width: 50, height: 50))
+        self.dismissBtn?.setPreferredSymbolConfiguration(configuration, forImageIn: .normal)
+        self.dismissBtn?.tintColor = UIColor.white
+        self.dismissBtn?.setImage(UIImage(systemName: "chevron.up"), for: .normal)
+        self.dismissBtn?.setRadiusWithShadow()
+        self.dismissBtn?.center.x = view.center.x
+        view.addSubview(self.dismissBtn)
+        view.isHidden = true
+        return view
+    }()
+    
+    
+    lazy var bottomBar: UIView = {
+        
+        let view = UIView.init(frame: CGRect(x: 0, y: self.frame.height - 90, width: self.frame.width, height: 120))
+        view.center.x = self.center.x
+        view.backgroundColor = UIColor.black.withAlphaComponent(0.5)
+        view.addSubview(self.bottomMenuBar)
+        
+        return view
+    }()
+    
+    lazy var bottomMenuBar: UIView = {
+        
+        let view = UIView.init(frame: CGRect(x: 0, y: 10, width: self.frame.width, height: 80))
+        
+        //Rotate Camera Button
+        self.rotateBtn = UIButton.init(frame: CGRect(x: 0, y: 10, width: 80, height: 80))
+        self.rotateBtn.center.y = view.center.y
+        self.rotateBtn.center.x = (view.frame.width / 3) / 2
+        self.rotateBtn.tintColor = UIColor.white
+        self.rotateBtn.setImage(UIImage(systemName: "camera.rotate.fill"), for: .normal)
+        self.rotateBtn.setPreferredSymbolConfiguration(configuration, forImageIn: .normal)
+        view.addSubview(self.rotateBtn)
+        
+        //Capture Photo Button
+        self.captureBtn = UIButton.init(frame: CGRect(x: 0, y: 10, width: 80, height: 80))
+        self.captureBtn.layer.cornerRadius = self.captureBtn.frame.height / 2
+        self.captureBtn.clipsToBounds = true
+        self.captureBtn.center.x = view.center.x
+        self.captureBtn.layer.borderWidth = 10
+        self.captureBtn.layer.borderColor = UIColor(named: "LoadingColor")?.cgColor
+        view.addSubview(self.captureBtn)
+
+        //Flash Button
+        self.flashBtn = UIButton.init(frame: CGRect(x: 0, y: 10, width: 80, height: 80))
+        self.flashBtn.center.y = view.center.y
+        self.flashBtn.center.x = view.frame.width - ((view.frame.width / 3) / 2)
+        self.flashBtn.tintColor = UIColor.white
+        self.flashBtn.setImage(UIImage(systemName: "bolt.slash.fill"), for: .normal)
+        self.flashBtn.setPreferredSymbolConfiguration(configuration, forImageIn: .normal)
+        view.addSubview(self.flashBtn)
+        
+        
+        return view
+    }()
+    
+    lazy var displayImage: UIImageView = {
+        
+        let imageView = UIImageView.init(frame: self.frame)
+        imageView.backgroundColor = .black
+        imageView.contentMode = .scaleAspectFill
+        imageView.clipsToBounds = true
+        imageView.isUserInteractionEnabled = true
+        
+        guard let insets = self.superview?.safeAreaInsets else { return imageView}
+        
+        //Retake Button
+        self.retakeBtn = UIButton.init(frame: CGRect(x: 0, y: insets.top, width: 60, height: 60))
+        self.retakeBtn.tintColor = UIColor.white
+        self.retakeBtn.setImage(UIImage(systemName: "xmark"), for: .normal)
+        self.retakeBtn.center.x = 40
+        self.retakeBtn.setPreferredSymbolConfiguration(configuration, forImageIn: .normal)
+        self.retakeBtn.setRadiusWithShadow()
+        imageView.addSubview(self.retakeBtn)
+       
+        //Use Image Button
+        self.useBtn = UIButton.init(frame: CGRect(x: 0, y: self.frame.height - insets.bottom - 70, width: 60, height: 60))
+        self.useBtn.tintColor = .cyan
+        self.useBtn.setImage(UIImage(named: "SendIcon"), for: .normal)
+        self.useBtn.setPreferredSymbolConfiguration(configuration, forImageIn: .normal)
+        self.useBtn.backgroundColor = .white
+        self.useBtn.layer.cornerRadius = self.useBtn.frame.height / 2
+        self.useBtn.clipsToBounds = true
+        self.useBtn.setRadiusWithShadow()
+        self.useBtn.center.x = imageView.frame.width - 40
+        imageView.addSubview(self.useBtn)
+        
+        
+        
+        
+        //Save To Camera Roll
+        self.saveToCameraRollBtn = UIButton.init(frame: CGRect(x: 0, y: self.frame.height - insets.bottom - 70, width: 60, height: 60))
+        self.saveToCameraRollBtn.center.x = 40
+        self.saveToCameraRollBtn.tintColor = UIColor.white
+        self.saveToCameraRollBtn.setImage(UIImage(systemName: "square.and.arrow.down.fill"), for: .normal)
+        self.saveToCameraRollBtn.setRadiusWithShadow()
+        self.saveToCameraRollBtn.setPreferredSymbolConfiguration(configuration, forImageIn: .normal)
+        imageView.addSubview(self.saveToCameraRollBtn)
+        
+        
+        
+        
+        self.addDisplayImageButtonTargets()
+
+        
+        
+        //Safe Area Overlay View
+        let view = UIView(frame: CGRect(x: 0, y: imageView.frame.maxY - insets.bottom, width: imageView.frame.width, height: insets.bottom))
+        view.backgroundColor = UIColor.black.withAlphaComponent(0.75)
+        imageView.addSubview(view)
+        
+        
+        
+        return imageView
+    }()
+    
+    func addDisplayImageButtonTargets(){
+        
+        if let chatVC = self.superview?.getViewController() as? ChatVC{
+            
+            self.retakeBtn.addTarget(chatVC, action: #selector(chatVC.retakeImage(_:)), for: .touchUpInside)
+            self.useBtn.addTarget(chatVC, action: #selector(chatVC.useImage(_:)), for: .touchUpInside)
+            self.saveToCameraRollBtn.addTarget(chatVC, action: #selector(chatVC.saveToCameraRoll(_:)), for: .touchUpInside)
+        }
+    }
+    
+    func capture(image: UIImage?){
+        self.addSubview(displayImage)
+        self.displayImage.alpha = 0.0
+        self.displayImage.image = image
+        
+        UIView.animate(withDuration: 0.2, animations: {
+            self.displayImage.alpha = 1.0
+        }, completion: { finished in
+            self.bottomBar.isHidden = true
+        })
+    }
+    
+    
+    func resetDisplayImage(){
+        self.displayImage.removeFromSuperview()
+        self.bottomBar.isHidden = false
+    }
+    
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        self.backgroundColor = .black
+        self.addSubview(cameraMenuBarView)
+        self.addSubview(bottomBar)
+        self.addGestureRecognizer(pincher)
+        self.addGestureRecognizer(doubleTapGesture)
+        self.addGestureRecognizer(dragGesture)
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
+    override func layoutSubviews() {
+        
+        
+    }
+}
+
+extension UIView {
+    func getViewController() -> UIViewController? {
+        if let nextResponder = self.next as? UIViewController {
+            return nextResponder
+        } else if let nextResponder = self.next as? UIView {
+            return nextResponder.getViewController()
+        } else {
+            return nil
+        }
     }
 }

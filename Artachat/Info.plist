@@ -61,5 +61,9 @@
 	</array>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>&quot;Need Photos&quot;</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>&quot;Need Microphone&quot;</string>
+	<key>NSCameraUsageDescription</key>
+	<string>&quot;Need Camera&quot;</string>
 </dict>
 </plist>

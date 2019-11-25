@@ -18,7 +18,7 @@ extension UIView{
                     startAngle: 0.0,
                     endAngle: 2.0 * .pi,
                     clockwise: false)
-        path.addRect(CGRect(origin: .zero, size: self.superview?.frame.size ?? CGSize(width: 0, height: 0)))
+        path.addRect(CGRect(origin: .zero, size: self.frame.size))
         
         
         let maskLayer = CAShapeLayer()
@@ -108,7 +108,7 @@ extension UIView{
     func setRadiusWithShadow(_ radius: CGFloat? = nil) {
            //self.layer.cornerRadius = radius ?? self.frame.width / 2
            self.layer.shadowColor = UIColor.darkGray.cgColor
-           self.layer.shadowOffset = CGSize(width: 0, height: -2)
+           self.layer.shadowOffset = CGSize(width: -1, height: 2)
            self.layer.shadowRadius = 2.0
            self.layer.shadowOpacity = 0.7
            self.layer.masksToBounds = false

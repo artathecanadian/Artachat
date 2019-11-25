@@ -86,16 +86,20 @@ class FriendVC: UITableViewController, UINavigationControllerDelegate {
                 self.downloader?.cancelAllDownloads()
                 self.tableView.downloadUserInfo(uid: self.friendInfo.uid, downloadingPersonalDP: true, downloader: self.downloader, userInfo: self.friendInfo, completed: { fullName, username, dpID, notifID, bio, data in
                     
-                    self.friendInfo.username.removeAll()
-                    self.friendInfo.fullName.removeAll()
-                    self.friendInfo.bio.removeAll()
-                    self.friendInfo.notifID.removeAll()
                     
-                    if dpID != self.friendInfo.dpID{
-                        self.friendInfo.dpID.removeAll()
+                    if let data = data{
+                        self.friendInfo.username.removeAll()
+                        self.friendInfo.fullName.removeAll()
+                        self.friendInfo.bio.removeAll()
+                        self.friendInfo.notifID.removeAll()
+                        
+                        if dpID != self.friendInfo.dpID{
+                            self.friendInfo.dpID.removeAll()
+                        }
+                        
+                        self.setInfo(username: username, fullname: fullName, dpID: dpID, data: data, notifID: notifID, bio: bio)
+                        self.header?.setUpInfo(username: username, fullname: fullName, bio: bio, notifID: notifID, dpUID: dpID, data: data, actionBtnTitle: "Follow")
                     }
-                    self.setInfo(username: username, fullname: fullName, dpID: dpID, data: data, notifID: notifID, bio: bio)
-                    self.header?.setUpInfo(username: username, fullname: fullName, bio: bio, notifID: notifID, dpUID: dpID, data: data, actionBtnTitle: "Follow")
                     
                     self.downloadChats(){
                         self.isLoading = false

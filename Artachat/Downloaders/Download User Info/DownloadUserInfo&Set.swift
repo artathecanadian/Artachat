@@ -36,7 +36,7 @@ extension UITableView{
         })
     }
     
-    func downloadUserInfo(uid: String, downloadingPersonalDP: Bool, downloader: SDWebImageDownloader?, userInfo: UserInfo?, completed: @escaping (String?, String?, String?, String?, String?, Data) -> ()){
+    func downloadUserInfo(uid: String, downloadingPersonalDP: Bool, downloader: SDWebImageDownloader?, userInfo: UserInfo?, completed: @escaping (String?, String?, String?, String?, String?, Data?) -> ()){
         
         let ref = Firestore.firestore().collection("Users").document(uid)
         let defaultData = defaultDP!.jpegData(compressionQuality: 0.5)!
@@ -53,7 +53,8 @@ extension UITableView{
                 let fullName = document!["Full Name"] as? String
                 let bio = document?["Bio"] as? String
                 let notifID = document?["Notification ID"] as? String
-     
+                completed(fullName, username, dpUID, notifID, bio, nil)
+
                 ref.downloadURL(completion: { url, error in
                     if error != nil{
                         print(error?.localizedDescription ?? "")
@@ -81,16 +82,20 @@ extension UITableView{
         }
     }
     
+    
+    
     func setCellUserInfo(image: Data?, info: [String?], feedVC: FeedVC?, userVC: UserVC?, friendVC: FriendVC?, chatVC: ChatVC?, section: Int){
         
         guard let uid = info[0] else{return}
         let fullname = info[1]
         let username = info[2]
-        guard let imageToSet = image else{return}
+        //guard let imageToSet = image else{return}
 
         let sameIDs = userVC?.loadedchats.filter({$0.uid == uid}) ?? feedVC?.loadedchats.filter({$0.uid == uid}) ?? friendVC?.loadedchats.filter({$0.uid == uid})
         for sameID in sameIDs ?? []{
-            sameID.userImage = imageToSet
+            if let imageToSet = image{
+                sameID.userImage = imageToSet
+            }
             sameID.username = username
             sameID.fullName = fullname
             if let dpUID = info[3]{
@@ -100,51 +105,51 @@ extension UITableView{
             sameID.index = index
         }
         
-        let sameMsgIDs = chatVC?.allMessages[section].filter({$0.uid == uid})
-        for sameMsgID in sameMsgIDs ?? []{
-            sameMsgID.dp = UIImage(data: imageToSet)
-            sameMsgID.username = username
-            sameMsgID.fullname = fullname
-            if let dpUID = info[3]{
-                sameMsgID.dpID = dpUID
+        NoChatsLoaded:
+        if chatVC != nil{
+            if let indices = chatVC?.allMessages.indices{
+                for section in indices{
+                    let sameMsgIDs = chatVC?.allMessages[section].filter({$0.uid == uid})
+                    for sameMsgID in sameMsgIDs ?? []{
+                        if let imageToSet = image{
+                            sameMsgID.dp = UIImage(data: imageToSet)
+                        }
+                        if let dpUID = info[3]{
+                            sameMsgID.dpID = dpUID
+                        }
+                        
+                        sameMsgID.username = username
+                        sameMsgID.fullname = fullname
+                    }
+                    self.setForMessage(sameMsgIDs: sameMsgIDs, uid: uid, chatVC: chatVC, fullname: fullname, username: username, imageToSet: image)
+                }
             }
-            guard let index = chatVC?.allMessages[section].firstIndex(where: {$0.textID == sameMsgID.textID})
-                else{continue}
-            sameMsgID.index = index
         }
-        
-        NotAllFeedCellInfoLoaded:
-        if feedVC != nil{
-            if !(feedVC?.loadedchats.contains(where: {$0.userImage == nil && $0.fullName == nil && $0.username == nil}) ?? false){
-                guard let loadedChats = feedVC?.loadedchats else{break NotAllFeedCellInfoLoaded}
+        else if feedVC != nil{
+            guard let loadedChats = feedVC?.loadedchats else{break NoChatsLoaded}
+
+            if !(loadedChats.contains(where: {$0.userImage == nil && $0.fullName == nil && $0.username == nil})){
                 //feedVC?.removeFile(withName: "CachedFeedChats")
                 loadedChats.saveAllObjects(type: "FeedChats", name: "Chats")
             }
-            self.setForChat(uid: uid, fullname: fullname, username: username, imageToSet: imageToSet, userVC: userVC, friendVC: friendVC, feedVC: feedVC)
+            self.setForChat(uid: uid, fullname: fullname, username: username, imageToSet: image, userVC: userVC, friendVC: friendVC, feedVC: feedVC)
         }
-        
-        NotAllUserCellInfoLoaded:
-        if userVC != nil{
-            if !(userVC?.loadedchats.contains(where: {$0.userImage == nil && $0.fullName == nil && $0.username == nil}) ?? false){
-                    guard let loadedChats = userVC?.loadedchats else{
-                        break NotAllUserCellInfoLoaded
-                    }//
+        else if userVC != nil{
+            guard let loadedChats = userVC?.loadedchats
+            else{break NoChatsLoaded}
+            
+            if !(loadedChats.contains(where: {$0.userImage == nil && $0.fullName == nil && $0.username == nil})){
                 //userVC?.removeFile(withName: "Chats")
                 loadedChats.saveAllObjects(type: "Chats", name: "Chats")
             }
-            self.setForChat(uid: uid, fullname: fullname, username: username, imageToSet: imageToSet, userVC: userVC, friendVC: friendVC, feedVC: feedVC)
+            self.setForChat(uid: uid, fullname: fullname, username: username, imageToSet: image, userVC: userVC, friendVC: friendVC, feedVC: feedVC)
         }
-        
-        if friendVC != nil{
-            self.setForChat(uid: uid, fullname: fullname, username: username, imageToSet: imageToSet, userVC: userVC, friendVC: friendVC, feedVC: feedVC)
-        }
-        
-        if chatVC != nil{
-            self.setForMessage(sameMsgIDs: sameMsgIDs, uid: uid, chatVC: chatVC, fullname: fullname, username: username, imageToSet: imageToSet)
+        else if friendVC != nil{
+            self.setForChat(uid: uid, fullname: fullname, username: username, imageToSet: image, userVC: userVC, friendVC: friendVC, feedVC: feedVC)
         }
     }
     
-    func setForChat(uid: String, fullname: String?, username: String?, imageToSet: Data, userVC: UserVC?, friendVC: FriendVC?, feedVC: FeedVC?){
+    func setForChat(uid: String, fullname: String?, username: String?, imageToSet: Data?, userVC: UserVC?, friendVC: FriendVC?, feedVC: FeedVC?){
         
         if let chats = userVC?.loadedchats ?? friendVC?.loadedchats ?? feedVC?.loadedchats{
             
@@ -152,21 +157,21 @@ extension UITableView{
                 for index in indices{
                     if chats[index.row].uid == uid{
                         if let cell = self.cellForRow(at: index){
-
                             switch cell{
-                            
                             case let c as ChatWithTextCell:
-                                c.fullName.text = fullname
-                                c.username.text = "@" + (username ?? "null")
-                                c.userImage.image = UIImage(data: imageToSet)
-                                c.removeUserLoadingAnimation()
-
+                                if let image = imageToSet{
+                                    c.fullName.text = fullname
+                                    c.username.text = "@" + (username ?? "null")
+                                    c.userImage.image = UIImage(data: image)
+                                    c.removeUserLoadingAnimation()
+                                }
                             case let c as ChatWithPictureCell:
-                                
-                                c.fullName.text = fullname
-                                c.username.text = "@" + (username ?? "null")
-                                c.userImage.image = UIImage(data: imageToSet)
-                                c.removeUserLoadingAnimation()
+                                if let image = imageToSet{
+                                    c.fullName.text = fullname
+                                    c.username.text = "@" + (username ?? "null")
+                                    c.userImage.image = UIImage(data: image)
+                                    c.removeUserLoadingAnimation()
+                                }
                             default:
                                 continue
                             }
@@ -178,32 +183,38 @@ extension UITableView{
     }
     
     
-    func setForMessage(sameMsgIDs: [TextMessage]?, uid: String, chatVC: ChatVC?, fullname: String?, username: String?, imageToSet: Data){
-        
+    func setForMessage(sameMsgIDs: [TextMessage]?, uid: String, chatVC: ChatVC?, fullname: String?, username: String?, imageToSet: Data?){
         
         if let indexes = self.indexPathsForVisibleRows{
             for index in indexes{
                 if chatVC?.allMessages[index.section][index.row].uid == uid{
                     if let cell = self.cellForRow(at: index){
                         switch cell{
-                        
                         case let c as PicMessageCell:
-                            if c.nameLbl != nil{
-                                c.nameLbl.text = fullname ?? username
-                                c.removeLabelLoad()
+                            if let name = fullname ?? username{
+                                if c.nameLbl != nil{
+                                    c.nameLbl.text = name
+                                    c.removeLabelLoad()
+                                }
                             }
-                            if c.userImgView != nil{
-                                c.userImgView.image = UIImage(data: imageToSet)
-                                c.removeDpLoad()
+                            if let data = imageToSet{
+                                if c.userImgView != nil{
+                                    c.userImgView.image = UIImage(data: data)
+                                    c.removeDpLoad()
+                                }
                             }
                         case let c as TextMessageCell:
-                            if c.nameLbl != nil{
-                                c.nameLbl.text = fullname ?? username
-                                c.removeLabelLoad()
+                            if let name = fullname ?? username{
+                                if c.nameLbl != nil{
+                                    c.nameLbl.text = name
+                                    c.removeLabelLoad()
+                                }
                             }
-                            if c.userImgView != nil{
-                                c.userImgView.image = UIImage(data: imageToSet)
-                                c.removeDpLoad()
+                            if let data = imageToSet{
+                                if c.userImgView != nil{
+                                    c.userImgView.image = UIImage(data: data)
+                                    c.removeDpLoad()
+                                }
                             }
                         default:
                             continue

@@ -40,6 +40,7 @@ extension UITableView{
             }
         }
         else{
+            
             cell?.setUpCircularProgress()
             if !tokens.contains(where: {$0 == picID}){
                 tokens.append(picID)
