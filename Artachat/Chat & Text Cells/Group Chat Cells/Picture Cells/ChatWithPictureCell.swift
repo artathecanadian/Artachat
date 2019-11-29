@@ -13,13 +13,17 @@ class ChatWithPictureCell: UITableViewCell {
 
     @IBOutlet weak var quickLikechatBtn: UIButton!
     
-    @IBOutlet var maskingViews: [UIView]!
+    @IBOutlet var dpMaskingViews: [UIView]!
+    
+    @IBOutlet var nameMaskingViews: [UIView]!
     
     @IBOutlet weak var activeSymbol: UIView!
     
     @IBOutlet weak var timestampLbl: UILabel!
     
-    @IBOutlet weak var skeletonView: SkeletonView!
+    @IBOutlet weak var dpSkeletonView: SkeletonView!
+    
+    @IBOutlet weak var nameSkeletonView: SkeletonView!
     
     @IBOutlet weak var joinChatBtn: UIButton!
     
@@ -40,7 +44,7 @@ class ChatWithPictureCell: UITableViewCell {
         // Initialization code
         
         
-        if let dpMask = self.maskingViews.first(where: {$0.accessibilityLabel == "Profile Picture Masking View"}){
+        if let dpMask = self.dpMaskingViews.first{
             dpMask.layer.cornerRadius = dpMask.frame.height / 2
             dpMask.clipsToBounds = true
         }

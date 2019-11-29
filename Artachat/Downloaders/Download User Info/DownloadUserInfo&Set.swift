@@ -16,7 +16,7 @@ extension UITableView{
 
     func beginDownloadingUserInfo(uid: String, downloader: SDWebImageDownloader?, userVC: UserVC?, feedVC: FeedVC?, friendVC: FriendVC?, chatVC: ChatVC?, section: Int){
         
-        self.downloadUserInfo(uid: uid, downloadingPersonalDP: false, downloader: downloader, userInfo: nil, completed: { fullName, username, dpUID, notifID, bio, imgData in
+        downloadUserInfo(uid: uid, userVC: userVC, feedVC: feedVC, downloadingPersonalDP: false, downloader: downloader, userInfo: nil, completed: {[unowned self] fullName, username, dpUID, notifID, bio, imgData in
             
             if username != nil{
                 if userVC != nil{
@@ -36,44 +36,55 @@ extension UITableView{
         })
     }
     
-    func downloadUserInfo(uid: String, downloadingPersonalDP: Bool, downloader: SDWebImageDownloader?, userInfo: UserInfo?, completed: @escaping (String?, String?, String?, String?, String?, Data?) -> ()){
+    func downloadUserInfo(uid: String, userVC: UserVC?, feedVC: FeedVC?, downloadingPersonalDP: Bool, downloader: SDWebImageDownloader?, userInfo: UserInfo?, completed: @escaping (String?, String?, String?, String?, String?, UIImage?) -> ()){
         
         let ref = Firestore.firestore().collection("Users").document(uid)
-        let defaultData = defaultDP!.jpegData(compressionQuality: 0.5)!
-        ref.getDocument(){ (document, err) in
+        
+        ref.getDocument(){(document, err) in
             if err != nil{
                 print("Error getting documents: \(err?.localizedDescription ?? "")") // LOCALIZED DESCRIPTION OF ERROR
-                completed(nil, nil, nil, nil, nil, defaultData)
+                completed(nil, nil, nil, nil, nil, userInfo?.dp ?? defaultDP)
                 return
             }
             else{
                 let dpUID = document!["ProfilePicID"] as? String //UID OF COMMENT IMAGE
-                let ref = Storage.storage().reference().child(uid).child("profile_pic-" + (dpUID ?? "") + ".png") //STORAGE REFERENCE OF COMMENT IMAGE
                 let username = document!["Username"] as? String //COMMENTER'S USERNAME
                 let fullName = document!["Full Name"] as? String
                 let bio = document?["Bio"] as? String
                 let notifID = document?["Notification ID"] as? String
-                completed(fullName, username, dpUID, notifID, bio, nil)
 
-                ref.downloadURL(completion: { url, error in
+                var options = SDWebImageOptions(arrayLiteral: [.scaleDownLargeImages, .continueInBackground])
+                var storageRef: StorageReference?
+                
+                
+                if downloadingPersonalDP{
+                    options.insert(.refreshCached)
+                    storageRef = Storage.storage().reference().child(uid).child("profile_pic-" + (dpUID ?? "") + ".png") //STORAGE REFERENCE OF COMMENT IMAGE
+                    completed(fullName, username, dpUID, notifID, bio, userInfo?.dp ?? defaultDP)
+                }
+                else{
+                   storageRef = Storage.storage().reference().child(uid).child("profile_pic-" + (dpUID ?? "") + "_200x200.png") //STORAGE REFERENCE OF COMMENT IMAGE
+                    completed(fullName, username, dpUID, notifID, bio, nil)
+                }
+                
+                storageRef?.downloadURL(completion: { url, error in
                     if error != nil{
                         print(error?.localizedDescription ?? "")
-                        completed(fullName, username, dpUID, notifID, bio, defaultData)
+                        return
                     }
                     else{
                         
-                        var options = SDWebImageOptions(arrayLiteral: [.scaleDownLargeImages, .continueInBackground])
-                        
-                        if downloadingPersonalDP{
-                            options.insert(.refreshCached)
-                        }
                         downloader?.requestImage(with: url, options: options, context: nil, progress: nil, completed: { (image, data, error, finished) in
                             if error != nil{
                                 print(error?.localizedDescription ?? "") //LOCALIZED DESCRIPTION OF ERROR
-                                completed(fullName, username, dpUID, notifID, bio, defaultData)
+                                return
                             }
                             else{
-                                completed(fullName, username, dpUID, notifID, bio, image?.jpegData(compressionQuality: 0.5) ?? defaultData)
+                                if userVC != nil || feedVC != nil{
+                                    cache.storeImageData(toDisk: data, forKey: dpUID)
+                                }
+                                
+                                completed(fullName, username, dpUID, notifID, bio, image ?? userInfo?.dp ?? defaultDP)
                             }
                         })
                     }
@@ -84,23 +95,19 @@ extension UITableView{
     
     
     
-    func setCellUserInfo(image: Data?, info: [String?], feedVC: FeedVC?, userVC: UserVC?, friendVC: FriendVC?, chatVC: ChatVC?, section: Int){
+    func setCellUserInfo(image: UIImage?, info: [String?], feedVC: FeedVC?, userVC: UserVC?, friendVC: FriendVC?, chatVC: ChatVC?, section: Int){
         
         guard let uid = info[0] else{return}
         let fullname = info[1]
         let username = info[2]
-        //guard let imageToSet = image else{return}
+        let dpUID = info[3]
+        
 
         let sameIDs = userVC?.loadedchats.filter({$0.uid == uid}) ?? feedVC?.loadedchats.filter({$0.uid == uid}) ?? friendVC?.loadedchats.filter({$0.uid == uid})
         for sameID in sameIDs ?? []{
-            if let imageToSet = image{
-                sameID.userImage = imageToSet
-            }
             sameID.username = username
             sameID.fullName = fullname
-            if let dpUID = info[3]{
-                sameID.userImageID = dpUID
-            }
+            sameID.userImageID = dpUID
             guard let index = (userVC?.loadedchats ?? feedVC?.loadedchats ?? friendVC?.loadedchats ?? []).firstIndex(where: {$0.chatID == sameID.chatID}) else{continue}
             sameID.index = index
         }
@@ -112,7 +119,7 @@ extension UITableView{
                     let sameMsgIDs = chatVC?.allMessages[section].filter({$0.uid == uid})
                     for sameMsgID in sameMsgIDs ?? []{
                         if let imageToSet = image{
-                            sameMsgID.dp = UIImage(data: imageToSet)
+                            sameMsgID.dp = imageToSet
                         }
                         if let dpUID = info[3]{
                             sameMsgID.dpID = dpUID
@@ -121,56 +128,54 @@ extension UITableView{
                         sameMsgID.username = username
                         sameMsgID.fullname = fullname
                     }
-                    self.setForMessage(sameMsgIDs: sameMsgIDs, uid: uid, chatVC: chatVC, fullname: fullname, username: username, imageToSet: image)
+                    DispatchQueue.main.async {
+                        self.setForMessage(sameMsgIDs: sameMsgIDs, uid: uid, chatVC: chatVC, fullname: fullname, username: username, imageToSet: image)
+                    }
                 }
             }
         }
         else if feedVC != nil{
             guard let loadedChats = feedVC?.loadedchats else{break NoChatsLoaded}
 
-            if !(loadedChats.contains(where: {$0.userImage == nil && $0.fullName == nil && $0.username == nil})){
+            if !(loadedChats.contains(where: {$0.fullName == nil && $0.username == nil})){
                 //feedVC?.removeFile(withName: "CachedFeedChats")
                 loadedChats.saveAllObjects(type: "FeedChats", name: "Chats")
             }
-            self.setForChat(uid: uid, fullname: fullname, username: username, imageToSet: image, userVC: userVC, friendVC: friendVC, feedVC: feedVC)
-        }
-        else if userVC != nil{
-            guard let loadedChats = userVC?.loadedchats
-            else{break NoChatsLoaded}
-            
-            if !(loadedChats.contains(where: {$0.userImage == nil && $0.fullName == nil && $0.username == nil})){
-                //userVC?.removeFile(withName: "Chats")
-                loadedChats.saveAllObjects(type: "Chats", name: "Chats")
+            DispatchQueue.main.async {
+                self.setForChat(uid: uid, fullname: fullname, username: username, image: image, userVC: userVC, friendVC: friendVC, feedVC: feedVC)
             }
-            self.setForChat(uid: uid, fullname: fullname, username: username, imageToSet: image, userVC: userVC, friendVC: friendVC, feedVC: feedVC)
         }
         else if friendVC != nil{
-            self.setForChat(uid: uid, fullname: fullname, username: username, imageToSet: image, userVC: userVC, friendVC: friendVC, feedVC: feedVC)
+            DispatchQueue.main.async {
+                self.setForChat(uid: uid, fullname: fullname, username: username, image: image, userVC: userVC, friendVC: friendVC, feedVC: feedVC)
+            }
         }
     }
     
-    func setForChat(uid: String, fullname: String?, username: String?, imageToSet: Data?, userVC: UserVC?, friendVC: FriendVC?, feedVC: FeedVC?){
+    func setForChat(uid: String, fullname: String?, username: String?, image: UIImage?, userVC: UserVC?, friendVC: FriendVC?, feedVC: FeedVC?){
         
         if let chats = userVC?.loadedchats ?? friendVC?.loadedchats ?? feedVC?.loadedchats{
             
-            if let indices = self.indexPathsForVisibleRows{
+            if let indices = indexPathsForVisibleRows{
                 for index in indices{
                     if chats[index.row].uid == uid{
-                        if let cell = self.cellForRow(at: index){
+                        if let cell = cellForRow(at: index){
                             switch cell{
                             case let c as ChatWithTextCell:
-                                if let image = imageToSet{
-                                    c.fullName.text = fullname
-                                    c.username.text = "@" + (username ?? "null")
-                                    c.userImage.image = UIImage(data: image)
-                                    c.removeUserLoadingAnimation()
+                                c.fullName.text = fullname
+                                c.username.text = "@" + (username ?? "null")
+                                c.removeLabelLoad()
+                                if let img = image{
+                                    c.userImage.image = img
+                                    c.removeDpLoad()
                                 }
                             case let c as ChatWithPictureCell:
-                                if let image = imageToSet{
-                                    c.fullName.text = fullname
-                                    c.username.text = "@" + (username ?? "null")
-                                    c.userImage.image = UIImage(data: image)
-                                    c.removeUserLoadingAnimation()
+                                c.fullName.text = fullname
+                                c.username.text = "@" + (username ?? "null")
+                                c.removeLabelLoad()
+                                if let img = image{
+                                    c.userImage.image = img
+                                    c.removeDpLoad()
                                 }
                             default:
                                 continue
@@ -183,12 +188,12 @@ extension UITableView{
     }
     
     
-    func setForMessage(sameMsgIDs: [TextMessage]?, uid: String, chatVC: ChatVC?, fullname: String?, username: String?, imageToSet: Data?){
+    func setForMessage(sameMsgIDs: [TextMessage]?, uid: String, chatVC: ChatVC?, fullname: String?, username: String?, imageToSet: UIImage?){
         
-        if let indexes = self.indexPathsForVisibleRows{
+        if let indexes = indexPathsForVisibleRows{
             for index in indexes{
                 if chatVC?.allMessages[index.section][index.row].uid == uid{
-                    if let cell = self.cellForRow(at: index){
+                    if let cell = cellForRow(at: index){
                         switch cell{
                         case let c as PicMessageCell:
                             if let name = fullname ?? username{
@@ -197,9 +202,9 @@ extension UITableView{
                                     c.removeLabelLoad()
                                 }
                             }
-                            if let data = imageToSet{
+                            if let image = imageToSet{
                                 if c.userImgView != nil{
-                                    c.userImgView.image = UIImage(data: data)
+                                    c.userImgView.image = image
                                     c.removeDpLoad()
                                 }
                             }
@@ -210,9 +215,9 @@ extension UITableView{
                                     c.removeLabelLoad()
                                 }
                             }
-                            if let data = imageToSet{
+                            if let image = imageToSet{
                                 if c.userImgView != nil{
-                                    c.userImgView.image = UIImage(data: data)
+                                    c.userImgView.image = image
                                     c.removeDpLoad()
                                 }
                             }
@@ -231,16 +236,6 @@ extension UITableView{
 
 extension UITableViewCell{
     
-    func removeUserLoadingAnimation(){
-        if let c = self as? ChatWithPictureCell{
-            c.skeletonView.stopAnimating()
-            c.skeletonView.layer.mask = nil
-        }
-        else if let c = self as? ChatWithTextCell{
-            c.skeletonView.stopAnimating()
-            c.skeletonView.layer.mask = nil
-        }
-    }
     
     func removeLabelLoad(){
         if let c = self as? TextMessageCell{
@@ -251,6 +246,14 @@ extension UITableViewCell{
             c.nameSkeletonView.stopAnimating()
             c.nameSkeletonView.layer.mask = nil
         }
+        else if let c = self as? ChatWithTextCell{
+            c.nameSkeletonView.stopAnimating()
+            c.nameSkeletonView.layer.mask = nil
+        }
+        else if let c = self as? ChatWithPictureCell{
+            c.nameSkeletonView.stopAnimating()
+            c.nameSkeletonView.layer.mask = nil
+        }
     }
     func removeDpLoad(){
         if let c = self as? TextMessageCell{
@@ -258,6 +261,14 @@ extension UITableViewCell{
             c.dpSkeletonView.layer.mask = nil
         }
         else if let c = self as? PicMessageCell{
+            c.dpSkeletonView.stopAnimating()
+            c.dpSkeletonView.layer.mask = nil
+        }
+        else if let c = self as? ChatWithTextCell{
+            c.dpSkeletonView.stopAnimating()
+            c.dpSkeletonView.layer.mask = nil
+        }
+        else if let c = self as? ChatWithPictureCell{
             c.dpSkeletonView.stopAnimating()
             c.dpSkeletonView.layer.mask = nil
         }

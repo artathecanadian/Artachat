@@ -41,7 +41,6 @@ extension UITableView{
                 break
             }
         case "timestamp":
-            print("")
             switch user.timestampDiff{
             case .some:
                   return user.timestampDiff

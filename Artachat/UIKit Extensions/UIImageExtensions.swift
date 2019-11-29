@@ -27,7 +27,7 @@ extension UIImage {
         let y = (refHeight - size.height) / 2
         let cropRect = CGRect(x: x, y: y, width: size.height, height: size.width)
         if let imageRef = self.cgImage!.cropping(to: cropRect) {
-            let cropped = UIImage(cgImage: imageRef, scale: 0, orientation: self.imageOrientation)
+            let cropped = UIImage.init(cgImage: imageRef, scale: 0, orientation: self.imageOrientation)
             return cropped
         }
         return nil

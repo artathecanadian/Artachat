@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="15505" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="7LV-k9-ssG">
-    <device id="retina5_9" orientation="portrait" appearance="light"/>
+    <device id="retina5_9" orientation="portrait" appearance="dark"/>
     <dependencies>
         <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="15510"/>
         <capability name="Named colors" minToolsVersion="9.0"/>
@@ -28,7 +28,7 @@
                 </tableViewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="CaN-0Y-gAQ" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="2622" y="-624"/>
+            <point key="canvasLocation" x="3738" y="-834"/>
         </scene>
         <!--FeedVC-->
         <scene sceneID="c41-GQ-zGj">
@@ -54,7 +54,7 @@
                 </tableViewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="m53-NO-336" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="2622" y="95"/>
+            <point key="canvasLocation" x="3487" y="278"/>
         </scene>
         <!--ChatVC-->
         <scene sceneID="o7B-05-2r2">
@@ -216,7 +216,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="BBw-Ik-gKK" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="3672.8000000000002" y="164.77832512315271"/>
+            <point key="canvasLocation" x="5687" y="214"/>
         </scene>
         <!--Navigation Controller-->
         <scene sceneID="Z5y-Eb-2Bc">
@@ -260,12 +260,13 @@
                     <connections>
                         <segue destination="nxn-Iu-ygL" kind="show" identifier="ToChat" id="6AT-IC-TMB"/>
                         <segue destination="DqI-nG-dRU" kind="unwind" identifier="ToFeed" unwindAction="unwindToFeedWithSegue:" id="a1G-vz-Ve8"/>
+                        <segue destination="Zxt-ng-uK9" kind="presentation" identifier="editProfile" modalPresentationStyle="overFullScreen" id="81a-Y1-tZX"/>
                     </connections>
                 </tableViewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="XDY-13-Hf2" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
                 <exit id="DqI-nG-dRU" userLabel="Exit" sceneMemberID="exit"/>
             </objects>
-            <point key="canvasLocation" x="3166" y="1653"/>
+            <point key="canvasLocation" x="3220" y="1790"/>
         </scene>
         <!--Navigation Controller-->
         <scene sceneID="Lht-w2-ErK">
@@ -287,7 +288,399 @@
                 </navigationController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="8Le-rJ-TfV" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="1585" y="95"/>
+            <point key="canvasLocation" x="66" y="-84"/>
+        </scene>
+        <!--Navigation Controller-->
+        <scene sceneID="vuQ-XS-lEC">
+            <objects>
+                <navigationController extendedLayoutIncludesOpaqueBars="YES" automaticallyAdjustsScrollViewInsets="NO" id="Zxt-ng-uK9" sceneMemberID="viewController">
+                    <toolbarItems/>
+                    <navigationItem key="navigationItem" id="cOK-qO-4fA"/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" id="3lC-Fv-bxV">
+                        <rect key="frame" x="0.0" y="44" width="375" height="44"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <nil name="viewControllers"/>
+                    <connections>
+                        <segue destination="aod-8w-AVK" kind="relationship" relationship="rootViewController" id="fXl-qf-ebV"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="0Nv-rI-50I" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="3245.5999999999999" y="2661.576354679803"/>
+        </scene>
+        <!--Edit ProfileVC-->
+        <scene sceneID="Zpn-7I-gqU">
+            <objects>
+                <tableViewController id="aod-8w-AVK" customClass="EditProfileVC" customModule="Artachat" customModuleProvider="target" sceneMemberID="viewController">
+                    <tableView key="view" clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="insetGrouped" separatorStyle="none" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="1" sectionFooterHeight="1" id="XcC-KX-uIu">
+                        <rect key="frame" x="0.0" y="0.0" width="375" height="812"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
+                        <view key="tableHeaderView" contentMode="scaleToFill" id="jyc-8u-mKG">
+                            <rect key="frame" x="0.0" y="0.0" width="375" height="221"/>
+                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                            <subviews>
+                                <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="kcc-8i-6W7">
+                                    <rect key="frame" x="45" y="10" width="285" height="201"/>
+                                    <subviews>
+                                        <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="fFN-gF-0m5">
+                                            <rect key="frame" x="0.0" y="0.0" width="285" height="168"/>
+                                            <subviews>
+                                                <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="8aR-Y6-vu4">
+                                                    <rect key="frame" x="78.666666666666686" y="20" width="128" height="128"/>
+                                                    <constraints>
+                                                        <constraint firstAttribute="width" constant="128" id="l2x-e5-wG2"/>
+                                                        <constraint firstAttribute="width" secondItem="8aR-Y6-vu4" secondAttribute="height" multiplier="1:1" id="v4s-J9-dZC"/>
+                                                    </constraints>
+                                                </imageView>
+                                            </subviews>
+                                            <color key="backgroundColor" systemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
+                                            <constraints>
+                                                <constraint firstItem="8aR-Y6-vu4" firstAttribute="centerY" secondItem="fFN-gF-0m5" secondAttribute="centerY" id="OzB-lR-lAB"/>
+                                                <constraint firstItem="8aR-Y6-vu4" firstAttribute="centerX" secondItem="fFN-gF-0m5" secondAttribute="centerX" id="peA-dn-Myk"/>
+                                            </constraints>
+                                        </view>
+                                        <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="L61-fn-jV5">
+                                            <rect key="frame" x="0.0" y="168" width="285" height="33"/>
+                                            <state key="normal" title="Change Profile Photo">
+                                                <color key="titleColor" name="LoadingColor"/>
+                                            </state>
+                                            <connections>
+                                                <action selector="changeProfilePhoto:" destination="aod-8w-AVK" eventType="touchUpInside" id="Lim-ae-P4z"/>
+                                            </connections>
+                                        </button>
+                                    </subviews>
+                                </stackView>
+                            </subviews>
+                            <constraints>
+                                <constraint firstAttribute="trailing" secondItem="kcc-8i-6W7" secondAttribute="trailing" constant="45" id="Ei0-jF-bD1"/>
+                                <constraint firstAttribute="bottom" secondItem="kcc-8i-6W7" secondAttribute="bottom" constant="10" id="XOe-Zc-X44"/>
+                                <constraint firstItem="kcc-8i-6W7" firstAttribute="top" secondItem="jyc-8u-mKG" secondAttribute="top" constant="10" id="pR0-17-ubc"/>
+                                <constraint firstItem="kcc-8i-6W7" firstAttribute="leading" secondItem="jyc-8u-mKG" secondAttribute="leading" constant="45" id="v8e-e3-PsB"/>
+                            </constraints>
+                        </view>
+                        <prototypes>
+                            <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" reuseIdentifier="FullNameField" id="CmI-wf-dj7" customClass="FullNameCell" customModule="Artachat" customModuleProvider="target">
+                                <rect key="frame" x="16" y="276.33333206176758" width="343" height="44"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="CmI-wf-dj7" id="hp5-YX-QTn">
+                                    <rect key="frame" x="0.0" y="0.0" width="343" height="44"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                    <subviews>
+                                        <textField opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" enabled="NO" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" placeholder="Full Name" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="Svf-2V-8EI">
+                                            <rect key="frame" x="0.0" y="5" width="343" height="34"/>
+                                            <fontDescription key="fontDescription" type="system" pointSize="14"/>
+                                            <textInputTraits key="textInputTraits"/>
+                                        </textField>
+                                    </subviews>
+                                    <constraints>
+                                        <constraint firstItem="Svf-2V-8EI" firstAttribute="leading" secondItem="hp5-YX-QTn" secondAttribute="leading" id="Fs5-GH-kbo"/>
+                                        <constraint firstAttribute="bottom" secondItem="Svf-2V-8EI" secondAttribute="bottom" constant="5" id="PMa-oP-AkC"/>
+                                        <constraint firstAttribute="trailing" secondItem="Svf-2V-8EI" secondAttribute="trailing" id="Rxb-cF-UWR"/>
+                                        <constraint firstItem="Svf-2V-8EI" firstAttribute="top" secondItem="hp5-YX-QTn" secondAttribute="top" constant="5" id="wEC-LK-iLu"/>
+                                    </constraints>
+                                </tableViewCellContentView>
+                                <color key="backgroundColor" systemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
+                                <connections>
+                                    <outlet property="fullNameField" destination="Svf-2V-8EI" id="cny-tS-0pr"/>
+                                </connections>
+                            </tableViewCell>
+                            <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" reuseIdentifier="UsernameField" id="OdV-50-DyD" customClass="UsernameCell" customModule="Artachat" customModuleProvider="target">
+                                <rect key="frame" x="16" y="320.33333206176758" width="343" height="44"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="OdV-50-DyD" id="c2h-GR-BwV">
+                                    <rect key="frame" x="0.0" y="0.0" width="343" height="44"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                    <subviews>
+                                        <textField opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" enabled="NO" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" placeholder="Username" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="WrV-zg-sg3">
+                                            <rect key="frame" x="0.0" y="5" width="343" height="34"/>
+                                            <fontDescription key="fontDescription" type="system" pointSize="14"/>
+                                            <textInputTraits key="textInputTraits"/>
+                                        </textField>
+                                    </subviews>
+                                    <constraints>
+                                        <constraint firstItem="WrV-zg-sg3" firstAttribute="leading" secondItem="c2h-GR-BwV" secondAttribute="leading" id="Dsv-Qr-iLt"/>
+                                        <constraint firstAttribute="bottom" secondItem="WrV-zg-sg3" secondAttribute="bottom" constant="5" id="bdk-N4-vrW"/>
+                                        <constraint firstAttribute="trailing" secondItem="WrV-zg-sg3" secondAttribute="trailing" id="jZI-EF-m6P"/>
+                                        <constraint firstItem="WrV-zg-sg3" firstAttribute="top" secondItem="c2h-GR-BwV" secondAttribute="top" constant="5" id="wD2-cv-TZG"/>
+                                    </constraints>
+                                </tableViewCellContentView>
+                                <color key="backgroundColor" systemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
+                                <connections>
+                                    <outlet property="usernameField" destination="WrV-zg-sg3" id="Mv3-Tm-vT8"/>
+                                </connections>
+                            </tableViewCell>
+                            <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" reuseIdentifier="BioField" rowHeight="167" id="omZ-wr-obh" customClass="BioCell" customModule="Artachat" customModuleProvider="target">
+                                <rect key="frame" x="16" y="364.33333206176758" width="343" height="167"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="omZ-wr-obh" id="WMK-gW-ace">
+                                    <rect key="frame" x="0.0" y="0.0" width="343" height="167"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                    <subviews>
+                                        <textView clipsSubviews="YES" multipleTouchEnabled="YES" userInteractionEnabled="NO" contentMode="scaleToFill" scrollEnabled="NO" editable="NO" text="&quot;Bio&quot;" textAlignment="natural" selectable="NO" translatesAutoresizingMaskIntoConstraints="NO" id="KuW-A8-d85">
+                                            <rect key="frame" x="0.0" y="0.0" width="343" height="167"/>
+                                            <color key="textColor" systemColor="labelColor" cocoaTouchSystemColor="darkTextColor"/>
+                                            <fontDescription key="fontDescription" type="system" pointSize="14"/>
+                                            <textInputTraits key="textInputTraits" autocapitalizationType="sentences"/>
+                                        </textView>
+                                    </subviews>
+                                    <constraints>
+                                        <constraint firstItem="KuW-A8-d85" firstAttribute="leading" secondItem="WMK-gW-ace" secondAttribute="leading" id="0gb-dH-DFV"/>
+                                        <constraint firstAttribute="bottom" secondItem="KuW-A8-d85" secondAttribute="bottom" id="5su-Lt-a2I"/>
+                                        <constraint firstAttribute="trailing" secondItem="KuW-A8-d85" secondAttribute="trailing" id="GRk-5t-KOi"/>
+                                        <constraint firstItem="KuW-A8-d85" firstAttribute="top" secondItem="WMK-gW-ace" secondAttribute="top" id="YUd-Ye-gh5"/>
+                                    </constraints>
+                                </tableViewCellContentView>
+                                <connections>
+                                    <outlet property="bioView" destination="KuW-A8-d85" id="6JA-tu-k7O"/>
+                                </connections>
+                            </tableViewCell>
+                        </prototypes>
+                        <connections>
+                            <outlet property="dataSource" destination="aod-8w-AVK" id="2CT-6c-3aW"/>
+                            <outlet property="delegate" destination="aod-8w-AVK" id="9tw-nR-g2y"/>
+                        </connections>
+                    </tableView>
+                    <navigationItem key="navigationItem" id="FVS-H4-g5x">
+                        <barButtonItem key="rightBarButtonItem" systemItem="save" id="u6B-FE-eMN">
+                            <connections>
+                                <action selector="saveInfo:" destination="aod-8w-AVK" id="5fs-0G-xkH"/>
+                            </connections>
+                        </barButtonItem>
+                    </navigationItem>
+                    <connections>
+                        <outlet property="profilePhotoView" destination="8aR-Y6-vu4" id="iNU-bk-cPY"/>
+                        <segue destination="fqz-Sg-o2F" kind="show" identifier="ChangeProfilePhoto" id="DYn-Ug-loP"/>
+                        <segue destination="9Od-F7-dik" kind="show" identifier="ToUsernameEdit" id="0Pf-uK-u3o"/>
+                        <segue destination="Xe2-E9-2ap" kind="show" identifier="ToBioEdit" id="L22-wi-jGv"/>
+                        <segue destination="LwT-jC-G0Z" kind="show" identifier="ToFullnameEdit" id="HcV-oc-7sz"/>
+                        <segue destination="bsS-Px-BEl" kind="unwind" identifier="backToProfile" unwindAction="unwindToUserWithSegue:" id="yVv-3v-2h3"/>
+                    </connections>
+                </tableViewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="jc1-0Q-hTm" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+                <exit id="bsS-Px-BEl" userLabel="Exit" sceneMemberID="exit"/>
+            </objects>
+            <point key="canvasLocation" x="3246" y="3930"/>
+        </scene>
+        <!--Edit BioVC-->
+        <scene sceneID="IXr-96-CfM">
+            <objects>
+                <viewController id="Xe2-E9-2ap" customClass="EditBioVC" customModule="Artachat" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="9vK-BM-2lT">
+                        <rect key="frame" x="0.0" y="0.0" width="375" height="812"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BfN-ru-wBu">
+                                <rect key="frame" x="0.0" y="88" width="375" height="690"/>
+                                <subviews>
+                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="35D-2Z-ug6">
+                                        <rect key="frame" x="0.0" y="0.0" width="375" height="690"/>
+                                        <subviews>
+                                            <textView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" scrollEnabled="NO" text="&quot;Bio&quot;" textAlignment="natural" translatesAutoresizingMaskIntoConstraints="NO" id="yBp-vi-81z">
+                                                <rect key="frame" x="10" y="10" width="355" height="35"/>
+                                                <color key="backgroundColor" systemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="35" id="gkb-Mh-8lB"/>
+                                                </constraints>
+                                                <color key="textColor" systemColor="labelColor" cocoaTouchSystemColor="darkTextColor"/>
+                                                <fontDescription key="fontDescription" type="system" pointSize="14"/>
+                                                <textInputTraits key="textInputTraits" autocapitalizationType="sentences"/>
+                                            </textView>
+                                        </subviews>
+                                        <color key="backgroundColor" systemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
+                                        <constraints>
+                                            <constraint firstItem="yBp-vi-81z" firstAttribute="top" secondItem="35D-2Z-ug6" secondAttribute="top" constant="10" id="1aV-ni-xsE"/>
+                                            <constraint firstItem="yBp-vi-81z" firstAttribute="leading" secondItem="35D-2Z-ug6" secondAttribute="leading" constant="10" id="8Ji-mQ-O1X"/>
+                                            <constraint firstAttribute="trailing" secondItem="yBp-vi-81z" secondAttribute="trailing" constant="10" id="y7h-hC-Cqc"/>
+                                        </constraints>
+                                    </view>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstAttribute="trailing" secondItem="35D-2Z-ug6" secondAttribute="trailing" id="JaW-yL-PYG"/>
+                                    <constraint firstItem="35D-2Z-ug6" firstAttribute="centerX" secondItem="BfN-ru-wBu" secondAttribute="centerX" id="Mif-x5-GsP"/>
+                                    <constraint firstItem="35D-2Z-ug6" firstAttribute="top" secondItem="BfN-ru-wBu" secondAttribute="top" id="eOm-KL-Com"/>
+                                    <constraint firstItem="35D-2Z-ug6" firstAttribute="leading" secondItem="BfN-ru-wBu" secondAttribute="leading" id="g8X-qB-kFe"/>
+                                    <constraint firstItem="35D-2Z-ug6" firstAttribute="bottom" secondItem="wOo-Oi-UAv" secondAttribute="bottom" id="lAZ-VV-miB"/>
+                                    <constraint firstAttribute="bottom" secondItem="35D-2Z-ug6" secondAttribute="bottom" id="nFZ-0M-5Hm"/>
+                                </constraints>
+                                <viewLayoutGuide key="contentLayoutGuide" id="aGB-B0-fhc"/>
+                                <viewLayoutGuide key="frameLayoutGuide" id="wOo-Oi-UAv"/>
+                            </scrollView>
+                        </subviews>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
+                        <constraints>
+                            <constraint firstAttribute="trailing" secondItem="BfN-ru-wBu" secondAttribute="trailing" id="44n-CT-3wy"/>
+                            <constraint firstItem="BfN-ru-wBu" firstAttribute="top" secondItem="9vK-BM-2lT" secondAttribute="topMargin" id="CIA-N5-Kqp"/>
+                            <constraint firstItem="BfN-ru-wBu" firstAttribute="leading" secondItem="9vK-BM-2lT" secondAttribute="leading" id="YDT-v1-N3E"/>
+                            <constraint firstItem="VaB-iS-Tq0" firstAttribute="bottom" secondItem="BfN-ru-wBu" secondAttribute="bottom" id="ruo-oe-hVI"/>
+                        </constraints>
+                        <viewLayoutGuide key="safeArea" id="VaB-iS-Tq0"/>
+                    </view>
+                    <navigationItem key="navigationItem" id="a42-PJ-ZY1">
+                        <barButtonItem key="rightBarButtonItem" systemItem="done" id="rrQ-FE-RBa">
+                            <connections>
+                                <action selector="done:" destination="Xe2-E9-2ap" id="Qtx-sD-ODy"/>
+                            </connections>
+                        </barButtonItem>
+                    </navigationItem>
+                    <connections>
+                        <outlet property="bioField" destination="yBp-vi-81z" id="MmJ-1R-qi7"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="ILA-7b-BHz" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="2165.5999999999999" y="4896.7980295566504"/>
+        </scene>
+        <!--Edit FullnameVC-->
+        <scene sceneID="nJ6-iW-3k0">
+            <objects>
+                <viewController id="LwT-jC-G0Z" customClass="EditFullnameVC" customModule="Artachat" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="kKa-hb-rgc">
+                        <rect key="frame" x="0.0" y="0.0" width="375" height="812"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="5aN-1O-OnX">
+                                <rect key="frame" x="0.0" y="88" width="375" height="690"/>
+                                <subviews>
+                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="uTA-TL-a8n">
+                                        <rect key="frame" x="0.0" y="0.0" width="375" height="690"/>
+                                        <subviews>
+                                            <textField opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" placeholder="Full Name" textAlignment="natural" minimumFontSize="17" clearButtonMode="always" translatesAutoresizingMaskIntoConstraints="NO" id="QrJ-Cm-JEM">
+                                                <rect key="frame" x="10" y="10" width="355" height="45"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="45" id="rbE-7r-CxF"/>
+                                                </constraints>
+                                                <fontDescription key="fontDescription" type="system" pointSize="14"/>
+                                                <textInputTraits key="textInputTraits"/>
+                                            </textField>
+                                        </subviews>
+                                        <color key="backgroundColor" systemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
+                                        <constraints>
+                                            <constraint firstItem="QrJ-Cm-JEM" firstAttribute="top" secondItem="uTA-TL-a8n" secondAttribute="top" constant="10" id="rsm-lQ-d5r"/>
+                                            <constraint firstItem="QrJ-Cm-JEM" firstAttribute="leading" secondItem="uTA-TL-a8n" secondAttribute="leading" constant="10" id="vsp-el-oa3"/>
+                                            <constraint firstAttribute="trailing" secondItem="QrJ-Cm-JEM" secondAttribute="trailing" constant="10" id="xyr-NU-zUh"/>
+                                        </constraints>
+                                    </view>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="uTA-TL-a8n" firstAttribute="top" secondItem="5aN-1O-OnX" secondAttribute="top" id="2mi-Eq-P0K"/>
+                                    <constraint firstItem="uTA-TL-a8n" firstAttribute="centerX" secondItem="5aN-1O-OnX" secondAttribute="centerX" id="SQr-ZR-Ikm"/>
+                                    <constraint firstAttribute="trailing" secondItem="uTA-TL-a8n" secondAttribute="trailing" id="VdL-Ss-2Xn"/>
+                                    <constraint firstAttribute="bottom" secondItem="uTA-TL-a8n" secondAttribute="bottom" id="akI-xx-xus"/>
+                                    <constraint firstItem="uTA-TL-a8n" firstAttribute="bottom" secondItem="sVK-ma-qF6" secondAttribute="bottom" id="kta-Hu-rtT"/>
+                                    <constraint firstItem="uTA-TL-a8n" firstAttribute="leading" secondItem="5aN-1O-OnX" secondAttribute="leading" id="vlT-4q-YRj"/>
+                                </constraints>
+                                <viewLayoutGuide key="contentLayoutGuide" id="xdI-kc-Ktu"/>
+                                <viewLayoutGuide key="frameLayoutGuide" id="sVK-ma-qF6"/>
+                            </scrollView>
+                        </subviews>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
+                        <constraints>
+                            <constraint firstItem="zpt-nm-9Pp" firstAttribute="bottom" secondItem="5aN-1O-OnX" secondAttribute="bottom" id="GAL-xf-IIJ"/>
+                            <constraint firstItem="5aN-1O-OnX" firstAttribute="leading" secondItem="kKa-hb-rgc" secondAttribute="leading" id="ZXF-t4-Ikn"/>
+                            <constraint firstItem="5aN-1O-OnX" firstAttribute="top" secondItem="zpt-nm-9Pp" secondAttribute="top" id="hyK-c1-3qU"/>
+                            <constraint firstItem="zpt-nm-9Pp" firstAttribute="trailing" secondItem="5aN-1O-OnX" secondAttribute="trailing" id="ljq-KG-krY"/>
+                        </constraints>
+                        <viewLayoutGuide key="safeArea" id="zpt-nm-9Pp"/>
+                    </view>
+                    <navigationItem key="navigationItem" id="bHz-sh-UXQ">
+                        <barButtonItem key="rightBarButtonItem" systemItem="done" id="h0r-hH-Rls">
+                            <connections>
+                                <action selector="done:" destination="LwT-jC-G0Z" id="pe7-bE-MM6"/>
+                            </connections>
+                        </barButtonItem>
+                    </navigationItem>
+                    <connections>
+                        <outlet property="fullnameField" destination="QrJ-Cm-JEM" id="LSa-Jy-bLd"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="qI0-G3-dZY" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="4369" y="4897"/>
+        </scene>
+        <!--Edit UsernameVC-->
+        <scene sceneID="9cV-CM-y2f">
+            <objects>
+                <viewController id="9Od-F7-dik" customClass="EditUsernameVC" customModule="Artachat" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="ymM-Ms-7x7">
+                        <rect key="frame" x="0.0" y="0.0" width="375" height="812"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="d29-kr-mQD">
+                                <rect key="frame" x="0.0" y="88" width="375" height="690"/>
+                                <subviews>
+                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="OXX-z6-FDx">
+                                        <rect key="frame" x="0.0" y="0.0" width="375" height="690"/>
+                                        <subviews>
+                                            <textField opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" placeholder="Username" textAlignment="natural" minimumFontSize="17" clearButtonMode="always" translatesAutoresizingMaskIntoConstraints="NO" id="9QR-Jv-tHn">
+                                                <rect key="frame" x="10" y="10" width="355" height="45"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="45" id="LZe-Y2-rhk"/>
+                                                </constraints>
+                                                <fontDescription key="fontDescription" type="system" pointSize="14"/>
+                                                <textInputTraits key="textInputTraits"/>
+                                            </textField>
+                                        </subviews>
+                                        <color key="backgroundColor" systemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
+                                        <constraints>
+                                            <constraint firstItem="9QR-Jv-tHn" firstAttribute="top" secondItem="OXX-z6-FDx" secondAttribute="top" constant="10" id="Nja-Wn-NRf"/>
+                                            <constraint firstAttribute="trailing" secondItem="9QR-Jv-tHn" secondAttribute="trailing" constant="10" id="ex7-cx-zV9"/>
+                                            <constraint firstItem="9QR-Jv-tHn" firstAttribute="leading" secondItem="OXX-z6-FDx" secondAttribute="leading" constant="10" id="uRO-sl-9aK"/>
+                                        </constraints>
+                                    </view>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="OXX-z6-FDx" firstAttribute="bottom" secondItem="QAe-WO-a5j" secondAttribute="bottom" id="USC-vu-pMX"/>
+                                    <constraint firstItem="OXX-z6-FDx" firstAttribute="centerX" secondItem="d29-kr-mQD" secondAttribute="centerX" id="YYu-fG-OC1"/>
+                                    <constraint firstItem="OXX-z6-FDx" firstAttribute="top" secondItem="d29-kr-mQD" secondAttribute="top" id="itg-cQ-rVW"/>
+                                    <constraint firstAttribute="trailing" secondItem="OXX-z6-FDx" secondAttribute="trailing" id="lAE-Yt-y8w"/>
+                                    <constraint firstItem="OXX-z6-FDx" firstAttribute="leading" secondItem="d29-kr-mQD" secondAttribute="leading" id="uQP-uA-dXx"/>
+                                    <constraint firstAttribute="bottom" secondItem="OXX-z6-FDx" secondAttribute="bottom" id="vac-kF-v9B"/>
+                                </constraints>
+                                <viewLayoutGuide key="contentLayoutGuide" id="dRF-Ls-NoD"/>
+                                <viewLayoutGuide key="frameLayoutGuide" id="QAe-WO-a5j"/>
+                            </scrollView>
+                        </subviews>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
+                        <constraints>
+                            <constraint firstItem="d29-kr-mQD" firstAttribute="leading" secondItem="edi-4s-JMU" secondAttribute="leading" id="6Ce-Va-WDx"/>
+                            <constraint firstItem="edi-4s-JMU" firstAttribute="trailing" secondItem="d29-kr-mQD" secondAttribute="trailing" id="RXC-0l-0ac"/>
+                            <constraint firstItem="d29-kr-mQD" firstAttribute="top" secondItem="edi-4s-JMU" secondAttribute="top" id="bke-Qx-0nV"/>
+                            <constraint firstItem="edi-4s-JMU" firstAttribute="bottom" secondItem="d29-kr-mQD" secondAttribute="bottom" id="l7Q-UP-gPV"/>
+                        </constraints>
+                        <viewLayoutGuide key="safeArea" id="edi-4s-JMU"/>
+                    </view>
+                    <navigationItem key="navigationItem" id="X9E-JS-L6t">
+                        <barButtonItem key="rightBarButtonItem" systemItem="done" id="KzT-La-mgg">
+                            <connections>
+                                <action selector="done:" destination="9Od-F7-dik" id="LjJ-k0-Dqe"/>
+                            </connections>
+                        </barButtonItem>
+                    </navigationItem>
+                    <connections>
+                        <outlet property="usernameField" destination="9QR-Jv-tHn" id="8SW-I1-elQ"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="m94-0h-XDW" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="4368.8000000000002" y="4079.5566502463057"/>
+        </scene>
+        <!--Edit Profile PicVC-->
+        <scene sceneID="lF0-6P-ZvN">
+            <objects>
+                <viewController id="fqz-Sg-o2F" customClass="EditProfilePicVC" customModule="Artachat" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="tnP-D9-MBo">
+                        <rect key="frame" x="0.0" y="0.0" width="375" height="812"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
+                        <viewLayoutGuide key="safeArea" id="MEi-7i-gB8"/>
+                    </view>
+                    <navigationItem key="navigationItem" id="p8o-So-F3p"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="pIJ-OS-ICf" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="2166" y="4080"/>
         </scene>
     </scenes>
     <resources>
@@ -299,7 +692,7 @@
         </namedColor>
     </resources>
     <inferredMetricsTieBreakers>
-        <segue reference="fTU-hH-zsJ"/>
+        <segue reference="KmP-iV-8sc"/>
         <segue reference="6AT-IC-TMB"/>
     </inferredMetricsTieBreakers>
 </document>

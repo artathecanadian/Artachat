@@ -8,6 +8,7 @@
 
 import Foundation
 import UIKit
+import SDWebImage
 
 extension UITableView{
     
@@ -24,8 +25,8 @@ extension UITableView{
             textMsg.fullname = chatVC.chatInfo.fullName
             nameLbl.text = chatVC.chatInfo.fullName ?? chatVC.chatInfo.username
             
-            if let data = chatVC.chatInfo.userImage{
-                let userImage = UIImage(data: data)
+            if let image = cache.imageFromMemoryCache(forKey: chatVC.chatInfo.picID){
+                let userImage = image
                 textMsg.dp = userImage
                 textMsg.dpID = chatVC.chatInfo.userImageID
                 dp.image = userImage
@@ -72,7 +73,7 @@ extension UITableView{
                     chatVC.downloadingProfiles.append(textMsg.uid)
                     guard let downloader = chatVC.downloader
                         else{return}
-                    self.beginDownloadingUserInfo(uid: textMsg.uid, downloader: downloader, userVC: nil, feedVC: nil, friendVC: nil, chatVC: chatVC, section: section)
+                    beginDownloadingUserInfo(uid: textMsg.uid, downloader: downloader, userVC: nil, feedVC: nil, friendVC: nil, chatVC: chatVC, section: section)
                 }
             }
         }
@@ -84,11 +85,10 @@ extension UITableViewCell{
     func addPicAnimations(allMessages: [[TextMessage]], index: Int, section: Int, uid: String){
         if index != 0{
             if allMessages[section][index - 1].uid != uid{
-                //((self as? TextMessageCell)?.dpSkeletonView)
                 (((self as? TextMessageCell)?.dpSkeletonView) ?? ((self as? PicMessageCell)?.dpSkeletonView))?.startAnimating()
             }
             else{
-                self.removeDpLoad()
+                removeDpLoad()
             }
         }
         else{
@@ -103,7 +103,7 @@ extension UITableViewCell{
                 (((self as? TextMessageCell)?.nameSkeletonView) ?? ((self as? PicMessageCell)?.nameSkeletonView))?.startAnimating()
             }
             else{
-                self.removeLabelLoad()
+                removeLabelLoad()
             }
         }
         else{

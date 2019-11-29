@@ -75,7 +75,7 @@ class CircularProgress: UIView, CAAnimationDelegate {
         
     }
     
-    func setProgressWithAnimation(duration: TimeInterval, value: CGFloat, from: CGFloat, finished: Bool, completed: @escaping DownloadComplete) {
+    func setProgressWithAnimation(duration: TimeInterval, value: CGFloat, from: CGFloat, finished: Bool, completed: @escaping () -> ()) {
         
         CATransaction.begin()
         CATransaction.setCompletionBlock({

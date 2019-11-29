@@ -13,7 +13,7 @@ extension UIViewController{
     func loadImage(withName name: String, type: String) -> UIImage? {
         
         if let url = type.determineFolder()?.appendingPathComponent(name){
-            return UIImage(contentsOfFile: url.path)
+            return UIImage.init(contentsOfFile: url.path)
         }
         else{
             return nil

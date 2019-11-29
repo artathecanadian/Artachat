@@ -12,8 +12,8 @@ import UIKit
 
 extension UINavigationBar {
     func transparentNavigationBar() {
-        self.setBackgroundImage(UIImage(), for: .default)
-        self.shadowImage = UIImage()
+        self.setBackgroundImage(UIImage.init(), for: .default)
+        self.shadowImage = UIImage.init()
         self.isTranslucent = true
     }
 }

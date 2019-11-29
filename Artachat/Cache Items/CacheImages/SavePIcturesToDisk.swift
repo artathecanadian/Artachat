@@ -11,7 +11,7 @@ import UIKit
 
 extension Data{
     
-    func checkDirectory(_ name: String, type: String, completed: @escaping DownloadComplete){
+    func checkDirectory(_ name: String, type: String, completed: @escaping () -> ()){
         
         if let dataPath = type.determineFolder(){
             if self.saveImage(name, dataPath: dataPath){

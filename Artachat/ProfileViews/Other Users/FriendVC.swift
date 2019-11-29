@@ -41,13 +41,13 @@ class FriendVC: UITableViewController, UINavigationControllerDelegate {
 
         self.header = self.tableView.loadUserHeaderFromNib()
         self.tableView.addSubview(refresher)
-        self.navigationController?.navigationBar.setBackgroundImage(UIImage(), for: UIBarMetrics.default)
-        self.navigationController?.navigationBar.shadowImage = UIImage()
+        self.navigationController?.navigationBar.setBackgroundImage(UIImage.init(), for: UIBarMetrics.default)
+        self.navigationController?.navigationBar.shadowImage = UIImage.init()
 
         self.header?.clearAll(actionBtnTitle: "Follow")
         
-        if let imageData = (friendInfo.dp)?.jpegData(compressionQuality: 1.0){
-            self.header?.setUpInfo(username: friendInfo.username, fullname: friendInfo.fullName, bio: friendInfo.bio, notifID: friendInfo.notifID, dpUID: nil, data: imageData, actionBtnTitle: "Follow")
+        if let image = friendInfo.dp{
+            self.header?.setUpInfo(username: friendInfo.username, fullname: friendInfo.fullName, bio: friendInfo.bio, notifID: friendInfo.notifID, dpUID: nil, image: image, actionBtnTitle: "Follow")
         }
      
         if friendInfo.dp == nil{
@@ -67,7 +67,7 @@ class FriendVC: UITableViewController, UINavigationControllerDelegate {
             header.fullnameLbl.text = fullname ?? "null"
             header.bioView.text = bio
             header.actionBtn.setTitle("Follow", for: .normal)
-            let image = UIImage(data: data)
+            let image = UIImage.init(data: data)
             header.profileImgView.image = image
         }
     }
@@ -84,49 +84,53 @@ class FriendVC: UITableViewController, UINavigationControllerDelegate {
                     self.downloader = SDWebImageDownloader.init(config: SDWebImageDownloaderConfig.default)
                 }
                 self.downloader?.cancelAllDownloads()
-                self.tableView.downloadUserInfo(uid: self.friendInfo.uid, downloadingPersonalDP: true, downloader: self.downloader, userInfo: self.friendInfo, completed: { fullName, username, dpID, notifID, bio, data in
+                self.tableView.downloadUserInfo(uid: self.friendInfo.uid, userVC: nil, feedVC: nil, downloadingPersonalDP: true, downloader: self.downloader, userInfo: self.friendInfo, completed: { fullName, username, dpID, notifID, bio, image in
                     
                     
-                    if let data = data{
+                    if image != nil{
+                        self.friendInfo.dp = nil
+                        if dpID != self.friendInfo.dpID{
+                            self.friendInfo.dpID.removeAll()
+                        }
+                    }
+                    if username != nil{
                         self.friendInfo.username.removeAll()
                         self.friendInfo.fullName.removeAll()
                         self.friendInfo.bio.removeAll()
                         self.friendInfo.notifID.removeAll()
                         
-                        if dpID != self.friendInfo.dpID{
-                            self.friendInfo.dpID.removeAll()
-                        }
+                        self.header?.setUpInfo(username: username, fullname: fullName, bio: bio, notifID: notifID, dpUID: dpID, image: image, actionBtnTitle: "Follow")
                         
-                        self.setInfo(username: username, fullname: fullName, dpID: dpID, data: data, notifID: notifID, bio: bio)
-                        self.header?.setUpInfo(username: username, fullname: fullName, bio: bio, notifID: notifID, dpUID: dpID, data: data, actionBtnTitle: "Follow")
-                    }
-                    
-                    self.downloadChats(){
-                        self.isLoading = false
-                        if sender.isRefreshing{
-                            sender.endRefreshing()
-                        }
+                        self.setInfo(username: username, fullname: fullName, dpID: dpID, image: image, notifID: notifID, bio: bio)
                     }
                 })
+                self.downloadChats(){[unowned self] in
+                    self.isLoading = false
+                    if sender.isRefreshing{
+                        sender.endRefreshing()
+                    }
+                }
             }
         }
     }
     
-    func setInfo(username: String?, fullname: String?, dpID: String?, data: Data?, notifID: String?, bio: String?){
+    func setInfo(username: String?, fullname: String?, dpID: String?, image: UIImage?, notifID: String?, bio: String?){
         
         guard let username = username else{return}
         guard let fullname = fullname else{return}
         guard let dpID = dpID else{return}
-        guard let data = data else{return}
         guard let notifID = notifID else{return}
         guard let bio = bio else{return}
         
         self.friendInfo.username = username
         self.friendInfo.fullName = fullname
         self.friendInfo.dpID = dpID
-        self.friendInfo.dp = UIImage(data: data)
         self.friendInfo.bio = bio
         self.friendInfo.notifID = notifID
+        
+        guard let img = image else{return}
+        self.friendInfo.dp = img
+
     }
     
     
@@ -136,7 +140,7 @@ class FriendVC: UITableViewController, UINavigationControllerDelegate {
         }
     }
     
-    func downloadChats(completed: @escaping DownloadComplete){
+    func downloadChats(completed: @escaping () -> ()){
         self.getChats(fromInterval: "") { hasDiffchats, snapDocs in
             completed()
             if hasDiffchats ?? false{
@@ -232,13 +236,13 @@ class FriendVC: UITableViewController, UINavigationControllerDelegate {
                                 
                             case .some:
                                 if isPic == false{
-                                    self.loadedchats.append(GroupChat(uid: uid, isPic: false, picID: nil, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil, timestampDiff: nil, fromCache: false, imageHeight: imageHeight, isPortrait: nil))
+                                    self.loadedchats.append(GroupChat(uid: uid, isPic: false, picID: nil, chatCaption: caption, fullName: nil, username: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil, timestampDiff: nil, fromCache: false, imageHeight: imageHeight, isPortrait: nil))
                                 }
                                 else{
                                    fallthrough
                                 }
                             case .none:
-                                self.loadedchats.append(GroupChat(uid: self.friendInfo.uid, isPic: true, picID: snap.documentID, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil,  timestampDiff: nil, fromCache: false, imageHeight: localImageHeight, isPortrait: imageWidth?.isLess(than: imageHeight ?? 0)))
+                                self.loadedchats.append(GroupChat(uid: self.friendInfo.uid, isPic: true, picID: snap.documentID, chatCaption: caption, fullName: nil, username: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil,  timestampDiff: nil, fromCache: false, imageHeight: localImageHeight, isPortrait: imageWidth?.isLess(than: imageHeight ?? 0)))
                             }
                             self.tableView.performBatchUpdates({
                                 self.tableView.insertRows(at: [IndexPath(row: self.loadedchats.count - 1, section: 0)], with: .automatic)
@@ -292,7 +296,7 @@ class FriendVC: UITableViewController, UINavigationControllerDelegate {
                     
                     if !self.isLoading{
                         self.isLoading = true
-                        self.getChats(fromInterval: interval){_,_ in
+                        self.getChats(fromInterval: interval){ _,_ in
                             self.isLoading = false
                             if self.refreshControl?.isRefreshing ?? true{
                                 self.refreshControl?.endRefreshing()
@@ -336,6 +340,13 @@ class FriendVC: UITableViewController, UINavigationControllerDelegate {
     override func viewDidDisappear(_ animated: Bool) {
         downloader?.invalidateSessionAndCancel(true)
         downloader = nil
+    }
+    
+    override func didReceiveMemoryWarning() {
+        
+        DispatchQueue.global(qos: .background).sync {
+            cache.clearMemory()
+        }
     }
      
     /*

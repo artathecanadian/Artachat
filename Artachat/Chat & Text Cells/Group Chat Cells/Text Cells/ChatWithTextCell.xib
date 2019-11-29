@@ -16,7 +16,7 @@
                 <rect key="frame" x="0.0" y="0.0" width="375" height="170"/>
                 <autoresizingMask key="autoresizingMask"/>
                 <subviews>
-                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="WHU-qu-bNs" customClass="SkeletonView" customModule="Artachat" customModuleProvider="target">
+                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="WHU-qu-bNs">
                         <rect key="frame" x="0.0" y="0.0" width="375" height="50"/>
                         <subviews>
                             <imageView userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="2QG-vh-wfA">
@@ -39,51 +39,74 @@
                                 <color key="textColor" systemColor="secondaryLabelColor" red="0.23529411759999999" green="0.23529411759999999" blue="0.26274509800000001" alpha="0.59999999999999998" colorSpace="custom" customColorSpace="sRGB"/>
                                 <nil key="highlightedColor"/>
                             </label>
-                            <view contentMode="scaleAspectFill" translatesAutoresizingMaskIntoConstraints="NO" id="Q7a-SJ-aV6" userLabel="Profile Picture Masking View">
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="B3Z-go-p4L" userLabel="Image Skeleton View" customClass="SkeletonView" customModule="Artachat" customModuleProvider="target">
                                 <rect key="frame" x="10" y="12.5" width="35" height="35"/>
-                                <accessibility key="accessibilityConfiguration" label="Profile Picture Masking View"/>
+                                <subviews>
+                                    <view contentMode="scaleAspectFill" translatesAutoresizingMaskIntoConstraints="NO" id="Q7a-SJ-aV6" userLabel="Profile Picture Masking View">
+                                        <rect key="frame" x="0.0" y="0.0" width="35" height="35"/>
+                                        <accessibility key="accessibilityConfiguration" label="Profile Picture Masking View"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" secondItem="Q7a-SJ-aV6" secondAttribute="height" multiplier="1:1" id="ypi-cD-VHB"/>
+                                        </constraints>
+                                    </view>
+                                </subviews>
                                 <constraints>
-                                    <constraint firstAttribute="width" secondItem="Q7a-SJ-aV6" secondAttribute="height" multiplier="1:1" id="ypi-cD-VHB"/>
+                                    <constraint firstAttribute="width" secondItem="B3Z-go-p4L" secondAttribute="height" multiplier="1:1" id="8T8-65-UE3"/>
+                                    <constraint firstItem="Q7a-SJ-aV6" firstAttribute="top" secondItem="B3Z-go-p4L" secondAttribute="top" id="CAi-yn-byh"/>
+                                    <constraint firstItem="Q7a-SJ-aV6" firstAttribute="leading" secondItem="B3Z-go-p4L" secondAttribute="leading" id="Pja-Jc-vW8"/>
+                                    <constraint firstAttribute="bottom" secondItem="Q7a-SJ-aV6" secondAttribute="bottom" id="ylA-1b-Q3a"/>
                                 </constraints>
                             </view>
-                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="CqN-d0-r8G" userLabel="Full Name Masking View">
-                                <rect key="frame" x="55" y="20" width="200" height="5"/>
-                                <accessibility key="accessibilityConfiguration" label="Full Name Masking View"/>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ODG-jd-LjS" userLabel="Name Skeleton View" customClass="SkeletonView" customModule="Artachat" customModuleProvider="target">
+                                <rect key="frame" x="55" y="20" width="320" height="30"/>
+                                <subviews>
+                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="CqN-d0-r8G" userLabel="Full Name Masking View">
+                                        <rect key="frame" x="0.0" y="0.0" width="200" height="5"/>
+                                        <accessibility key="accessibilityConfiguration" label="Full Name Masking View"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="200" id="VUy-Co-9ET"/>
+                                            <constraint firstAttribute="height" constant="5" id="muY-nd-Vj5"/>
+                                        </constraints>
+                                    </view>
+                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="SNh-B6-JCy" userLabel="Username Masking View">
+                                        <rect key="frame" x="0.0" y="17.5" width="120" height="5"/>
+                                        <accessibility key="accessibilityConfiguration" label="Username Masking View"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="120" id="Cuy-z8-OKk"/>
+                                        </constraints>
+                                    </view>
+                                </subviews>
+                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                 <constraints>
-                                    <constraint firstAttribute="width" constant="200" id="VUy-Co-9ET"/>
-                                    <constraint firstAttribute="height" constant="5" id="muY-nd-Vj5"/>
-                                </constraints>
-                            </view>
-                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="SNh-B6-JCy" userLabel="Username Masking View">
-                                <rect key="frame" x="55" y="34.5" width="120" height="5"/>
-                                <accessibility key="accessibilityConfiguration" label="Username Masking View"/>
-                                <constraints>
-                                    <constraint firstAttribute="width" constant="120" id="Cuy-z8-OKk"/>
+                                    <constraint firstItem="CqN-d0-r8G" firstAttribute="top" secondItem="ODG-jd-LjS" secondAttribute="top" id="4Ah-Pu-4bH"/>
+                                    <constraint firstItem="SNh-B6-JCy" firstAttribute="height" secondItem="CqN-d0-r8G" secondAttribute="height" id="83K-OL-hBj"/>
+                                    <constraint firstItem="CqN-d0-r8G" firstAttribute="leading" secondItem="ODG-jd-LjS" secondAttribute="leading" id="OSO-gK-BrP"/>
+                                    <constraint firstItem="SNh-B6-JCy" firstAttribute="leading" secondItem="ODG-jd-LjS" secondAttribute="leading" id="Q5y-74-qWe"/>
+                                    <constraint firstItem="SNh-B6-JCy" firstAttribute="top" secondItem="CqN-d0-r8G" secondAttribute="bottom" constant="12.5" id="ib4-4L-f15"/>
                                 </constraints>
                             </view>
                         </subviews>
                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                         <constraints>
-                            <constraint firstItem="SNh-B6-JCy" firstAttribute="leading" secondItem="2QG-vh-wfA" secondAttribute="trailing" constant="10" id="05M-AR-W3o"/>
+                            <constraint firstAttribute="bottom" secondItem="ODG-jd-LjS" secondAttribute="bottom" id="2rU-J2-UBr"/>
                             <constraint firstAttribute="trailing" secondItem="kqu-4M-xJW" secondAttribute="trailing" constant="10" id="4Ha-7x-uFu"/>
                             <constraint firstItem="2QG-vh-wfA" firstAttribute="top" secondItem="WHU-qu-bNs" secondAttribute="top" constant="12.5" id="5Vm-Hj-37l"/>
+                            <constraint firstItem="B3Z-go-p4L" firstAttribute="height" secondItem="2QG-vh-wfA" secondAttribute="height" id="8x5-nV-Wib"/>
                             <constraint firstItem="kqu-4M-xJW" firstAttribute="top" secondItem="WHU-qu-bNs" secondAttribute="top" constant="15" id="EK1-Yd-GeT"/>
-                            <constraint firstItem="CqN-d0-r8G" firstAttribute="leading" secondItem="2QG-vh-wfA" secondAttribute="trailing" constant="10" id="Ekj-dT-snw"/>
-                            <constraint firstItem="SNh-B6-JCy" firstAttribute="top" secondItem="kqu-4M-xJW" secondAttribute="bottom" constant="3" id="FdW-6I-ewu"/>
                             <constraint firstItem="kqu-4M-xJW" firstAttribute="leading" secondItem="2QG-vh-wfA" secondAttribute="trailing" constant="7.5" id="Gtg-cu-kaN"/>
-                            <constraint firstItem="Q7a-SJ-aV6" firstAttribute="top" secondItem="WHU-qu-bNs" secondAttribute="top" constant="12.5" id="Gzq-bj-lud"/>
                             <constraint firstAttribute="bottom" secondItem="2QG-vh-wfA" secondAttribute="bottom" constant="2.5" id="IZU-7E-qTs"/>
-                            <constraint firstAttribute="bottom" secondItem="Q7a-SJ-aV6" secondAttribute="bottom" constant="2.5" id="KNw-su-LaA"/>
                             <constraint firstItem="2QG-vh-wfA" firstAttribute="leading" secondItem="WHU-qu-bNs" secondAttribute="leading" constant="10" id="LDW-Ff-bG1"/>
-                            <constraint firstItem="SNh-B6-JCy" firstAttribute="height" secondItem="CqN-d0-r8G" secondAttribute="height" id="SFA-eM-Qf3"/>
+                            <constraint firstAttribute="bottom" secondItem="B3Z-go-p4L" secondAttribute="bottom" constant="2.5" id="LOw-VJ-agB"/>
+                            <constraint firstItem="B3Z-go-p4L" firstAttribute="top" secondItem="WHU-qu-bNs" secondAttribute="top" constant="12.5" id="M0F-pR-WgX"/>
+                            <constraint firstAttribute="trailing" secondItem="ODG-jd-LjS" secondAttribute="trailing" id="PvS-l6-Z4K"/>
                             <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="50" id="TdR-Qm-kLB"/>
-                            <constraint firstItem="Q7a-SJ-aV6" firstAttribute="height" secondItem="2QG-vh-wfA" secondAttribute="height" id="bz6-Tb-6TX"/>
-                            <constraint firstItem="CqN-d0-r8G" firstAttribute="top" secondItem="WHU-qu-bNs" secondAttribute="top" constant="20" id="f5h-fn-XaL"/>
-                            <constraint firstItem="Q7a-SJ-aV6" firstAttribute="leading" secondItem="WHU-qu-bNs" secondAttribute="leading" constant="10" id="jIa-R4-YcA"/>
                             <constraint firstItem="kiO-7Y-CRI" firstAttribute="top" secondItem="kqu-4M-xJW" secondAttribute="bottom" id="pnf-fi-zV0"/>
                             <constraint firstItem="kiO-7Y-CRI" firstAttribute="leading" secondItem="2QG-vh-wfA" secondAttribute="trailing" constant="7.5" id="prK-A9-zpr"/>
                             <constraint firstAttribute="height" constant="50" id="s3V-b7-QYy"/>
+                            <constraint firstItem="ODG-jd-LjS" firstAttribute="top" secondItem="WHU-qu-bNs" secondAttribute="top" constant="20" id="tgQ-1u-REx"/>
+                            <constraint firstItem="B3Z-go-p4L" firstAttribute="leading" secondItem="WHU-qu-bNs" secondAttribute="leading" constant="10" id="tyi-Ay-VQV"/>
                             <constraint firstAttribute="trailing" secondItem="kiO-7Y-CRI" secondAttribute="trailing" constant="10" id="uqO-dQ-ygw"/>
+                            <constraint firstItem="ODG-jd-LjS" firstAttribute="leading" secondItem="B3Z-go-p4L" secondAttribute="trailing" constant="10" id="yj6-yo-y2W"/>
                         </constraints>
                     </view>
                     <view autoresizesSubviews="NO" clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="hEg-c2-g9i">
@@ -199,14 +222,15 @@
                 <outlet property="activeLbl" destination="EOn-GR-baP" id="07G-QB-qHD"/>
                 <outlet property="activeSymbol" destination="IiR-dd-3x3" id="QQf-Df-Zft"/>
                 <outlet property="chatCaption" destination="Lem-aB-1se" id="z7A-3A-RrA"/>
+                <outlet property="dpSkeletonView" destination="B3Z-go-p4L" id="dtO-Uw-mSH"/>
                 <outlet property="fullName" destination="kqu-4M-xJW" id="Izj-0H-kfK"/>
-                <outlet property="skeletonView" destination="WHU-qu-bNs" id="c54-AO-gg7"/>
+                <outlet property="nameSkeletonView" destination="ODG-jd-LjS" id="6CB-mC-vfJ"/>
                 <outlet property="timestampLbl" destination="BfX-fg-liA" id="uk7-NB-V6b"/>
                 <outlet property="userImage" destination="2QG-vh-wfA" id="zoL-w1-beG"/>
                 <outlet property="username" destination="kiO-7Y-CRI" id="sPH-DI-UgH"/>
-                <outletCollection property="maskingViews" destination="Q7a-SJ-aV6" collectionClass="NSMutableArray" id="Y3Z-f4-x5n"/>
-                <outletCollection property="maskingViews" destination="CqN-d0-r8G" collectionClass="NSMutableArray" id="PuX-8U-FV3"/>
-                <outletCollection property="maskingViews" destination="SNh-B6-JCy" collectionClass="NSMutableArray" id="LnY-hu-laU"/>
+                <outletCollection property="dpMaskingViews" destination="Q7a-SJ-aV6" collectionClass="NSMutableArray" id="wYt-6H-vVz"/>
+                <outletCollection property="nameMaskingViews" destination="CqN-d0-r8G" collectionClass="NSMutableArray" id="luQ-6b-aqC"/>
+                <outletCollection property="nameMaskingViews" destination="SNh-B6-JCy" collectionClass="NSMutableArray" id="TI5-8Q-v6Q"/>
             </connections>
             <point key="canvasLocation" x="361.59420289855075" y="99.107142857142847"/>
         </tableViewCell>

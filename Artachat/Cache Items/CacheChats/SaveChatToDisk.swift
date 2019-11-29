@@ -12,7 +12,7 @@ extension Array{
     func saveClass(_ fileJSON: Data, name: String, type: String){
         
         if let folderName = type.determineFolder(){
-            print(folderName)
+            //print(folderName)
             
             do {
                 try fileJSON.write(to: folderName.appendingPathComponent(name))

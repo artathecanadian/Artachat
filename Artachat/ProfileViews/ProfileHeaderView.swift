@@ -55,31 +55,31 @@ class ProfileHeaderView: UIView{
         }
     }
     
-    func setUpInfo(username: String?, fullname: String?, bio: String?, notifID: String?, dpUID: String?, data: Data, actionBtnTitle: String){
-        
-            usernameLbl.text = "@" + (username ?? "null")
-            fullnameLbl.text = fullname ?? "null"
-            bioView.text = bio
-            actionBtn.setTitle(actionBtnTitle, for: .normal)
-            let image = UIImage(data: data)
-            profileImgView.image = image
-            setNeedsLayout()
-            layoutIfNeeded()
+    func setUpInfo(username: String?, fullname: String?, bio: String?, notifID: String?, dpUID: String?, image: UIImage?, actionBtnTitle: String){
+        usernameLbl.text = "@" + (username ?? "null")
+        fullnameLbl.text = fullname ?? "null"
+        bioView.text = bio
+        actionBtn.setTitle(actionBtnTitle, for: .normal)
+        setNeedsLayout()
+        layoutIfNeeded()
+        guard let img = image else{
+            
+            return}
+        profileImgView.image = img
+    }
+    
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        profileImgView.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
     }
     
     
     override func layoutSubviews() {
         super.layoutSubviews()
-        
         adjustBioHeight()
-
         userContentView.layer.cornerRadius =  userContentView.frame.width / 25
         userContentView.clipsToBounds = true
-        
         profileImgView.layer.cornerRadius =  profileImgView.frame.height / 2
         profileImgView.clipsToBounds = true
-        
-        
         profileImgView.layer.borderColor = UIColor(named: "ProfileMask")?.cgColor
         userContentView.backgroundColor = UIColor(named: "ProfileMask")?.withAlphaComponent(0.25)
         profileImgView.layer.borderWidth = profileImgView.frame.width / 17.75

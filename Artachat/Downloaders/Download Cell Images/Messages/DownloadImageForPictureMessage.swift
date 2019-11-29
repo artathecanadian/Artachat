@@ -44,20 +44,20 @@ extension UITableView{
             cell?.setUpCircularProgress()
             if !tokens.contains(where: {$0 == picID}){
                 tokens.append(picID)
-                self.downloadMessageImage(cell: cell, picID: picID, downloader: downloader, chatVC: chatVC){
+                downloadMessageImage(cell: cell, picID: picID, downloader: downloader, chatVC: chatVC){
                     tokens.removeAll(where: {$0 == picID})
                 }
             }
         }
     }
     
-    func downloadMessageImage(cell: PicMessageCell?, picID: String, downloader: SDWebImageDownloader?, chatVC: ChatVC, completed: @escaping DownloadComplete){
+    func downloadMessageImage(cell: PicMessageCell?, picID: String, downloader: SDWebImageDownloader?, chatVC: ChatVC, completed: @escaping () -> ()){
         
         if cell != nil{
             cell?.circularProgress.isHidden = false
             let cp = cell?.circularProgress
             let ref = Storage.storage().reference()
-            ref.child(chatVC.chatInfo.uid + "/" + "CHAT-" + chatVC.chatInfo.chatID + "/" + "Messages" + "/" + "TEXT-" + picID + ".jpg").downloadURL(completion: { url, error in
+            ref.child(chatVC.chatInfo.uid + "/" + "CHAT-" + chatVC.chatInfo.chatID + "/" + "Messages" + "/" + "TEXT-" + picID + ".jpg").downloadURL(completion: {[unowned self] url, error in
                 if error != nil{
                     print(error?.localizedDescription ?? "")
                     
@@ -66,7 +66,7 @@ extension UITableView{
                 else{
                     var dub: CGFloat = 0
                     var oldDub: CGFloat = 0
-                    downloader?.requestImage(with: url, options: [.highPriority, .continueInBackground], context: nil, progress: { (receivedSize: Int, expectedSize: Int, link) -> Void in
+                    downloader?.requestImage(with: url, options: [.highPriority, .continueInBackground, .scaleDownLargeImages], context: nil, progress: { (receivedSize: Int, expectedSize: Int, link) -> Void in
                         dub = CGFloat(receivedSize) / CGFloat(expectedSize)
                         print("Progress \(dub)")
                         print("Old Progress \(oldDub)")
@@ -75,7 +75,7 @@ extension UITableView{
                                 oldDub = dub
                             }
                         }
-                    }, completed: { (image, data, error, finished) in
+                    }, completed: {[unowned self] (image, data, error, finished) in
                         if error != nil{
                             print(error?.localizedDescription ?? "")
                             completed()

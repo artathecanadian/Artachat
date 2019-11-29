@@ -13,16 +13,27 @@ import SDWebImage
 extension UITableView{
     func setTextCell(indexPath: IndexPath, user: GroupChat, chatLocation: UIViewController) -> ChatWithTextCell{
 
-        let cell = self.dequeueReusableCell(withIdentifier: "TextGroupChat", for: indexPath) as? ChatWithTextCell
+        let cell = dequeueReusableCell(withIdentifier: "TextGroupChat", for: indexPath) as? ChatWithTextCell
+        
+
         cell?.selectionStyle = .none
         guard let userLbl = cell?.username else {return cell!}
         guard let fullLbl = cell?.fullName else {return cell!}
         guard let dp = cell?.userImage else {return cell!}
-        guard let masks = cell?.maskingViews else {return cell!}
-        if cell?.skeletonView.layer.mask == nil{
-            cell?.skeletonView.setMaskingViews(masks)
-            cell?.skeletonView.addLayers()
+        guard let nameMasks = cell?.nameMaskingViews else {return cell!}
+        guard let dpMasks = cell?.dpMaskingViews else {return cell!}
+
+        if cell?.nameSkeletonView.layer.mask == nil{
+            cell?.nameSkeletonView.setMaskingViews(nameMasks)
+            cell?.nameSkeletonView.addLayers()
         }
+        if cell?.dpSkeletonView.layer.mask == nil{
+            cell?.dpSkeletonView.setMaskingViews(dpMasks)
+            cell?.dpSkeletonView.addLayers()
+        }
+        
+        
+        
         userLbl.text = nil
         dp.image = nil
         fullLbl.text = nil
@@ -32,17 +43,17 @@ extension UITableView{
         if user.chatCaption != nil{
             cell?.chatCaption.text = user.chatCaption
         }
-        self.checkTimes(user: user, activeLbl: cell?.activeLbl, activeSymbl: cell?.activeSymbol, timestampLbl: cell?.timestampLbl, chatLocation: chatLocation)
+        checkTimes(user: user, activeLbl: cell?.activeLbl, activeSymbl: cell?.activeSymbol, timestampLbl: cell?.timestampLbl, chatLocation: chatLocation)
         switch chatLocation{
         case let feed as FeedVC:
             feed.loadedchats[indexPath.row].index = indexPath.row
-            self.checkAndDownloadUserInfoInFeed(feed: feed, friend: nil, user: user, dp: dp, userLbl: userLbl, fullLbl: fullLbl, picCell: nil, textCell: cell)
+            checkAndDownloadUserInfoInFeed(feed: feed, user: user, dp: dp, userLbl: userLbl, fullLbl: fullLbl, picCell: nil, textCell: cell)
         case let userVC as UserVC:
             userVC.loadedchats[indexPath.row].index = indexPath.row
-            self.checkAndDownloadUserInfoInProfile(userVC: userVC, user: user, dp: dp, userLbl: userLbl, fullLbl: fullLbl, textCell: cell, picCell: nil)
+            checkAndDownloadUserInfoInProfile(userVC: userVC, friendVC: nil, user: user, dp: dp, userLbl: userLbl, fullLbl: fullLbl, textCell: cell, picCell: nil, userInfo: userInfo)
         case let friend as FriendVC:
             friend.loadedchats[indexPath.row].index = indexPath.row
-            self.checkAndDownloadUserInfoInFeed(feed: nil, friend: friend, user: user, dp: dp, userLbl: userLbl, fullLbl: fullLbl, picCell: nil, textCell: cell)
+            checkAndDownloadUserInfoInProfile(userVC: nil, friendVC: friend, user: user, dp: dp, userLbl: userLbl, fullLbl: fullLbl, textCell: cell, picCell: nil, userInfo: friend.friendInfo)
         default:
             return cell!
         }

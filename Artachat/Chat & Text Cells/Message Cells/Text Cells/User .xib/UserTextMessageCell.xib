@@ -42,7 +42,6 @@
                                 </constraints>
                             </view>
                         </subviews>
-                        <color key="backgroundColor" systemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
                         <constraints>
                             <constraint firstAttribute="bottom" secondItem="m9W-ty-hvt" secondAttribute="bottom" constant="2.5" id="DzV-JY-49X"/>
                             <constraint firstItem="m9W-ty-hvt" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="gsf-DH-drL" secondAttribute="leading" constant="100" id="bDj-sx-7Z4"/>

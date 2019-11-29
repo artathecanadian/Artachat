@@ -12,10 +12,10 @@ import FirebaseStorage
 import FirebaseUI
 import AudioToolbox
 import AVFoundation
+import SDWebImage
 
 
 
-typealias DownloadComplete = () -> ()
 public let dateUnits = ["year", "month", "week", "day", "hour", "minute", "second"]
 public let userCalendar = Calendar.current
 
@@ -34,8 +34,6 @@ class GroupChat: Codable, Equatable{
     var chatCaption: String? = nil
     var username: String? = nil
     var fullName: String? = nil
-    var imageData: Data? = nil
-    var userImage: Data? = nil
     var chatID = String()
     var userImageID: String? = nil
     var timestamp: String! = nil
@@ -49,7 +47,7 @@ class GroupChat: Codable, Equatable{
     var isPortrait: Bool?
 
     
-    init(uid: String, isPic: Bool, picID: String?, chatCaption: String?, fullName: String?, username: String?, imageData: Data?, userImage: Data?, chatID: String, userImageID: String?, timestamp: String!, isActive: Bool!, index: Int!, activeTime: String!, activeTimeDiff: String!, timestampDiff: String!, fromCache: Bool, imageHeight: CGFloat?, isPortrait: Bool?) {
+    init(uid: String, isPic: Bool, picID: String?, chatCaption: String?, fullName: String?, username: String?, chatID: String, userImageID: String?, timestamp: String!, isActive: Bool!, index: Int!, activeTime: String!, activeTimeDiff: String!, timestampDiff: String!, fromCache: Bool, imageHeight: CGFloat?, isPortrait: Bool?) {
         
         self.uid = uid
         self.isPic = isPic
@@ -57,7 +55,6 @@ class GroupChat: Codable, Equatable{
         self.chatCaption = chatCaption
         self.username = username
         self.fullName = fullName
-        self.userImage = userImage
         self.chatID = chatID
         self.userImageID = userImageID
         self.timestamp = timestamp
@@ -72,7 +69,7 @@ class GroupChat: Codable, Equatable{
     }
     
     convenience init() {
-        self.init(uid: "", isPic: false, picID: nil, chatCaption: nil, fullName: nil, username: "", imageData: defaultDP!.jpegData(compressionQuality: 0.5)!, userImage: nil, chatID: "", userImageID: nil, timestamp: nil, isActive: nil, index: nil, activeTime: nil, activeTimeDiff: nil, timestampDiff: nil, fromCache: false, imageHeight: nil, isPortrait: nil)
+        self.init(uid: "", isPic: false, picID: nil, chatCaption: nil, fullName: nil, username: "", chatID: "", userImageID: nil, timestamp: nil, isActive: nil, index: nil, activeTime: nil, activeTimeDiff: nil, timestampDiff: nil, fromCache: false, imageHeight: nil, isPortrait: nil)
     }
     
 }
@@ -295,7 +292,7 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         else{
             //searchBar.isLoading = true
             let lowerCaseSearchText = searchText.lowercased()
-            Firestore.firestore().collection("Users").whereField("Username", isGreaterThanOrEqualTo: lowerCaseSearchText).whereField("Username", isLessThanOrEqualTo: lowerCaseSearchText + "\u{f8ff}").limit(to: 8).getDocuments(completion: { query, error in
+            Firestore.firestore().collection("Users").whereField("Username", isGreaterThanOrEqualTo: lowerCaseSearchText).whereField("Username", isLessThanOrEqualTo: lowerCaseSearchText + "\u{f8ff}").limit(to: 8).getDocuments(completion: {[unowned self] query, error in
                 
                 //searchBar.isLoading = false
                 if error != nil{
@@ -328,20 +325,19 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
                                 FeedVC.searchTable.reloadData()
                                 let ref = Storage.storage().reference()
                                 ref.child(uid + "/" + "profile_pic-" + (dpLink ?? "null") +
-                                    ".png").downloadURL(completion: { url, error in
+                                    "_200x200.png").downloadURL(completion: { url, error in
                                     if error != nil{
                                         print(error?.localizedDescription ?? "")
                                     }
                                     else{
                                         
-                                        self.downloader.requestImage(with: url, options: [.scaleDownLargeImages, .refreshCached], context: nil, progress: nil, completed: { (image, data, error, finished) in
+                                        self.downloader.requestImage(with: url, options: [.scaleDownLargeImages, .refreshCached], context: nil, progress: nil, completed: {[unowned self] (image, data, error, finished) in
                                             if error != nil{
                                                 print(error?.localizedDescription ?? "")
                                                 return
                                             }
                                             else{
-                                                
-                                                user.dp = UIImage(data: data!)
+                                                user.dp = image
                                                 if let index = self.loadedUsers.firstIndex(where: {$0.uid == uid}){
                                                     FeedVC.searchTable.performBatchUpdates({
                                                         FeedVC.searchTable.reloadRows(at: [IndexPath(row: index, section: 0)], with: .none)
@@ -410,9 +406,15 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         }
     }
     
+    override func didReceiveMemoryWarning() {
+        
+        DispatchQueue.global(qos: .background).sync {
+            cache.clearMemory()
+        }
+    }
     
     @objc func newchat(_ sender: UIBarButtonItem){
-        self.performSegue(withIdentifier: "newchat", sender: nil)
+        performSegue(withIdentifier: "newchat", sender: nil)
     }
     
     @objc func refresh(_ sender: BouncingTitleRefreshControl){
@@ -433,11 +435,10 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         }
     }
     
-    func downloadChats(completed: @escaping DownloadComplete){
-        self.getChats(fromInterval: "") { hasDiffchats, snapDocs in
+    func downloadChats(completed: @escaping () -> ()){
+        getChats(fromInterval: "") {[unowned self] hasDiffchats, snapDocs in
             completed()
             if hasDiffchats ?? false{
-                self.currentchatsJSON = snapDocs
                 self.loadedchats.removeAll()
                 self.cellHeights.removeAll()
                 self.tableView.reloadData()
@@ -446,20 +447,19 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
                 for i in 0..<self.loadedchats.count{
                     self.loadedchats[i].activeTimeDiff = nil
                     self.loadedchats[i].fromCache = false
+                }
+                if let indexPaths = self.tableView.indexPathsForVisibleRows{
                     self.tableView.performBatchUpdates({
-                        self.tableView.reloadRows(at: [IndexPath(row: i, section: 0)], with: .none)
-                    }, completion: { completed in
-                        if completed{
-                            if i == self.loadedchats.count - 1{}
-                        }
-                    })
+                        self.tableView.reloadRows(at: indexPaths, with: .none)
+                    }, completion: nil)
                 }
             }
         }
     }
     
     @IBAction func unwindToFeed(segue:  UIStoryboardSegue) {
-        if let button = self.getProfileBtn(){
+        
+        if let button = getProfileBtn(){
             button.setImage(userInfo.dp, for: .normal)
         }
     }
@@ -478,16 +478,17 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         super.viewDidLoad()
         
         //tableView.allowsSelection = false
+        //cache.config.maxMemoryCost = 15 * 1024 * 1024
 
         tableView.register(UINib(nibName: "ChatWithPictureCell", bundle: nil), forCellReuseIdentifier: "PictureGroupChat")
         tableView.register(UINib(nibName: "ChatWithTextCell", bundle: nil), forCellReuseIdentifier: "TextGroupChat")
         FeedVC.searchTable.delegate = self
         FeedVC.searchTable.dataSource = self
-        self.setSearchTableConstraints()
+        setSearchTableConstraints()
         FeedVC.searchBar.delegate = self
         FeedVC.searchTable.register(UINib(nibName: "SearchUserTableViewCell", bundle: nil), forCellReuseIdentifier: "search")
         //FeedVC.searchTable.register(EmptyFeedVC.searchTableViewCell.self, forCellReuseIdentifier: "emptySearch")
-        self.navigationController?.navigationBar.layer.shadowColor = nil
+        navigationController?.navigationBar.layer.shadowColor = nil
         
         let refresher = BouncingTitleRefreshControl(title: "artachat")
         refresher.addTarget(self, action: #selector(self.refresh(_:)), for: UIControl.Event.valueChanged)
@@ -501,12 +502,12 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
               //refresher.attributedTitle = NSAttributedString(string: "Pull to Refresh 👽")
               
         //self.tableView.refreshControl = refresher
-        self.tableView.addSubview(refresher)
+        tableView.addSubview(refresher)
 
         let image = userInfo.dp
         
-        self.setupUI(image: image!)
-        self.navigationItem.titleView = FeedVC.searchBar
+        setupUI(image: image!)
+        navigationItem.titleView = FeedVC.searchBar
         
         
         //UserDefaults.standard.set("vK39Da3RIGVGsgBgpdkj0CWdtdW2", forKey: "UID") //Arta
@@ -534,10 +535,10 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         //backgroundView.startAnimating()
         
 
-        self.navigationController?.navigationBar.setBackgroundImage(UIImage(), for: UIBarMetrics.default)
-        self.navigationController?.navigationBar.shadowImage = UIImage()
+        navigationController?.navigationBar.setBackgroundImage(UIImage.init(), for: UIBarMetrics.default)
+        navigationController?.navigationBar.shadowImage = UIImage.init()
         //
-        //userInfo.dp = UIImage(named: "night")
+        //userInfo.dp = UIImage.init(named: "night")
         
         
         //^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -545,18 +546,19 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         
         refresher.beginRefreshing()
         
+        
         loadedchats.checkAndLoadChats(vc: self, type: "FeedChats") { count in
-            //print(self.loadedchats[self.loadedchats.count - 1].username)
-
             DispatchQueue.main.async{
-                //print(loaded[loaded.count - 1].username)
                 switch count{
-                case .some:
-                    if count == self.loadedchats.count{
-                        fallthrough
-                    }
-                case .none:
+                case 0:
+                    print("hey")
                     self.refresh(refresher)
+                default:
+                    DispatchQueue.main.async {
+                        if count == self.loadedchats.count{
+                            self.refresh(refresher)
+                        }
+                    }
                 }
             }
         }
@@ -568,12 +570,12 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         
         if tableView.contentOffset.y >= (tableView.contentSize.height - tableView.frame.size.height){
             print("fromScroll")
-            if let last = self.loadedchats.last{
+            if let last = loadedchats.last{
                 if let interval = last.timestamp{
-                    if !self.isLoading{
-                        self.isLoading = true
-                        self.getChats(fromInterval: interval){_,_ in
-                             self.isLoading = false
+                    if !isLoading{
+                        isLoading = true
+                        getChats(fromInterval: interval){_,_ in
+                            self.isLoading = false
                             if self.refreshControl?.isRefreshing ?? true{
                                 self.refreshControl?.endRefreshing()
                             }
@@ -584,6 +586,8 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         }
     }
     
+    var query: Query! = nil
+
     override func scrollViewDidScroll(_ scrollView: UIScrollView) {
     }
     
@@ -592,18 +596,11 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
     
     func getChats(fromInterval: String, completed: @escaping (Bool?, [DocumentSnapshot]?) -> ()){
         
-        
-        if !Reachability.isConnectedToNetwork(){
-            completed(false, nil)
-        }
-        else{
-            
-        }
+    
 
         guard let searchDate = currentDate(asString: true, dateToUse: Date(), toFirestoreFormat: true).0 else{return}
-        var query: Query! = nil
         //REMOVE LATER
-        
+        query = nil
         if fromInterval == ""{
             query = Firestore.firestore().collectionGroup("Chats").whereField("UID", in: myFollowing).whereField("Timestamp", isLessThanOrEqualTo: searchDate).limit(to: 8).order(by: "Timestamp", descending: true)
         }
@@ -611,80 +608,124 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
             query = Firestore.firestore().collectionGroup("Chats").whereField("UID", in: myFollowing).whereField("Timestamp", isLessThan: fromInterval).limit(to: 8).order(by: "Timestamp", descending: true)
         }
         
-        query.getDocuments(completion: { (snapDocuments, err) in
+        query.getDocuments(completion: {[unowned self] (snapDocuments, err) in
             
             if err != nil {
                 print("Error getting documents: \(err!)")
                 completed(false, nil)
                 return
             }
-            else if snapDocuments?.isEmpty ?? true{
-                completed(false, nil)
-            }
             else {
-                switch fromInterval{
-                case "":
-                    if self.currentchatsJSON == snapDocuments?.documents{
-                        completed(false, nil)
-                        return
+                if snapDocuments?.isEmpty ?? true{
+                    completed(false, nil)
+                }
+                else{
+                    guard let snaps = snapDocuments?.documents else {return}
+                    if snapDocuments?.metadata.isFromCache ?? false{
+                        completed(false, snaps)
                     }
                     else{
-                        self.downloader.cancelAllDownloads()
-                        fallthrough
-                    }
-                default:
-                    guard let snaps = snapDocuments?.documents else {return}
-                    completed(true, snaps)
-                    for (index, snap) in snaps.enumerated(){ // LOADED DOCUMENTS FROM \(snapDocuments)
-                        if !self.loadedchats.contains(where: {$0.chatID == snap.documentID}){
-                            let timestamp = snap["Timestamp"] as? String
-                            let isPic = snap["Picture"] as? Bool
-                            let activeTime = snap["Active"] as? String
-                            let uid = snap["UID"] as! String
-                            let caption = snap["Caption"] as? String
-                            
-                            let imageHeight = snap["Image Height"] as? CGFloat
-                            let imageWidth = snap["Image Width"] as? CGFloat
+                        switch fromInterval{
+                        case "":
+                            let isSame = snaps.compactMap({$0.documentID}) == self.loadedchats.compactMap({$0.chatID})
 
-                            var localImageHeight: CGFloat?
-                            
-                            if (imageWidth ?? 0) > self.view.frame.width{
-                                let aspectDifference = self.view.frame.width / (imageWidth ?? 0)
-                                localImageHeight = (imageHeight ?? 0) * aspectDifference
-                            }
-                                
-                            else if (imageWidth ?? 0) < self.view.frame.width{
-                                let aspectDifference = (imageWidth ?? 0) / self.view.frame.width
-                                localImageHeight = (imageHeight ?? 0) * aspectDifference
-                            }
-                            
-                            
-                            switch caption{
-                                
-                            case .some:
-                                if isPic == false{
-                                    self.loadedchats.append(GroupChat(uid: uid, isPic: false, picID: nil, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil, timestampDiff: nil, fromCache: false, imageHeight: nil, isPortrait: nil))
+                            self.removeOldFeedPosts(snaps: snaps) {
+                                if isSame{
+                                    completed(false, snaps)
                                 }
                                 else{
-                                   fallthrough
+                                    completed(true, snaps)
+                                    self.sortDownloadedChats(snaps: snaps)
                                 }
-                            case .none:
-                                self.loadedchats.append(GroupChat(uid: uid, isPic: true, picID: snap.documentID, chatCaption: caption, fullName: nil, username: nil, imageData: nil, userImage: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil,  timestampDiff: nil, fromCache: false, imageHeight: localImageHeight, isPortrait: imageWidth?.isLess(than: imageHeight ?? 0)))
                             }
-                            self.tableView.performBatchUpdates({
-                                self.tableView.insertRows(at: [IndexPath(row: self.loadedchats.count - 1, section: 0)], with: .none)
-                            }, completion: { finished in
-                                if finished{
-                                   
-                                }
-                            })
+                        default:
+                            completed(true, snaps)
+                            self.sortDownloadedChats(snaps: snaps)
                         }
                     }
                 }
             }
         })
     }
+    
+    func sortDownloadedChats(snaps: [QueryDocumentSnapshot]){
+        for (index, snap) in snaps.enumerated(){ // LOADED DOCUMENTS FROM \(snapDocuments)
+            if !self.loadedchats.contains(where: {$0.chatID == snap.documentID}){
+                let timestamp = snap["Timestamp"] as? String
+                let isPic = snap["Picture"] as? Bool
+                let activeTime = snap["Active"] as? String
+                let uid = snap["UID"] as! String
+                let caption = snap["Caption"] as? String
+                
+                let imageHeight = snap["Image Height"] as? CGFloat
+                let imageWidth = snap["Image Width"] as? CGFloat
+
+                var localImageHeight: CGFloat?
+                
+                if (imageWidth ?? 0) > self.view.frame.width{
+                    let aspectDifference = self.view.frame.width / (imageWidth ?? 0)
+                    localImageHeight = (imageHeight ?? 0) * aspectDifference
+                }
+                    
+                else if (imageWidth ?? 0) < self.view.frame.width{
+                    let aspectDifference = (imageWidth ?? 0) / self.view.frame.width
+                    localImageHeight = (imageHeight ?? 0) * aspectDifference
+                }
+                
+                
+                switch caption{
+                    
+                case .some:
+                    if isPic == false{
+                        self.loadedchats.append(GroupChat(uid: uid, isPic: false, picID: nil, chatCaption: caption, fullName: nil, username: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil, timestampDiff: nil, fromCache: false, imageHeight: nil, isPortrait: nil))
+                    }
+                    else{
+                       fallthrough
+                    }
+                case .none:
+                    self.loadedchats.append(GroupChat(uid: uid, isPic: true, picID: snap.documentID, chatCaption: caption, fullName: nil, username: nil, chatID: snap.documentID, userImageID: nil, timestamp: timestamp, isActive: false, index: index, activeTime: activeTime, activeTimeDiff: nil,  timestampDiff: nil, fromCache: false, imageHeight: localImageHeight, isPortrait: imageWidth?.isLess(than: imageHeight ?? 0)))
+                }
+                self.tableView.performBatchUpdates({
+                    self.tableView.insertRows(at: [IndexPath(row: self.loadedchats.count - 1, section: 0)], with: .none)
+                }, completion: { finished in
+                    if finished{
+                       
+                    }
+                })
+            }
+        }
+    }
    
+    func removeOldFeedPosts(snaps: [QueryDocumentSnapshot], completed: @escaping () -> ()){
+        let isSame = snaps.compactMap({$0.documentID}) == self.loadedchats.compactMap({$0.chatID})
+
+        let filtered = loadedchats.removeDuplicates()
+        if filtered.count == 0{
+            completed()
+            return
+        }
+        for (index, chat) in filtered.enumerated(){
+            cache.removeImage(forKey: chat.userImageID, withCompletion: {
+                switch chat.isPic{
+                case true:
+                    if !isSame{
+                        cache.removeImage(forKey: chat.picID, withCompletion: {
+                            if index == filtered.count - 1{
+                                completed()
+                            }
+                        })
+                    }
+                    else{
+                        fallthrough
+                    }
+                default:
+                    if index == filtered.count - 1{
+                        completed()
+                    }
+                }
+            })
+        }
+    }
     
     var cellHeights: [IndexPath: CGFloat] = [:]
     
@@ -718,14 +759,14 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(true)
-        self.selectedUser = nil
+        selectedUser = nil
 
         if let indexPath = FeedVC.searchTable.indexPathForSelectedRow{
             FeedVC.searchTable.deselectRow(at: indexPath, animated: true)
         }
         
-        if self.loadedUsers.contains(where: {$0.username.isEmpty || $0.fullName.isEmpty || $0.dp == nil}){
-            self.loadedUsers.removeAll()
+        if loadedUsers.contains(where: {$0.username.isEmpty || $0.fullName.isEmpty || $0.dp == nil}){
+            loadedUsers.removeAll()
             FeedVC.searchBar.text?.removeAll()
             DispatchQueue.main.async {
                 FeedVC.searchTable.reloadData()
@@ -737,15 +778,15 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         
         if tableView == self.tableView{
             chatToOpen = self.loadedchats[indexPath.row]
-            self.performSegue(withIdentifier: "ToChat", sender: nil)
+            performSegue(withIdentifier: "ToChat", sender: nil)
         }
         else if tableView == FeedVC.searchTable{
-            self.selectedUser = self.loadedUsers[indexPath.row]
+            selectedUser = self.loadedUsers[indexPath.row]
             if selectedUser?.uid == userInfo.uid{
-                self.performSegue(withIdentifier: "toProfileFromSearch", sender: nil)
+                performSegue(withIdentifier: "toProfileFromSearch", sender: nil)
             }
             else{
-                self.performSegue(withIdentifier: "ToFriend", sender: nil)
+                performSegue(withIdentifier: "ToFriend", sender: nil)
             }
         }
     }
@@ -768,10 +809,6 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
  
     }
     
-    deinit {
-        downloader.invalidateSessionAndCancel(true)
-    }
-    
 }
 
 
@@ -782,7 +819,7 @@ extension UITableView{
             nibName: "ProfileHeaderView",
             bundle: nil
         ).instantiate(withOwner: nil, options: nil)[0] as? ProfileHeaderView
-        self.tableHeaderView = profileHeaderView
+        tableHeaderView = profileHeaderView
         return profileHeaderView
     }
 }
@@ -791,7 +828,7 @@ extension UIViewController{
     
     func loadUserInfo(){
         
-        //UserDefaults.standard.set("vK39Da3RIGVGsgBgpdkj0CWdtdW2", forKey: "UID") //Arta
+        UserDefaults.standard.set("vK39Da3RIGVGsgBgpdkj0CWdtdW2", forKey: "UID") //Arta
         //UserDefaults.standard.set("tl1oOs1NXdeHsium7ZygweBc7YO2", forKey: "UID") //Arvin
         //UserDefaults.standard.set("te7lsnwiPUMyj85O4Q5Tkvuu3VH3", forKey: "UID") //Dad
 
@@ -803,16 +840,14 @@ extension UIViewController{
         let fullname = UserDefaults.standard.string(forKey: "FULLNAME") ?? "null"
         userInfo.fullName = fullname
 
-        let profilePic = self.loadImage(withName: "PROFILE_PICTURE", type: "UserDP") ?? defaultDP!
-        userInfo.dp = profilePic
-        
         if let bio = UserDefaults.standard.string(forKey: "BIO"){
             userInfo.bio = bio
         }
-        if let dpID = UserDefaults.standard.string(forKey: "DP_ID"){
-            
-            userInfo.dpID = dpID
-        }
+        let dpID = UserDefaults.standard.string(forKey: "DP_ID") ?? "default"
+        userInfo.dpID = dpID
+        let profilePic = cache.imageFromDiskCache(forKey: dpID) ?? defaultDP
+        userInfo.dp = profilePic
+        
         if let notifID = UserDefaults.standard.string(forKey: "NOTIF_ID"){
             userInfo.notifID = notifID
         }

@@ -10,11 +10,11 @@ import UIKit
 
 class SkeletonView: UIView {
     
-    var startLocations : [NSNumber] = [-1.0,-0.5, 0.0]
-    var endLocations : [NSNumber] = [1.0,1.5, 2.0]
+    let startLocations : [NSNumber] = [-1.0,-0.5, 0.0]
+    let endLocations : [NSNumber] = [1.0,1.5, 2.0]
     
-    var gradientBackgroundColor : UIColor = UIColor.quaternarySystemFill
-    var gradientMovingColor : UIColor = UIColor.systemFill
+    let gradientBackgroundColor : UIColor = UIColor.quaternarySystemFill
+    let gradientMovingColor : UIColor = UIColor.systemFill
         
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         
@@ -27,8 +27,8 @@ class SkeletonView: UIView {
         
         //UIColor(named: "loadingColor")?.cgColor ?? UIColor(red: 0.4235, green: 0.7863, blue: 0.9882, alpha: 1).cgColor
     
-    var movingAnimationDuration : CFTimeInterval = 0.8
-    var delayBetweenAnimationLoops : CFTimeInterval = 0.8
+    let movingAnimationDuration : CFTimeInterval = 0.8
+    let delayBetweenAnimationLoops : CFTimeInterval = 0.8
     
 
      lazy var gradientLayer : CAGradientLayer = {

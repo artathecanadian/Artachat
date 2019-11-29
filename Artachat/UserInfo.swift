@@ -9,7 +9,7 @@
 import Foundation
 import UIKit
 
-let defaultDP = UIImage(named: "default_DP.png")
+let defaultDP = UIImage.init(named: "default_DP.png")
 
 class UserInfo{
    
