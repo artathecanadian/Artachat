@@ -292,14 +292,14 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
         else{
             //searchBar.isLoading = true
             let lowerCaseSearchText = searchText.lowercased()
-            Firestore.firestore().collection("Users").whereField("Username", isGreaterThanOrEqualTo: lowerCaseSearchText).whereField("Username", isLessThanOrEqualTo: lowerCaseSearchText + "\u{f8ff}").limit(to: 8).getDocuments(completion: {[unowned self] query, error in
+            Firestore.firestore().collection("Users").whereField("Username", isGreaterThanOrEqualTo: lowerCaseSearchText).whereField("Username", isLessThanOrEqualTo: lowerCaseSearchText + "\u{f8ff}").limit(to: 8).getDocuments(completion: {[weak self] query, error in
                 
                 //searchBar.isLoading = false
                 if error != nil{
                     print(error?.localizedDescription ?? "null")
                 }
                 else{
-                    self.loadedUsers.removeAll()
+                    self?.loadedUsers.removeAll()
                     if let documents = query?.documents{
                         if documents.count != 0{
                             print(documents)
@@ -316,12 +316,12 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
                                 if uid == userInfo.uid{
                                     user.dp = userInfo.dp
                                     user.dpID = userInfo.dpID
-                                    self.loadedUsers.append(user)
+                                    self?.loadedUsers.append(user)
                                     FeedVC.searchTable.reloadData()
                                     continue
                                 }
                                 
-                                self.loadedUsers.append(user)
+                                self?.loadedUsers.append(user)
                                 FeedVC.searchTable.reloadData()
                                 let ref = Storage.storage().reference()
                                 ref.child(uid + "/" + "profile_pic-" + (dpLink ?? "null") +
@@ -331,14 +331,14 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
                                     }
                                     else{
                                         
-                                        self.downloader.requestImage(with: url, options: [.scaleDownLargeImages, .refreshCached], context: nil, progress: nil, completed: {[unowned self] (image, data, error, finished) in
+                                        self?.downloader.requestImage(with: url, options: [.scaleDownLargeImages, .refreshCached], context: nil, progress: nil, completed: {[weak self] (image, data, error, finished) in
                                             if error != nil{
                                                 print(error?.localizedDescription ?? "")
                                                 return
                                             }
                                             else{
                                                 user.dp = image
-                                                if let index = self.loadedUsers.firstIndex(where: {$0.uid == uid}){
+                                                if let index = self?.loadedUsers.firstIndex(where: {$0.uid == uid}){
                                                     FeedVC.searchTable.performBatchUpdates({
                                                         FeedVC.searchTable.reloadRows(at: [IndexPath(row: index, section: 0)], with: .none)
                                                     }, completion: nil)
@@ -436,21 +436,21 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
     }
     
     func downloadChats(completed: @escaping () -> ()){
-        getChats(fromInterval: "") {[unowned self] hasDiffchats, snapDocs in
+        getChats(fromInterval: "") {[weak self] hasDiffchats, snapDocs in
             completed()
             if hasDiffchats ?? false{
-                self.loadedchats.removeAll()
-                self.cellHeights.removeAll()
-                self.tableView.reloadData()
+                self?.loadedchats.removeAll()
+                self?.cellHeights.removeAll()
+                self?.tableView.reloadData()
             }
             else{
-                for i in 0..<self.loadedchats.count{
-                    self.loadedchats[i].activeTimeDiff = nil
-                    self.loadedchats[i].fromCache = false
+                for i in 0..<(self?.loadedchats.count ?? 0){
+                    self?.loadedchats[i].activeTimeDiff = nil
+                    self?.loadedchats[i].fromCache = false
                 }
-                if let indexPaths = self.tableView.indexPathsForVisibleRows{
-                    self.tableView.performBatchUpdates({
-                        self.tableView.reloadRows(at: indexPaths, with: .none)
+                if let indexPaths = self?.tableView.indexPathsForVisibleRows{
+                    self?.tableView.performBatchUpdates({
+                        self?.tableView.reloadRows(at: indexPaths, with: .none)
                     }, completion: nil)
                 }
             }
@@ -608,7 +608,7 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
             query = Firestore.firestore().collectionGroup("Chats").whereField("UID", in: myFollowing).whereField("Timestamp", isLessThan: fromInterval).limit(to: 8).order(by: "Timestamp", descending: true)
         }
         
-        query.getDocuments(completion: {[unowned self] (snapDocuments, err) in
+        query.getDocuments(completion: {[weak self] (snapDocuments, err) in
             
             if err != nil {
                 print("Error getting documents: \(err!)")
@@ -627,20 +627,20 @@ class FeedVC: UITableViewController, UISearchBarDelegate {
                     else{
                         switch fromInterval{
                         case "":
-                            let isSame = snaps.compactMap({$0.documentID}) == self.loadedchats.compactMap({$0.chatID})
+                            let isSame = snaps.compactMap({$0.documentID}) == self?.loadedchats.compactMap({$0.chatID})
 
-                            self.removeOldFeedPosts(snaps: snaps) {
+                            self?.removeOldFeedPosts(snaps: snaps) {
                                 if isSame{
                                     completed(false, snaps)
                                 }
                                 else{
                                     completed(true, snaps)
-                                    self.sortDownloadedChats(snaps: snaps)
+                                    self?.sortDownloadedChats(snaps: snaps)
                                 }
                             }
                         default:
                             completed(true, snaps)
-                            self.sortDownloadedChats(snaps: snaps)
+                            self?.sortDownloadedChats(snaps: snaps)
                         }
                     }
                 }

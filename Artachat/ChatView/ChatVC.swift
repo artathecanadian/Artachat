@@ -77,18 +77,18 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         
         self.isLoadingTexts = true
 
-        self.load(fromInterval: ""){[unowned self] query, isEmpty in
+        self.load(fromInterval: ""){[weak self] query, isEmpty in
             if isEmpty{
-                self.isLoadingTexts = false
-                self.loadingHeaderView?.cp.isHidden = true
+                self?.isLoadingTexts = false
+                self?.loadingHeaderView?.cp.isHidden = true
             }
-            self.loadMessages(fromInterval: "", query: query){
-                self.isLoadingTexts = false
-                if self.allMessages.joined().count >= 15{
-                    self.loadingHeaderView?.cp.isHidden = false
+            self?.loadMessages(fromInterval: "", query: query){
+                self?.isLoadingTexts = false
+                if (self?.allMessages.joined().count ?? 0) >= 15{
+                    self?.loadingHeaderView?.cp.isHidden = false
                 }
                 else{
-                    self.loadingHeaderView?.cp.isHidden = true
+                    self?.loadingHeaderView?.cp.isHidden = true
                 }
             }
         }
@@ -183,6 +183,10 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
         }
         else{
             
+            if !self.cameraRollCollectionView.isHidden{
+                self.animatehideCameraRoll()
+            }
+            
             var selectedImage: UIImage!
 
             if sender.accessibilityIdentifier == "CameraSendBtn"{
@@ -191,14 +195,11 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
             else if sender.accessibilityIdentifier == "LibrarySendBtn"{
                 selectedImage = cameraRollCollectionView.selectedImage
             }
+            
             if let img = selectedImage{
                 message = TextMessage(uid: userInfo.uid, message: nil, textID: "", isPic: true, dp: userInfo.dp, fullname: userInfo.fullName, username: userInfo.username, timestamp: date ?? "", dpID: userInfo.dpID, index: nil, messageImg: img, aspectRatio: img.size.height / img.size.width, estimatedHeight: nil, date: date?.getDayOfWeek(date ?? ""))
-                if !self.cameraRollCollectionView.isHidden{
-                    self.animatehideCameraRoll()
-                }
             }
         }
-        
         
         self.insertRow(message: message){
             
@@ -227,7 +228,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                                 UIView.animate(withDuration: 0.8, delay: 0, options: [.autoreverse, .repeat], animations: {
                                     c.textImgView.alpha = 0.60
                                 }, completion: nil)
-                                self.uploadPhoto(image: message.messageImg!, picID: newMessageRef.documentID, completed: {[unowned self] success in
+                                self.uploadPhoto(image: message.messageImg!, picID: newMessageRef.documentID, completed: { success in
                                     if success{
                                         self.uploadText(newMessageRef: newMessageRef, data: data, cell: c)
                                     }
@@ -472,7 +473,7 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
 
         
         DispatchQueue.global(qos: .background).sync {
-            self.downloadImage(options: options, targetSize: CGSize(width: asset.pixelWidth, height: asset.pixelHeight), asset: asset, completed: {[unowned self] image in
+            self.downloadImage(options: options, targetSize: CGSize(width: asset.pixelWidth, height: asset.pixelHeight), asset: asset, completed: {[weak self] image in
                 
                 DispatchQueue.main.async {
                     if let selectedIndexes = collectionView.indexPathsForSelectedItems?.filter({$0 != indexPath}){
@@ -481,8 +482,8 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                         }
                     }
                     if let img = image{
-                        self.cameraRollCollectionView.selectedImage = img
-                        self.sendPicBtn?.isHidden = false
+                        self?.cameraRollCollectionView.selectedImage = img
+                        self?.sendPicBtn?.isHidden = false
                     }
                     else{
                         return
@@ -581,14 +582,14 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
     }
     
     func checkToOpenCamera(){
-        self.checkCameraAccess(completed: {[unowned self] status, firstTime in
+        self.checkCameraAccess(completed: {[weak self] status, firstTime in
             if status == .authorized{
-                self.cameraView.setUpCam()
+                self?.cameraView.setUpCam()
             }
             else{
                 if firstTime{
                     DispatchQueue.main.async {
-                        self.hideCameraAnimate {
+                        self?.hideCameraAnimate {
                             return
                         }
                     }
@@ -596,15 +597,15 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                 else{
                     if status == .restricted{
                         DispatchQueue.main.async {
-                            self.hideCameraAnimate {
+                            self?.hideCameraAnimate {
                                 return
                             }
                         }
                     }
                     else{
-                        self.presentCameraSettings(){
+                        self?.presentCameraSettings(){
                             DispatchQueue.main.async {
-                                self.hideCameraAnimate {
+                                self?.hideCameraAnimate {
                                     return
                                 }
                             }
@@ -741,21 +742,21 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
             self.cameraRollCollectionView.alpha = 1.0
         }, completion: { finished in
             if finished{
-                self.checkPhotosAccess{[unowned self] status, firstTime in
+                self.checkPhotosAccess{[weak self] status, firstTime in
                     if status == .authorized{
-                        self.getImages()
+                        self?.getImages()
                     }
                     else{
                         if firstTime{
-                            self.hideCameraRollAndSwitchToKeyboard()
+                            self?.hideCameraRollAndSwitchToKeyboard()
                         }
                         else{
                             if status == .restricted{
-                                self.hideCameraRollAndSwitchToKeyboard()
+                                self?.hideCameraRollAndSwitchToKeyboard()
                             }
                             else{
-                                self.presentCameraRollSettings(){
-                                    self.hideCameraRollAndSwitchToKeyboard()
+                                self?.presentCameraRollSettings(){
+                                    self?.hideCameraRollAndSwitchToKeyboard()
                                 }
                             }
                         }
@@ -1163,14 +1164,14 @@ class ChatVC: UIViewController, UITableViewDelegate, UITableViewDataSource, UITe
                 if !self.isLoadingTexts{
                     self.isLoadingTexts = true
                     self.loadingHeaderView?.cp.isHidden = false
-                    self.load(fromInterval: interval){[unowned self] query, isEmpty  in
+                    self.load(fromInterval: interval){[weak self] query, isEmpty  in
                         if isEmpty{
-                            for spinner in self.loadingHeaderView?.subviews.filter({$0.isKind(of: MapSpinnerView.self)}) ?? []{
+                            for spinner in self?.loadingHeaderView?.subviews.filter({$0.isKind(of: MapSpinnerView.self)}) ?? []{
                                 spinner.removeFromSuperview()
                             }
                         }
                         else{
-                            self.isLoadingTexts = false
+                            self?.isLoadingTexts = false
                         }
                     }
                 }

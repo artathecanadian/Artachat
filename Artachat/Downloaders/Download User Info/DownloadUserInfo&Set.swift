@@ -16,7 +16,7 @@ extension UITableView{
 
     func beginDownloadingUserInfo(uid: String, downloader: SDWebImageDownloader?, userVC: UserVC?, feedVC: FeedVC?, friendVC: FriendVC?, chatVC: ChatVC?, section: Int){
         
-        downloadUserInfo(uid: uid, userVC: userVC, feedVC: feedVC, downloadingPersonalDP: false, downloader: downloader, userInfo: nil, completed: {[unowned self] fullName, username, dpUID, notifID, bio, imgData in
+        downloadUserInfo(uid: uid, userVC: userVC, feedVC: feedVC, downloadingPersonalDP: false, downloader: downloader, userInfo: nil, completed: {[weak self] fullName, username, dpUID, notifID, bio, imgData in
             
             if username != nil{
                 if userVC != nil{
@@ -31,7 +31,7 @@ extension UITableView{
                 if chatVC != nil{
                     chatVC?.downloadingProfiles.removeAll(where: {$0 == uid})
                 }
-                self.setCellUserInfo(image: imgData, info: [uid, fullName, username, dpUID], feedVC: feedVC, userVC: userVC, friendVC: friendVC, chatVC: chatVC, section: section)
+                self?.setCellUserInfo(image: imgData, info: [uid, fullName, username, dpUID], feedVC: feedVC, userVC: userVC, friendVC: friendVC, chatVC: chatVC, section: section)
             }
         })
     }

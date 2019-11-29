@@ -147,7 +147,7 @@ class EditProfileVC: UITableViewController, UINavigationControllerDelegate {
             "Full Name": editUserInfo.fullName,
             "Bio": editUserInfo.bio
         ]
-        Firestore.firestore().collection("Users").document(userInfo.uid).updateData(data, completion: {[unowned self] error in
+        Firestore.firestore().collection("Users").document(userInfo.uid).updateData(data, completion: {[weak self] error in
             
             if error != nil{
                 print(error?.localizedDescription ?? "")
@@ -156,8 +156,8 @@ class EditProfileVC: UITableViewController, UINavigationControllerDelegate {
             else{
                 //Set image but for now segue
                 
-                self.setUserInfo(username: self.editUserInfo.username, fullname: self.editUserInfo.fullName, image: self.editUserInfo.dp, bio: self.editUserInfo.bio, notifID: self.editUserInfo.notifID, dpUID: self.editUserInfo.dpID)
-                self.performSegue(withIdentifier: "backToProfile", sender: nil)
+                self?.setUserInfo(username: self?.editUserInfo.username, fullname: self?.editUserInfo.fullName, image: self?.editUserInfo.dp, bio: self?.editUserInfo.bio, notifID: self?.editUserInfo.notifID, dpUID: self?.editUserInfo.dpID)
+                self?.performSegue(withIdentifier: "backToProfile", sender: nil)
             }
         })
     }

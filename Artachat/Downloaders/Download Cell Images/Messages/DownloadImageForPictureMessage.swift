@@ -57,7 +57,7 @@ extension UITableView{
             cell?.circularProgress.isHidden = false
             let cp = cell?.circularProgress
             let ref = Storage.storage().reference()
-            ref.child(chatVC.chatInfo.uid + "/" + "CHAT-" + chatVC.chatInfo.chatID + "/" + "Messages" + "/" + "TEXT-" + picID + ".jpg").downloadURL(completion: {[unowned self] url, error in
+            ref.child(chatVC.chatInfo.uid + "/" + "CHAT-" + chatVC.chatInfo.chatID + "/" + "Messages" + "/" + "TEXT-" + picID + ".jpg").downloadURL(completion: {[weak self] url, error in
                 if error != nil{
                     print(error?.localizedDescription ?? "")
                     
@@ -75,7 +75,7 @@ extension UITableView{
                                 oldDub = dub
                             }
                         }
-                    }, completed: {[unowned self] (image, data, error, finished) in
+                    }, completed: {[weak self] (image, data, error, finished) in
                         if error != nil{
                             print(error?.localizedDescription ?? "")
                             completed()
@@ -89,7 +89,7 @@ extension UITableView{
                                         if messages.indices.contains(section){
                                             if messages[section].indices.contains(index){
                                                 messages[section][index].messageImg = image
-                                                if let cell = self.cellForRow(at: IndexPath(row: index, section: section)) as? PicMessageCell{
+                                                if let cell = self?.cellForRow(at: IndexPath(row: index, section: section)) as? PicMessageCell{
                                                     cell.textImgView.image = image
                                                     cell.circularProgress.removeFromSuperview()
                                                 }

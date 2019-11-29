@@ -58,7 +58,7 @@ class UserVC: UITableViewController {
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
                 self.downloader?.cancelAllDownloads()
-                self.tableView.downloadUserInfo(uid: userInfo.uid, userVC: self, feedVC: nil, downloadingPersonalDP: true, downloader: self.downloader, userInfo: userInfo, completed: {[unowned self] fullName, username, dpID, notifID, bio, image in
+                self.tableView.downloadUserInfo(uid: userInfo.uid, userVC: self, feedVC: nil, downloadingPersonalDP: true, downloader: self.downloader, userInfo: userInfo, completed: {[weak self] fullName, username, dpID, notifID, bio, image in
                     
                     if image != nil{
                         userInfo.dp = nil
@@ -73,23 +73,23 @@ class UserVC: UITableViewController {
                         userInfo.bio.removeAll()
                         userInfo.notifID.removeAll()
                         
-                        self.header?.setUpInfo(username: username, fullname: fullName, bio: bio, notifID: notifID, dpUID: dpID, image: image, actionBtnTitle: "Edit Profile")
-                        self.setUserInfo(username: username, fullname: fullName, image: image, bio: bio, notifID: notifID, dpUID: dpID)
+                        self?.header?.setUpInfo(username: username, fullname: fullName, bio: bio, notifID: notifID, dpUID: dpID, image: image, actionBtnTitle: "Edit Profile")
+                        self?.setUserInfo(username: username, fullname: fullName, image: image, bio: bio, notifID: notifID, dpUID: dpID)
                         
-                        for chat in self.loadedchats{
+                        for chat in self?.loadedchats ?? []{
                             if chat.uid == userInfo.uid{
                                 chat.username = userInfo.username
                                 chat.fullName = userInfo.fullName
                                 chat.userImageID = dpID
                             }
                         }
-                        self.tableView.performBatchUpdates({
-                            self.tableView.reloadRows(at: self.tableView.indexPathsForVisibleRows ?? [], with: .none)
+                        self?.tableView.performBatchUpdates({
+                            self?.tableView.reloadRows(at: self?.tableView.indexPathsForVisibleRows ?? [], with: .none)
                         }, completion: nil)
                     }
                 })
-                self.downloadChats(){[unowned self] in
-                    self.isLoading = false
+                self.downloadChats(){[weak self] in
+                    self?.isLoading = false
                     if sender.isRefreshing{
                         sender.endRefreshing()
                     }
@@ -99,22 +99,22 @@ class UserVC: UITableViewController {
     }
     
     func downloadChats(completed: @escaping () -> ()){
-        self.getChats(fromInterval: "") {[unowned self] hasDiffchats, snapDocs in
+        self.getChats(fromInterval: "") {[weak self] hasDiffchats, snapDocs in
             
             completed()
             if hasDiffchats ?? false{
-                self.currentchatsJSON = snapDocs
-                self.loadedchats.removeAll()
-                self.cellHeights.removeAll()
-                self.tableView.reloadData()
+                self?.currentchatsJSON = snapDocs
+                self?.loadedchats.removeAll()
+                self?.cellHeights.removeAll()
+                self?.tableView.reloadData()
             }
             else{
-                for i in 0..<self.loadedchats.count{
-                    self.loadedchats[i].activeTimeDiff = nil
-                    self.loadedchats[i].fromCache = false
+                for i in 0..<(self?.loadedchats.count ?? 0){
+                    self?.loadedchats[i].activeTimeDiff = nil
+                    self?.loadedchats[i].fromCache = false
                 }
-                DispatchQueue.main.async { [unowned self] in
-                    self.tableView.reloadData()
+                DispatchQueue.main.async { [weak self] in
+                    self?.tableView.reloadData()
                 }
             }
         }
@@ -296,7 +296,7 @@ class UserVC: UITableViewController {
         else{
             query = Firestore.firestore().collection("Users").document(userInfo.uid).collection("Chats").whereField("Timestamp", isLessThan: fromInterval).limit(to: 8).order(by: "Timestamp", descending: true)
         }
-        query.getDocuments(completion: {[unowned self] (snapDocuments, err) in
+        query.getDocuments(completion: {[weak self] (snapDocuments, err) in
             if let err = err {
                 print("Error getting documents: \(err)")
                 
@@ -319,9 +319,9 @@ class UserVC: UITableViewController {
                     else{
                         switch fromInterval{
                         case "":
-                            let isSame = snaps.compactMap({$0.documentID}) == self.loadedchats.compactMap({$0.chatID})
+                            let isSame = snaps.compactMap({$0.documentID}) == self?.loadedchats.compactMap({$0.chatID})
 
-                            self.removeOldFeedPosts(snaps: snaps) {
+                            self?.removeOldFeedPosts(snaps: snaps) {
                                 if isSame{
                                     
                                     completed(false, snaps)
@@ -329,13 +329,13 @@ class UserVC: UITableViewController {
                                 else{
                                     
                                     completed(true, snaps)
-                                    self.sortDownloadedChats(snaps: snaps)
+                                    self?.sortDownloadedChats(snaps: snaps)
                                 }
                             }
                         default:
                             
                             completed(true, snaps)
-                            self.sortDownloadedChats(snaps: snaps)
+                            self?.sortDownloadedChats(snaps: snaps)
                         }
                     }
                 }

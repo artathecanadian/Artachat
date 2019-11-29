@@ -52,13 +52,13 @@ class CameraView: UIView, AVCapturePhotoCaptureDelegate{
         case rear
     }
     
-    lazy var pincher: UIPinchGestureRecognizer = {[unowned self] in
+    lazy var pincher: UIPinchGestureRecognizer = {
         let pincher = UIPinchGestureRecognizer()
         pincher.addTarget(self, action: #selector(zoomCamera(_:)))
         return pincher
     }()
     
-    lazy var doubleTapGesture: UITapGestureRecognizer = {[unowned self] in
+    lazy var doubleTapGesture: UITapGestureRecognizer = {
         let gesture = UITapGestureRecognizer()
         gesture.numberOfTapsRequired = 2
         gesture.numberOfTouchesRequired = 1
@@ -90,7 +90,7 @@ class CameraView: UIView, AVCapturePhotoCaptureDelegate{
         return view
     }()
     
-    lazy var bottomMenuBar: UIView = {[unowned self] in
+    lazy var bottomMenuBar: UIView = {[weak self] in
         let view = UIView.init(frame: CGRect(x: 0, y: 10, width: frame.width, height: 80))
         //Rotate Camera Button
         rotateBtn = UIButton.init(frame: CGRect(x: 0, y: 10, width: 80, height: 80))
@@ -122,7 +122,7 @@ class CameraView: UIView, AVCapturePhotoCaptureDelegate{
         return view
     }()
     
-    lazy var displayImage: UIImageView = {[unowned self] in
+    lazy var displayImage: UIImageView = {[weak self] in
         
         let imageView = UIImageView.init(frame: frame)
         imageView.backgroundColor = .black

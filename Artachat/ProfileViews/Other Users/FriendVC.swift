@@ -104,8 +104,8 @@ class FriendVC: UITableViewController, UINavigationControllerDelegate {
                         self.setInfo(username: username, fullname: fullName, dpID: dpID, image: image, notifID: notifID, bio: bio)
                     }
                 })
-                self.downloadChats(){[unowned self] in
-                    self.isLoading = false
+                self.downloadChats(){[weak self] in
+                    self?.isLoading = false
                     if sender.isRefreshing{
                         sender.endRefreshing()
                     }

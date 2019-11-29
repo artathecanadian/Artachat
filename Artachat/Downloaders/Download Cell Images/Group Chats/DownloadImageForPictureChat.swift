@@ -71,7 +71,7 @@ extension UITableView{
                                 oldDub = dub
                             }
                         }
-                    }, completed: {[unowned self] (image, data, error, finished) in
+                    }, completed: {[weak self] (image, data, error, finished) in
                         if error != nil{
                             print(error?.localizedDescription ?? "")
                             completed()
@@ -83,7 +83,7 @@ extension UITableView{
                                 if let index = chats.firstIndex(where: {$0.chatID == picID}){
                                     if chats.indices.contains(index){
                                         cache.storeImageData(toDisk: imgData, forKey: picID)
-                                        self.setCell(index: index, image: image)
+                                        self?.setCell(index: index, image: image)
                                     }
                                 }
                             }
